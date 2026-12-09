@@ -13,14 +13,14 @@
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
 body{color:#fff}.stage{position:fixed;inset:0;overflow:hidden;background:#111}
 .slides,.slide{position:absolute;inset:0;width:100%;height:100%}
-.slide{display:block;object-fit:cover;object-position:center;opacity:0;transform:scale(1.075);transition:opacity 2.15s cubic-bezier(.35,0,.2,1),transform 7s ease-out;will-change:opacity,transform}
+.slide{display:block;object-fit:cover;object-position:center;opacity:0;transform:scale(1.075);transition:opacity 3.4s cubic-bezier(.35,0,.2,1),transform 9s ease-out;will-change:opacity,transform}
 .slide.is-active{opacity:1;transform:scale(1)}
 .shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#09090930 0%,#09090908 34%,#09090935 58%,#090909e8 100%)}
 .copy{position:absolute;z-index:2;left:0;right:0;top:15%;text-align:center;padding:0 25px;pointer-events:none}
 .eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#ffd0b2;font-weight:700;margin-bottom:14px}
 .copy h1{font-size:clamp(34px,9vw,66px);line-height:1.02;letter-spacing:-.055em;margin:0 auto;max-width:720px;font-weight:850;text-shadow:0 3px 28px #0009}
 .copy p{font-size:14px;line-height:1.55;color:#ffffffed;max-width:310px;margin:14px auto 0;text-shadow:0 2px 12px #0009}
-.panel{position:absolute;z-index:3;left:0;right:0;bottom:0;min-height:37%;padding:34px 25px calc(25px + env(safe-area-inset-bottom,0px));background:linear-gradient(145deg,#19191cf7,#0b0b0dfc);border-radius:30px 30px 0 0;border-top:1px solid #ffffff25;box-shadow:0 -18px 60px #0008;transform:translate3d(0,110%,0);animation:rise 1.45s cubic-bezier(.16,1,.3,1) 5.15s both}
+.panel{position:absolute;z-index:3;left:0;right:0;bottom:0;min-height:37%;padding:34px 25px calc(25px + env(safe-area-inset-bottom,0px));background:linear-gradient(145deg,#19191cf7,#0b0b0dfc);border-radius:30px 30px 0 0;border-top:1px solid #ffffff25;box-shadow:0 -18px 60px #0008;transform:translate3d(0,110%,0);animation:rise 1.9s cubic-bezier(.16,1,.3,1) 14s both}
 @keyframes rise{0%{transform:translate3d(0,110%,0)}100%{transform:translate3d(0,0,0)}}
 .handle{width:42px;height:4px;border-radius:9px;background:#ffffff40;margin:-18px auto 25px}
 .panel .small{color:var(--orange);font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800}
@@ -30,18 +30,18 @@ body{color:#fff}.stage{position:fixed;inset:0;overflow:hidden;background:#111}
 .cta:active{transform:scale(.98);filter:brightness(.95)}
 .cta svg{width:19px;height:19px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .footnote{text-align:center;color:#85858c;font-size:10px;letter-spacing:.04em;margin-top:13px}
-.intro{position:fixed;z-index:10;inset:0;background:radial-gradient(ellipse at center,#171719 0%,#0d0d0e 64%);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:1;visibility:visible;animation:introOut .9s ease 5s forwards}
+.intro{position:fixed;z-index:10;inset:0;background:radial-gradient(ellipse at center,#171719 0%,#0d0d0e 64%);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:1;visibility:visible;animation:introOut 1.4s ease 11.8s forwards}
 .brandmark{width:clamp(150px,42vw,190px);height:clamp(150px,42vw,190px);position:relative;display:grid;place-items:center}
-.brandmark img{width:clamp(100px,29vw,132px);height:clamp(100px,29vw,132px);object-fit:contain;position:relative;z-index:2;opacity:0;transform:scale(.18);animation:logoBloom 1.9s cubic-bezier(.16,1,.3,1) .35s forwards}
+.brandmark img{width:clamp(100px,29vw,132px);height:clamp(100px,29vw,132px);object-fit:contain;position:relative;z-index:2;opacity:0;transform:scale(.18);animation:logoBloom 2.8s cubic-bezier(.16,1,.3,1) .7s forwards}
 .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.ring circle{fill:none;stroke:var(--orange);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:565;stroke-dashoffset:565;filter:drop-shadow(0 0 7px #ff762899);animation:ringDraw 3.65s cubic-bezier(.4,0,.2,1) .75s forwards}
-.brandname{margin-top:27px;font-size:16px;letter-spacing:.38em;font-weight:850;opacity:0;transform:translateY(10px);animation:nameIn 1s ease 2.7s forwards}
+.ring circle{fill:none;stroke:var(--orange);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:565;stroke-dashoffset:565;filter:drop-shadow(0 0 7px #ff762899);animation:ringDraw 5.2s cubic-bezier(.4,0,.2,1) 2.4s forwards}
+.brandname{margin-top:27px;font-size:16px;letter-spacing:.38em;font-weight:850;opacity:0;transform:translateY(10px);animation:nameIn 1.2s ease 7.6s forwards}
 .brandname span{color:var(--orange)}
 @keyframes ringDraw{0%{stroke-dashoffset:565}100%{stroke-dashoffset:0}}
-@keyframes logoBloom{0%{opacity:0;transform:scale(.18)}65%{opacity:1;transform:scale(1.12)}82%{transform:scale(.96)}100%{opacity:1;transform:scale(1)}}
+@keyframes logoBloom{0%{opacity:0;transform:scale(.18)}62%{opacity:1;transform:scale(1.1)}82%{transform:scale(.97)}100%{opacity:1;transform:scale(1)}}
 @keyframes nameIn{to{opacity:1;transform:translateY(0)}}
 @keyframes introOut{to{opacity:0;visibility:hidden;pointer-events:none}}
-@media(min-width:700px){.panel{left:50%;right:auto;width:min(560px,calc(100% - 48px));bottom:34px;transform:translate3d(-50%,110%,0);border-radius:28px;min-height:0;padding:34px 38px 30px;animation:riseDesk 1.45s cubic-bezier(.16,1,.3,1) 5.15s both}.handle{display:none}@keyframes riseDesk{0%{transform:translate3d(-50%,110%,0)}100%{transform:translate3d(-50%,0,0)}}.copy{top:18%}}
+@media(min-width:700px){.panel{left:50%;right:auto;width:min(560px,calc(100% - 48px));bottom:34px;transform:translate3d(-50%,110%,0);border-radius:28px;min-height:0;padding:34px 38px 30px;animation:riseDesk 1.9s cubic-bezier(.16,1,.3,1) 14s both}.handle{display:none}@keyframes riseDesk{0%{transform:translate3d(-50%,110%,0)}100%{transform:translate3d(-50%,0,0)}}.copy{top:18%}}
 @media(prefers-reduced-motion:reduce){.slide{transition:none;transform:none}.panel{animation:none;transform:none}.intro{animation:introOut .2s ease 0s forwards}.brandmark img,.ring circle,.brandname{animation:none;opacity:1;transform:none;stroke-dashoffset:0}}
 </style>
 </head>
@@ -99,10 +99,10 @@ body{color:#fff}.stage{position:fixed;inset:0;overflow:hidden;background:#111}
       slides[next].classList.add('is-active');
       slides[current].classList.remove('is-active');
       current=next;
-    },5000);
+    },7200);
   }
   // Keep the first image visible throughout the logo reveal; all seven images preload underneath.
-  window.setTimeout(startShow,4500);
+  window.setTimeout(startShow,13200);
 })();
 </script>
 </body>

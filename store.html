@@ -23,6 +23,8 @@ body{font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--c);background:var(
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:25}
 h1,h2,h3{font-family:Sora,sans-serif}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--o);outline-offset:3px}
+button:disabled{cursor:not-allowed}
 img{max-width:100%;display:block}
 .wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 var(--pad)}
 header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:20;padding:8px 0 6px}
@@ -38,7 +40,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-i
 .search input::placeholder{color:var(--m);font-size:14px}
 .hero{position:relative;border-radius:var(--r);overflow:hidden;margin-top:12px;touch-action:pan-y;user-select:none;height:var(--hh)}
 .track{position:relative;height:100%}.snap .sl{transition:none!important}
-.sl{position:absolute;inset:0;transition:transform .7s cubic-bezier(.65,0,.35,1),opacity .7s;padding:16px 18px;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:4px;overflow:hidden}
+.sl{position:absolute;inset:0;transition:transform .85s cubic-bezier(.65,0,.35,1),opacity .85s cubic-bezier(.65,0,.35,1);padding:16px 18px;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:4px;overflow:hidden}
 .sl::after{content:"";position:absolute;right:-50px;top:-30px;width:200px;height:240px;background:var(--a);border-radius:45% 55% 40% 60%;transform:rotate(-18deg);opacity:.95}
 .sl>*{position:relative;z-index:1}
 .sl .t{color:var(--o);font:600 13px Inter}
@@ -70,6 +72,8 @@ header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-i
 @media(min-width:840px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1120px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .card{border:1px solid var(--b);border-radius:var(--r);padding:8px;position:relative;display:flex;flex-direction:column;gap:6px;background:var(--bg);height:100%}
+@media(hover:hover){.card{transition:transform .18s,border-color .18s,box-shadow .18s}.card:hover{transform:translateY(-2px);border-color:#FF762866;box-shadow:0 8px 22px #0000000d}}
+
 .pimg{aspect-ratio:1/.85;border-radius:10px;background:var(--g);display:grid;place-items:center;font-size:clamp(36px,11vw,50px);overflow:hidden}
 .pimg img{width:100%;height:100%;object-fit:contain;padding:6px}
 @media(min-width:768px){.pimg{font-size:56px}}
@@ -379,7 +383,8 @@ nav .on::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-2px;w
 .disc{font-size:10px;padding:2px 6px}
  header{padding:calc(env(safe-area-inset-top,0px) + 12px) 0 14px}
  [hidden]{display:none!important}
- </style>
+ @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
@@ -932,12 +937,15 @@ document.addEventListener('change',async e=>{
 
 /* ================= HERO CAROUSEL ================= */
 let idx=0,timer,drag=null,N=SLIDES.length;
-function goTo(i){if(!$('#track'))return;idx=((i%N)+N)%N;document.querySelectorAll('.sl').forEach((s,j)=>{let o=((j-idx)%N+N)%N;if(o>N/2)o-=N;s.style.transform=`translateX(${o*100}%)`;s.style.opacity=Math.abs(o)>1?0:1;s.setAttribute('aria-hidden',o!==0)});
+function goTo(i){if(!$('#track'))return;idx=((i%N)+N)%N;document.querySelectorAll('.sl').forEach((s,j)=>{let o=((j-idx)%N+N)%N;if(o>N/2)o-=N;s.style.transform=`translateX(${o*100}%)`;s.style.opacity=Math.abs(o)>1?0:1;s.setAttribute('aria-hidden',o!==0);s.inert=o!==0});
  document.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j==idx))}
 function start(){
  const h=$('#hero');if(!h)return;h.classList.add('snap');goTo(0);void h.offsetWidth;h.classList.remove('snap');
- const run=()=>{clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)goTo(idx+1)},3200)};
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const run=()=>{clearInterval(timer);if(!reduced)timer=setInterval(()=>{if(!document.hidden)goTo(idx+1)},4800)};
  run();
+ h.onmouseenter=()=>clearInterval(timer);
+ h.onmouseleave=run;
  h.onpointerdown=e=>{drag=e.clientX;clearInterval(timer)};
  h.onpointerup=e=>{if(drag!==null&&Math.abs(e.clientX-drag)>40)goTo(idx+(e.clientX<drag?1:-1));drag=null;run()};
  h.onpointercancel=()=>{drag=null;run()}}

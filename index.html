@@ -7,10 +7,10 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#FF7628">
-<style>html,body{margin:0;height:100%;background:#fff}</style>
+<meta name="theme-color" content="#0d0d0e">
+<style>html,body{margin:0;height:100%;background:#0d0d0e}</style>
 <script>
-/* No welcome slides: signed-in users go straight to the store, everyone else to the login page. */
+/* Route returning signed-in customers to the store. First-time visitors see the new welcome experience. */
 (function(){
   var signed = false;
   try{
@@ -21,11 +21,11 @@
         if(v && (v.refresh_token || v.access_token || v.currentSession)){ signed = true; break; }
       }
     }
+    if(signed){ location.replace('store.html'); return; }
+    if(localStorage.getItem('kz_welcome_seen') === '1'){ location.replace('auth.html'); return; }
   }catch(e){}
-  location.replace(signed ? 'store.html' : 'auth.html');
+  location.replace('welcome.html');
 })();
 </script>
-<noscript><meta http-equiv="refresh" content="0;url=auth.html"></noscript>
-</head>
-<body></body>
-</html>
+<noscript><meta http-equiv="refresh" content="0;url=welcome.html"></noscript>
+</head><body></body></html>

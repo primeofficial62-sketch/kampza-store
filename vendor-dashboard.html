@@ -98,6 +98,12 @@ body.chk header,body.chk main{visibility:hidden}
 #toast.s{opacity:1;transform:translate(-50%,0)}
 .sk{background:linear-gradient(90deg,var(--g) 25%,#ececec 37%,var(--g) 63%);background-size:400% 100%;animation:shim 1.3s infinite;border-radius:var(--r);height:84px;margin-bottom:10px}
 @keyframes shim{0%{background-position:100% 50%}100%{background-position:0 50%}}
+
+/* Accessibility and compact-phone layout refinements */
+:focus-visible{outline:2px solid var(--o);outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.55}
+@media(max-width:420px){.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.qa{gap:7px}.qa button{padding:10px 4px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>

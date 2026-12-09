@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0e">
+<meta name="description" content="Discover more. Shop smarter. Live better with KAMPZA.">
+<title>KAMPZA Store</title>
+<link rel="preconnect" href="https://images.unsplash.com">
+<style>
+:root{color-scheme:dark;--orange:#ff7628;--ink:#0d0d0e}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+body{color:#fff}
+.stage{position:fixed;inset:0;overflow:hidden;background:#111}
+.slides,.slide{position:absolute;inset:0}
+.slide{background-position:center;background-size:cover;opacity:0;transform:scale(1.035);animation:crossfade 25s infinite;will-change:opacity,transform}
+.slide:nth-child(1){background-image:url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1800&q=85');animation-delay:0s}
+.slide:nth-child(2){background-image:url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1800&q=85');animation-delay:5s}
+.slide:nth-child(3){background-image:url('https://images.unsplash.com/photo-1586880244406-556ebe35f282?auto=format&fit=crop&w=1800&q=85');animation-delay:10s}
+.slide:nth-child(4){background-image:url('https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1800&q=85');animation-delay:15s}
+.slide:nth-child(5){background-image:url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1800&q=85');animation-delay:20s}
+@keyframes crossfade{0%{opacity:0;transform:scale(1.035)}4%{opacity:1}19%{opacity:1}24%{opacity:0;transform:scale(1)}100%{opacity:0}}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,#09090955 0%,#09090912 34%,#09090950 60%,#090909d9 100%);z-index:1}
+.topbrand{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 25px);left:0;right:0;display:flex;justify-content:center;align-items:center;gap:9px;opacity:.96}
+.topbrand img{height:38px;width:auto;max-width:52vw;object-fit:contain}
+.topbrand span{font-size:12px;font-weight:800;letter-spacing:.2em}
+.copy{position:absolute;z-index:2;left:0;right:0;top:15%;text-align:center;padding:0 25px;pointer-events:none}
+.eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#ffd0b2;font-weight:700;margin-bottom:14px}
+.copy h1{font-size:clamp(34px,9vw,66px);line-height:1.02;letter-spacing:-.055em;margin:0 auto;max-width:720px;font-weight:850;text-shadow:0 3px 28px #0007}
+.copy p{font-size:14px;line-height:1.55;color:#ffffffd9;max-width:310px;margin:14px auto 0;text-shadow:0 2px 12px #0008}
+.panel{position:absolute;z-index:3;left:0;right:0;bottom:0;min-height:37%;padding:34px 25px calc(25px + env(safe-area-inset-bottom,0px));background:linear-gradient(145deg,#171719f7,#0c0c0dfc);border-radius:30px 30px 0 0;border-top:1px solid #ffffff20;box-shadow:0 -18px 60px #0007;transform:translateY(105%);animation:rise .85s cubic-bezier(.2,.8,.2,1) 2.65s forwards}
+@keyframes rise{to{transform:translateY(0)}}
+.handle{width:42px;height:4px;border-radius:9px;background:#ffffff40;margin:-18px auto 25px}
+.panel .small{color:var(--orange);font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800}
+.panel h2{font-size:clamp(23px,6vw,32px);line-height:1.15;letter-spacing:-.035em;margin:9px 0 8px}
+.panel p{font-size:13px;line-height:1.55;color:#bcbcc2;margin:0;max-width:420px}
+.cta{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:56px;margin-top:24px;border:0;border-radius:16px;background:var(--orange);color:#fff;text-decoration:none;font-size:15px;font-weight:800;box-shadow:0 9px 30px #ff76283d;transition:transform .2s,filter .2s}
+.cta:active{transform:scale(.98);filter:brightness(.95)}
+.cta svg{width:19px;height:19px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.footnote{text-align:center;color:#77777e;font-size:10px;letter-spacing:.04em;margin-top:13px}
+.intro{position:fixed;z-index:10;inset:0;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:introOut .7s ease 2.5s forwards}
+.brandmark{width:112px;height:112px;position:relative;display:grid;place-items:center}
+.brandmark img{width:76px;height:76px;object-fit:contain;border-radius:14px;position:relative;z-index:2;opacity:0;transform:scale(.88);animation:logoIn .55s ease .2s forwards}
+.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke:var(--orange);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:314;stroke-dashoffset:314;animation:draw 1.35s cubic-bezier(.5,0,.2,1) .15s forwards}
+.brandname{margin-top:24px;font-size:17px;letter-spacing:.34em;font-weight:850;opacity:0;transform:translateY(8px);animation:nameIn .65s ease 1.25s forwards}
+.brandname span{color:var(--orange)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes logoIn{to{opacity:1;transform:scale(1)}}
+@keyframes nameIn{to{opacity:1;transform:translateY(0)}}
+@keyframes introOut{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media(min-width:700px){.panel{left:50%;right:auto;width:min(560px,calc(100% - 48px));bottom:34px;transform:translate(-50%,105%);border-radius:28px;min-height:0;padding:34px 38px 30px;animation:riseDesk .85s cubic-bezier(.2,.8,.2,1) 2.65s forwards}.handle{display:none}@keyframes riseDesk{to{transform:translate(-50%,0)}}.copy{top:18%}}
+@media(prefers-reduced-motion:reduce){.slide{animation:none;opacity:0}.slide:first-child{opacity:1}.panel{animation:none;transform:none}.intro{animation:none;display:none}.brandmark img,.brandname{animation:none;opacity:1;transform:none}.ring circle{animation:none;stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Welcome to KAMPZA">
+  <div class="slides" aria-hidden="true">
+    <div class="slide"></div><div class="slide"></div><div class="slide"></div><div class="slide"></div><div class="slide"></div>
+  </div>
+  <div class="shade"></div>
+  <div class="topbrand"><img src="kampza-logo.png" alt="KAMPZA"><span>STORE</span></div>
+  <section class="copy">
+    <div class="eyebrow">Your campus. Your marketplace.</div>
+    <h1>Everything you need,<br>closer than ever.</h1>
+    <p>From everyday essentials to the finds you love — discover it all in one place.</p>
+  </section>
+  <section class="panel">
+    <div class="handle"></div>
+    <div class="small">Welcome to KAMPZA</div>
+    <h2>Discover more.<br>Shop smarter. Live better.</h2>
+    <p>Explore products, support campus vendors and get what you need without the stress.</p>
+    <a class="cta" href="auth.html">Get Started
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+    <div class="footnote">MADE FOR CAMPUS LIFE</div>
+  </section>
+</main>
+<div class="intro" aria-hidden="true">
+  <div class="brandmark">
+    <svg class="ring" viewBox="0 0 112 112"><circle cx="56" cy="56" r="50"/></svg>
+    <img src="kampza-logo.png" alt="">
+  </div>
+  <div class="brandname">KAMPZA <span>STORE</span></div>
+</div>
+<script>
+(function(){
+  var cta=document.querySelector('.cta');
+  cta.addEventListener('click',function(){try{localStorage.setItem('kz_welcome_seen','1')}catch(e){}});
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){document.querySelector('.intro').style.display='none'}
+})();
+</script>
+</body>
+</html>

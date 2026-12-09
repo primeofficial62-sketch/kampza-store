@@ -11,54 +11,52 @@
 :root{color-scheme:dark;--orange:#ff7628;--ink:#0d0d0e}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-body{color:#fff}
-.stage{position:fixed;inset:0;overflow:hidden;background:#111}
+body{color:#fff}.stage{position:fixed;inset:0;overflow:hidden;background:#111}
 .slides,.slide{position:absolute;inset:0;width:100%;height:100%}
-.slide{display:block;object-fit:cover;object-position:center;opacity:0;transform:scale(1.045);transition:opacity 1.45s ease-in-out,transform 6s ease-out;will-change:opacity,transform}
+.slide{display:block;object-fit:cover;object-position:center;opacity:0;transform:scale(1.075);transition:opacity 2.15s cubic-bezier(.35,0,.2,1),transform 7s ease-out;will-change:opacity,transform}
 .slide.is-active{opacity:1;transform:scale(1)}
-.shade{position:absolute;inset:0;background:linear-gradient(180deg,#09090955 0%,#09090912 34%,#09090950 60%,#090909e8 100%);z-index:1;pointer-events:none}
-.topbrand{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 25px);left:0;right:0;display:flex;justify-content:center;align-items:center;gap:9px;opacity:.96}
-.topbrand img{height:38px;width:auto;max-width:52vw;object-fit:contain}
-.topbrand span{font-size:12px;font-weight:800;letter-spacing:.2em}
+.shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#09090930 0%,#09090908 34%,#09090935 58%,#090909e8 100%)}
 .copy{position:absolute;z-index:2;left:0;right:0;top:15%;text-align:center;padding:0 25px;pointer-events:none}
 .eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#ffd0b2;font-weight:700;margin-bottom:14px}
-.copy h1{font-size:clamp(34px,9vw,66px);line-height:1.02;letter-spacing:-.055em;margin:0 auto;max-width:720px;font-weight:850;text-shadow:0 3px 28px #0007}
-.copy p{font-size:14px;line-height:1.55;color:#ffffffd9;max-width:310px;margin:14px auto 0;text-shadow:0 2px 12px #0008}
-.panel{position:absolute;z-index:3;left:0;right:0;bottom:0;min-height:37%;padding:34px 25px calc(25px + env(safe-area-inset-bottom,0px));background:linear-gradient(145deg,#171719f7,#0c0c0dfc);border-radius:30px 30px 0 0;border-top:1px solid #ffffff20;box-shadow:0 -18px 60px #0007;transform:translateY(110%);animation:rise .9s cubic-bezier(.2,.8,.2,1) 2.8s forwards}
-@keyframes rise{to{transform:translateY(0)}}
+.copy h1{font-size:clamp(34px,9vw,66px);line-height:1.02;letter-spacing:-.055em;margin:0 auto;max-width:720px;font-weight:850;text-shadow:0 3px 28px #0009}
+.copy p{font-size:14px;line-height:1.55;color:#ffffffed;max-width:310px;margin:14px auto 0;text-shadow:0 2px 12px #0009}
+.panel{position:absolute;z-index:3;left:0;right:0;bottom:0;min-height:37%;padding:34px 25px calc(25px + env(safe-area-inset-bottom,0px));background:linear-gradient(145deg,#19191cf7,#0b0b0dfc);border-radius:30px 30px 0 0;border-top:1px solid #ffffff25;box-shadow:0 -18px 60px #0008;transform:translate3d(0,110%,0);animation:rise 1.45s cubic-bezier(.16,1,.3,1) 5.15s both}
+@keyframes rise{0%{transform:translate3d(0,110%,0)}100%{transform:translate3d(0,0,0)}}
 .handle{width:42px;height:4px;border-radius:9px;background:#ffffff40;margin:-18px auto 25px}
 .panel .small{color:var(--orange);font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800}
 .panel h2{font-size:clamp(23px,6vw,32px);line-height:1.15;letter-spacing:-.035em;margin:9px 0 8px}
-.panel p{font-size:13px;line-height:1.55;color:#bcbcc2;margin:0;max-width:420px}
-.cta{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:56px;margin-top:24px;border:0;border-radius:16px;background:var(--orange);color:#fff;text-decoration:none;font-size:15px;font-weight:800;box-shadow:0 9px 30px #ff76283d;transition:transform .2s,filter .2s}
+.panel p{font-size:13px;line-height:1.55;color:#c6c6cc;margin:0;max-width:420px}
+.cta{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:56px;margin-top:24px;border:0;border-radius:16px;background:linear-gradient(110deg,#ff6a20,#ff8b3d);color:#fff;text-decoration:none;font-size:15px;font-weight:800;box-shadow:0 9px 32px #ff76284a;transition:transform .2s,filter .2s}
 .cta:active{transform:scale(.98);filter:brightness(.95)}
 .cta svg{width:19px;height:19px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.footnote{text-align:center;color:#77777e;font-size:10px;letter-spacing:.04em;margin-top:13px}
-.intro{position:fixed;z-index:10;inset:0;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:1;visibility:visible;animation:introOut .65s ease 2.85s forwards}
-.brandmark{width:124px;height:124px;position:relative;display:grid;place-items:center}
-.brandmark img{width:82px;height:82px;object-fit:contain;border-radius:14px;position:relative;z-index:2;opacity:0;transform:scale(.72);animation:logoIn .75s cubic-bezier(.2,.8,.2,1) .28s forwards}
-.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke:var(--orange);stroke-width:3.4;stroke-linecap:round;stroke-dasharray:314;stroke-dashoffset:314;animation:draw 1.55s cubic-bezier(.5,0,.2,1) .12s forwards}
-.brandname{margin-top:24px;font-size:17px;letter-spacing:.34em;font-weight:850;opacity:0;transform:translateY(12px);animation:nameIn .7s ease 1.25s forwards}
+.footnote{text-align:center;color:#85858c;font-size:10px;letter-spacing:.04em;margin-top:13px}
+.intro{position:fixed;z-index:10;inset:0;background:radial-gradient(ellipse at center,#171719 0%,#0d0d0e 64%);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:1;visibility:visible;animation:introOut .9s ease 5s forwards}
+.brandmark{width:clamp(150px,42vw,190px);height:clamp(150px,42vw,190px);position:relative;display:grid;place-items:center}
+.brandmark img{width:clamp(100px,29vw,132px);height:clamp(100px,29vw,132px);object-fit:contain;position:relative;z-index:2;opacity:0;transform:scale(.18);animation:logoBloom 1.9s cubic-bezier(.16,1,.3,1) .35s forwards}
+.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring circle{fill:none;stroke:var(--orange);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:565;stroke-dashoffset:565;filter:drop-shadow(0 0 7px #ff762899);animation:ringDraw 3.65s cubic-bezier(.4,0,.2,1) .75s forwards}
+.brandname{margin-top:27px;font-size:16px;letter-spacing:.38em;font-weight:850;opacity:0;transform:translateY(10px);animation:nameIn 1s ease 2.7s forwards}
 .brandname span{color:var(--orange)}
-@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes logoIn{to{opacity:1;transform:scale(1)}}
+@keyframes ringDraw{0%{stroke-dashoffset:565}100%{stroke-dashoffset:0}}
+@keyframes logoBloom{0%{opacity:0;transform:scale(.18)}65%{opacity:1;transform:scale(1.12)}82%{transform:scale(.96)}100%{opacity:1;transform:scale(1)}}
 @keyframes nameIn{to{opacity:1;transform:translateY(0)}}
 @keyframes introOut{to{opacity:0;visibility:hidden;pointer-events:none}}
-@media(min-width:700px){.panel{left:50%;right:auto;width:min(560px,calc(100% - 48px));bottom:34px;transform:translate(-50%,110%);border-radius:28px;min-height:0;padding:34px 38px 30px;animation:riseDesk .9s cubic-bezier(.2,.8,.2,1) 2.8s forwards}.handle{display:none}@keyframes riseDesk{to{transform:translate(-50%,0)}}.copy{top:18%}}
+@media(min-width:700px){.panel{left:50%;right:auto;width:min(560px,calc(100% - 48px));bottom:34px;transform:translate3d(-50%,110%,0);border-radius:28px;min-height:0;padding:34px 38px 30px;animation:riseDesk 1.45s cubic-bezier(.16,1,.3,1) 5.15s both}.handle{display:none}@keyframes riseDesk{0%{transform:translate3d(-50%,110%,0)}100%{transform:translate3d(-50%,0,0)}}.copy{top:18%}}
+@media(prefers-reduced-motion:reduce){.slide{transition:none;transform:none}.panel{animation:none;transform:none}.intro{animation:introOut .2s ease 0s forwards}.brandmark img,.ring circle,.brandname{animation:none;opacity:1;transform:none;stroke-dashoffset:0}}
 </style>
 </head>
 <body>
 <main class="stage" aria-label="Welcome to KAMPZA">
   <div class="slides" aria-hidden="true">
-    <img class="slide is-active" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1800&q=85" alt="" fetchpriority="high">
-    <img class="slide" src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1800&q=85" alt="">
-    <img class="slide" src="https://images.unsplash.com/photo-1586880244406-556ebe35f282?auto=format&fit=crop&w=1800&q=85" alt="">
-    <img class="slide" src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1800&q=85" alt="">
-    <img class="slide" src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1800&q=85" alt="">
+    <img class="slide is-active" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2000&q=88" alt="" fetchpriority="high">
+    <img class="slide" src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=2000&q=88" alt="">
+    <img class="slide" src="https://images.unsplash.com/photo-1586880244406-556ebe35f282?auto=format&fit=crop&w=2000&q=88" alt="">
+    <img class="slide" src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=2000&q=88" alt="">
+    <img class="slide" src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=2000&q=88" alt="">
+    <img class="slide" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=2000&q=88" alt="">
+    <img class="slide" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=2000&q=88" alt="">
   </div>
   <div class="shade"></div>
-  <div class="topbrand"><img src="kampza-logo.png" alt="KAMPZA"><span>STORE</span></div>
   <section class="copy">
     <div class="eyebrow">Your campus. Your marketplace.</div>
     <h1>Everything you need,<br>closer than ever.</h1>
@@ -77,8 +75,8 @@ body{color:#fff}
 </main>
 <div class="intro" aria-hidden="true">
   <div class="brandmark">
-    <svg class="ring" viewBox="0 0 112 112"><circle cx="56" cy="56" r="50"/></svg>
-    <img src="kampza-logo.png" alt="">
+    <svg class="ring" viewBox="0 0 180 180"><circle cx="90" cy="90" r="88"/></svg>
+    <img src="kampza-logo-2.png" alt="">
   </div>
   <div class="brandname">KAMPZA <span>STORE</span></div>
 </div>
@@ -88,15 +86,23 @@ body{color:#fff}
   cta.addEventListener('click',function(){try{localStorage.setItem('kz_welcome_seen','1')}catch(e){}});
   var slides=Array.prototype.slice.call(document.querySelectorAll('.slide'));
   var current=0;
-  // Start the slideshow after the intro so every image has time to load behind it.
-  window.setTimeout(function(){
+  // Preload the complete set before the first crossfade to prevent blank/dark gaps.
+  var loaded=0;
+  slides.forEach(function(slide){
+    if(slide.complete){loaded++;return;}
+    slide.addEventListener('load',function(){loaded++;});
+    slide.addEventListener('error',function(){loaded++;});
+  });
+  function startShow(){
     window.setInterval(function(){
       var next=(current+1)%slides.length;
       slides[next].classList.add('is-active');
       slides[current].classList.remove('is-active');
       current=next;
     },5000);
-  },1800);
+  }
+  // Keep the first image visible throughout the logo reveal; all seven images preload underneath.
+  window.setTimeout(startShow,4500);
 })();
 </script>
 </body>

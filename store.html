@@ -3,10 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<script>
-/* scale whole site down on phones: change 0.88 to taste */
-(function(){var s=0.88;if(innerWidth<560){document.write('<style>html{zoom:'+s+'}</style>')}})();
-</script>
 <title>KAMPZA Store</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('kz_theme')||'dark'}catch(e){}</script>
 <script>(function(){var msg='';addEventListener('error',function(e){if(e&&e.message)msg=e.message+(e.filename?' ('+String(e.filename).split('/').pop()+':'+e.lineno+')':'')});setTimeout(function(){var d=document.documentElement;if(d.classList.contains('ok')||!msg)return;d.classList.add('ok');var a=document.getElementById('app');if(a)a.innerHTML='<div style="padding:40px 16px;text-align:center"><b>The store could not start.</b><br><br><small>'+msg.replace(/[<>&]/g,'')+'</small><br><br><button class="btn" onclick="location.reload()">Reload</button></div>'},4000)})();</script>
@@ -261,7 +257,6 @@ button.nt:active{transform:scale(.99)}
 [data-theme=dark] .warn,[data-theme=dark] .badge.no,[data-theme=dark] .tag.no,[data-theme=dark] .gstat.bad{background:#3a1512;color:#ffb4ab}
 [data-theme=dark] .tag.ok,[data-theme=dark] .gstat.ok{background:#12301e;color:#6fdc9a}
 [data-theme=dark] .vb{color:#5eb5ff}
-[data-theme=dark] .logo img{background:#fff;border-radius:8px;padding:2px 6px}
 [data-theme=dark] .ccard .im{background:linear-gradient(135deg,#FF76281f,#1b1b1b)}
 [data-theme=dark] .sw s{background:#555}
 [data-theme=dark] #gmap{background:#222}
@@ -277,16 +272,17 @@ body.inchat .chat{min-height:calc(100dvh - 300px)}
  /* ===== KAMPZA redesign ===== */
 :root{--card:#fff;--lh:44px;--hh:176px}
 :root[data-theme=dark]{--bg:#0e0e0f;--card:#1a1a1c;--g:#202023;--b:#2d2d31;--m:#9a9aa1;--c:#f4f4f5}
-[data-theme=dark] .logo img{background:#fff;border-radius:12px;padding:3px 6px}
 
 /* header */
 header{padding:10px 0 8px}
 .hrow{gap:10px}
-.logo img{height:var(--lh);border-radius:12px}
-.loc{display:flex;align-items:center;gap:7px;margin:0 auto;padding:10px 16px;border-radius:999px;background:var(--g);border:1px solid var(--b);font-weight:500;font-size:14px;max-width:52vw}
+.logo{order:3;display:flex;align-items:center;gap:7px;padding:4px 0 4px 8px;flex:none;white-space:nowrap}
+.logo img{width:36px;height:36px;object-fit:contain;border-radius:0;background:transparent;padding:0}
+.logo span{font:700 16px/1 Sora,sans-serif;letter-spacing:-.04em;color:var(--c)}
+.loc{order:1;display:flex;align-items:center;gap:7px;margin-left:auto;margin-right:0;padding:10px 12px;border-radius:999px;background:var(--g);border:1px solid var(--b);font-weight:500;font-size:13px;max-width:44vw}
 .loc svg{width:17px;height:17px;fill:var(--o);stroke:none;flex:none}
 .loc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bell{width:44px;height:44px}
+.bell{order:2;width:44px;height:44px;flex:none}
 .bell span{top:5px;right:5px;min-width:16px;height:16px;font-size:9px}
 .srow{display:flex;gap:10px;align-items:center;margin-top:10px}
 .srow .search{flex:1;margin:0;background:var(--g);border-color:var(--b)}
@@ -381,7 +377,6 @@ nav .on::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-2px;w
 .card .hb{width:30px;height:30px}
 .card .hb svg{width:15px;height:15px}
 .disc{font-size:10px;padding:2px 6px}
- @media(max-width:559px){html{zoom:.88}}
  header{padding:calc(env(safe-area-inset-top,0px) + 12px) 0 14px}
  [hidden]{display:none!important}
  </style>
@@ -499,7 +494,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <body>
 <header><div class="wrap">
  <div class="hrow">
-  <button class="logo" data-go="home" aria-label="KAMPZA home"><img src="kampza-logo.png" alt="KAMPZA" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'KAMPZA'}))"></button>
+  <button class="logo" data-go="home" aria-label="KAMPZA home"><img src="kampza-logo-2.png" alt="" aria-hidden="true" onerror="this.style.display='none'"><span>KAMPZA</span></button>
   <button class="loc" id="loc" aria-label="Delivery location"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12zm0-9a3 3 0 110-6 3 3 0 010 6z"/></svg><span id="loct">Main Campus</span></button>
   <button class="bell" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 8H4c0-1 2-2 2-8zM10 20a2 2 0 004 0"/></svg><span id="bb" hidden></span></button>
  </div>
@@ -512,7 +507,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <main class="wrap" id="app"></main>
 
 <nav aria-label="Main"><div id="nav"></div></nav>
-<div id="inst" hidden role="dialog" aria-label="Install KAMPZA"><img src="icon-192.png" alt="" onerror="this.style.display='none'"><div><b>Install KAMPZA</b><small id="insm">Add the app to your home screen for faster shopping.</small></div><button class="btn" id="insgo">Install</button><button id="insx" aria-label="Close">×</button></div>
+<div id="inst" hidden role="dialog" aria-label="Install KAMPZA"><img src="icon-192-1.png" alt="" onerror="this.style.display='none'"><div><b>Install KAMPZA</b><small id="insm">Add the app to your home screen for faster shopping.</small></div><button class="btn" id="insgo">Install</button><button id="insx" aria-label="Close">×</button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>

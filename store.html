@@ -484,6 +484,66 @@ nav .on::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-2px;w
 @keyframes kzIntroOut{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#kz-app-intro{animation:kzIntroOut .4s ease 2.4s forwards}#kz-app-intro .kz-brandmark img{animation:kzLogoBloom 1.2s ease 0s both}#kz-app-intro .kz-ring circle{animation:kzRingDraw 1.8s ease 0s both}#kz-app-intro .kz-brandname{animation:kzNameIn .5s ease .8s both}}
 
+
+/* KAMPZA customer experience refresh — account, profile and customer pages */
+.kz-account-shell{max-width:820px;margin:0 auto;padding:4px 0 28px}
+.kz-account-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 18px}
+.kz-account-heading h1{font:750 clamp(25px,6vw,32px)/1.12 Sora,Inter,sans-serif;letter-spacing:-.7px;margin:5px 0}
+.kz-account-heading p{margin:0;color:var(--m);font-size:13px}
+.kz-account-heading img{width:52px;height:52px;object-fit:contain;border-radius:15px;background:#fff;padding:5px;border:1px solid var(--b)}
+.kz-eyebrow{display:block;color:var(--o);font:750 10px/1.3 Inter,sans-serif;letter-spacing:1.8px}
+.kz-account-hero{position:relative;overflow:hidden;border-radius:22px;padding:17px;background:linear-gradient(125deg,#171717 0%,#29231f 65%,#3a241a 100%);color:#fff;box-shadow:0 12px 28px #17171718}
+.kz-account-hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #ff76283d;border-radius:50%;right:-85px;top:-105px;box-shadow:0 0 0 24px #ff762810,0 0 0 48px #ff762808;pointer-events:none}
+.kz-account-person{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.kz-account-person .av{width:58px;height:58px;border:2px solid #ffffff35;background:var(--o);font-size:22px}
+.kz-account-person .pm{min-width:0;gap:4px}
+.kz-account-person .pm b{color:#fff;font-size:16px}
+.kz-account-person .pm small{color:#ffffffad;font-size:12px}
+.kz-account-person .pen{margin-left:auto;background:#ffffff18;color:#fff;border:1px solid #ffffff25}
+.kz-account-person .pen svg{stroke:#fff}
+.kz-account-member{display:grid;gap:3px;margin:17px 0 0 70px;position:relative;z-index:1}
+.kz-account-member span{font-size:11px;color:#ffb17e}
+.kz-account-member b{font:600 13px Inter,sans-serif;color:#fff}
+.kz-account-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.kz-account-stats button{min-width:0;text-align:left;display:grid;gap:3px;padding:13px 12px;border:1px solid var(--b);border-radius:16px;background:var(--card);transition:transform .18s,border-color .18s}
+.kz-account-stats button:active{transform:scale(.98)}
+.kz-account-stats strong{font:750 22px/1.1 Sora,Inter,sans-serif;color:var(--c)}
+.kz-account-stats span{font-size:12px;font-weight:700}
+.kz-account-stats small{font-size:10px;color:var(--m)}
+.kz-wallet-strip{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #ff76283b;border-radius:17px;background:linear-gradient(100deg,#ff762812,#ff762806);margin:12px 0}
+.kz-wallet-icon{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:13px;background:var(--o);color:#fff;font:800 20px Sora}
+.kz-wallet-strip>span:last-child{display:grid;gap:2px}
+.kz-wallet-strip small{font-size:11px;color:var(--m)}
+.kz-wallet-strip b{font:750 18px Sora,Inter,sans-serif;color:var(--c)}
+.kz-vendor-card{margin:12px 0 18px;border-radius:17px;padding:16px 17px;box-shadow:0 8px 22px #ff762824}
+.kz-vendor-card b{font-size:16px}
+.kz-vendor-card .vgo{font-size:11px;padding:10px 12px}
+.kz-account-section{margin:20px 0}
+.kz-section-head{margin:0 2px 9px}
+.kz-section-head h2{font:700 18px Sora,Inter,sans-serif;margin:4px 0 0}
+.kz-account-list{border-radius:17px;box-shadow:0 4px 18px #15151506}
+.kz-account-list .li{min-height:67px;padding:12px 14px;gap:12px}
+.kz-account-list .li:active{background:#ff76280b}
+.kz-account-list .li .ic{width:34px;height:34px;border-radius:11px;background:#ff762812;display:grid;place-items:center;color:var(--o)}
+.kz-account-list .li .ic svg{width:19px;height:19px;stroke:var(--o)}
+.kz-account-list .li>span:nth-child(2){gap:3px}
+.kz-account-list .li b{font-size:13px;font-weight:700}
+.kz-account-list .li small{font-size:11px;line-height:1.35}
+.kz-account-list .li .cv{font-size:21px;color:var(--m)}
+.kz-signout{border:1px solid #ff76282b;background:#ff76280c;border-radius:14px}
+.kz-delete-account{margin-top:10px;border:1px solid #f0443822;border-radius:14px;background:#f0443808}
+.kz-delete-account .ic svg{stroke:#d92d20}
+.kz-account-shell~.foot,.kz-account-shell .foot{padding:12px 0}
+#app:has(.kz-account-shell) .top{margin-top:8px}
+#app:has(.kz-account-shell) .nt{border-radius:16px;padding:15px;background:var(--card);box-shadow:0 4px 16px #11111107}
+#app:has(.kz-account-shell) .nt .oh{padding:3px 0}
+#app:has(.kz-account-shell) .steps{margin:7px 0 10px}
+#app:has(.kz-account-shell) .fld{gap:7px;margin-bottom:15px}
+#app:has(.kz-account-shell) .fld label{font-size:12px;letter-spacing:.1px}
+#app:has(.kz-account-shell) .fld input,#app:has(.kz-account-shell) .fld textarea{border-radius:13px;padding:13px 14px}
+#app:has(.kz-account-shell) .btn{border-radius:13px;font-weight:700}
+@media(max-width:420px){.kz-account-heading img{width:45px;height:45px}.kz-account-stats{gap:7px}.kz-account-stats button{padding:11px 9px}.kz-account-stats strong{font-size:20px}.kz-account-member{margin-left:0}.kz-account-person .av{width:52px;height:52px}}
+@media(prefers-reduced-motion:reduce){.kz-account-stats button{transition:none}}
 </style>
 
 <script>
@@ -1593,7 +1653,47 @@ prefsView=function(){return kz7OldPrefsView()+'<label class="set"><div><b>New pr
 const kz7OldHome=home;
 home=function(){return kz7OldHome()+'<section class="kz7-banner"><span style="font-size:11px;letter-spacing:1.5px;color:#ffd4bb">SHOP WITH A LITTLE HELP</span><h2>Find exactly what you need.</h2><p>Tell KAMPZA your budget and what you are looking for. We will find matching live listings.</p><button class="btn" data-pg="smartshop">Try Smart Shopping →</button></section>'+(PROMO.filter(x=>x.end>Date.now()).length?'<div class="sh"><h2>Limited-time offers</h2><a data-list="flash">Explore deals →</a></div><div class="kz7-deal">'+PROMO.filter(x=>x.end>Date.now()).slice(0,3).map(x=>{const p=byId(x.pid);return p?'<div class="kz7-row"><span>'+esc(p.n)+'</span><b>'+x.pct+'% OFF</b></div><div class="kz7-muted">Now '+fmt(x.price)+' · Was '+fmt(x.old)+' · <span class="kz7-deal-timer" data-deal-end="'+x.end+'"></span></div>':''}).join('')+'</div>':'')};
 const kz7OldAccountView=accountView;
-accountView=function(){return kz7OldAccountView().replace('<button class="li dng"','<div class="box" style="margin:10px 0"><button class="li" data-pg="smartshop"><span class="ic">✦</span><span><b>Smart Shopping</b><small>Find products by need and budget</small></span><span class="cv">›</span></button><button class="li" data-pg="rewards"><span class="ic">★</span><span><b>KAMPZA Rewards</b><small>Shopping milestones and progress</small></span><span class="cv">›</span></button><button class="li" data-pg="alerts"><span class="ic">♧</span><span><b>Price &amp; Stock Alerts</b><small>'+KZ7.alerts.length+' saved alerts</small></span><span class="cv">›</span></button></div><button class="li dng"')};
+accountView=function(){
+ const row=(p,i,t,d)=>`<button class="li" data-pg="${p}"><span class="ic">${ic(i)}</span><span><b>${t}</b><small>${d}</small></span><span class="cv">›</span></button>`;
+ const vm={approved:['Vendor Dashboard','Your seller workspace is ready','Open dashboard'],pending:['Vendor Application','Your application is being reviewed','View status'],rejected:['Vendor Application','Review feedback and submit again','Review application'],suspended:['Vendor Dashboard','Your seller access is currently paused','Get support']}[VS]||['Start selling on KAMPZA','Open your own shop and reach more customers','Become a vendor'];
+ const initials=(U.name||'K').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+ return `<div class="kz-account-shell">
+ <div class="kz-account-heading"><div><span class="kz-eyebrow">MY KAMPZA</span><h1>Your account</h1><p>Everything you need, all in one place.</p></div><img src="/kampza-logo-2.png" alt="KAMPZA"></div>
+ <section class="kz-account-hero">
+  <div class="kz-account-person"><span class="av">${U.avatar?`<img src="${esc(U.avatar)}" alt="">`:esc(initials||'K')}</span><span class="pm"><b>${esc(U.name||'KAMPZA Customer')}</b><small>${esc(U.email||'')}</small><span class="badge ${U.verified?'gr':'no'}">${U.verified?'✓ Verified account':'Email not verified'}</span></span><button class="pen" data-pg="info" aria-label="Edit profile">${ic('pen')}</button></div>
+  <div class="kz-account-member"><span>Welcome back</span><b>Your KAMPZA journey continues here.</b></div>
+ </section>
+ <div class="kz-account-stats">
+  <button data-pg="orders"><strong>${S.orders.length}</strong><span>Orders</span><small>View purchases</small></button>
+  <button data-go="wish"><strong>${S.wish.length}</strong><span>Wishlist</span><small>Saved products</small></button>
+  <button data-pg="quotes"><strong>${S.quotes.length}</strong><span>My quotes</span><small>Requests</small></button>
+ </div>
+ <section class="kz-wallet-strip"><span class="kz-wallet-icon">₦</span><span><small>Available wallet balance</small><b>${fmt(Number(S.wallet?.bal||0))}</b><small>Refunds and wallet credits</small></span></section>
+ <a class="vend kz-vendor-card" href="vendor-dashboard.html"><span><b>${vm[0]}</b><small>${vm[1]}</small></span><span class="vgo">${vm[2]} →</span></a>
+ <div class="kz-account-section"><div class="kz-section-head"><span class="kz-eyebrow">SHOPPING</span><h2>Your activity</h2></div><div class="box kz-account-list">
+  ${row('orders','doc','My Orders','Track deliveries, payments and order history')}
+  ${row('chats','help','Messages','Chat with vendors and follow up on purchases')}
+  ${row('quotes','tag','My Quotes','Review your product and sourcing requests')}
+  <button class="li" data-go="wish"><span class="ic">${ic('heart')}</span><span><b>Wishlist</b><small>Your saved products and favourites</small></span><span class="cv">›</span></button>
+ </div></div>
+ <div class="kz-account-section"><div class="kz-section-head"><span class="kz-eyebrow">PERSONALISE</span><h2>Account preferences</h2></div><div class="box kz-account-list">
+  ${row('info','user','Personal Information','Update your name, phone and delivery details')}
+  ${row('security','shield','Login & Security','Password and email verification')}
+  ${row('prefs','bell','Notifications','Manage deals and device alerts')}
+  ${row('terms','doc','Terms & Conditions','KAMPZA policies and customer terms')}
+  ${row('help','help','Customer Support','Get help directly from KAMPZA')}
+ </div></div>
+ <div class="kz-account-section"><div class="kz-section-head"><span class="kz-eyebrow">DISCOVER MORE</span><h2>More from KAMPZA</h2></div><div class="box kz-account-list">
+  <button class="li" data-pg="smartshop"><span class="ic">✦</span><span><b>Smart Shopping</b><small>Find products that fit your needs and budget</small></span><span class="cv">›</span></button>
+  <button class="li" data-pg="rewards"><span class="ic">★</span><span><b>KAMPZA Rewards</b><small>See your shopping milestones and progress</small></span><span class="cv">›</span></button>
+  <button class="li" data-pg="alerts"><span class="ic">♧</span><span><b>Price & Stock Alerts</b><small>${KZ7.alerts.length} saved alerts</small></span><span class="cv">›</span></button>
+  <button class="li" data-share-kampza><span class="ic">↗</span><span><b>Share KAMPZA</b><small>Invite someone to discover the marketplace</small></span><span class="cv">›</span></button>
+ </div></div>
+ <button class="out kz-signout" data-signout>${ic('out')}Log Out</button>
+ <button class="li dng kz-delete-account" data-pg="delete"><span class="ic">${ic('trash')}</span><span><b>Delete Account</b><small>Request permanent account deletion</small></span><span class="cv">›</span></button>
+ <p class="foot">KAMPZA · Find It. Get It. Love It.<br>v${VERSION}</p>
+ </div>`
+};
 PG.smartshop=kz7SmartView;PG.rewards=kz7RewardsView;PG.alerts=kz7AlertsView;
 document.addEventListener('change',e=>{if(e.target.matches('[data-kz7-new-arrivals]')){KZ7.newArrivals=e.target.checked;kz7Save();toast('New product alerts '+(KZ7.newArrivals?'enabled':'disabled'))}});
 document.addEventListener('click',async e=>{const g=q=>e.target.closest(q);let x;

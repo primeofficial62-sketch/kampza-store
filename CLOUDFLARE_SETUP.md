@@ -54,3 +54,19 @@ Do not remove or disable the old backend until the replacement database, authent
 The browser uploads directly to a short-lived signed B2 URL. Before testing uploads, configure the S3-compatible CORS rules on the `kampza-storage` bucket to allow the actual KAMPZA production origin, `PUT`, and the `Content-Type` request header. Use the exact deployed site origin (including `https://` and any `www` hostname) rather than a wildcard. Keep the bucket private. See Backblaze's [S3-compatible CORS guide](https://www.backblaze.com/docs/cloud-storage-enable-cors-with-the-s3-compatible-api).
 
 The Worker issues signed upload URLs and performs authorization server-side; do not expose B2 application keys in browser code. New product images are stored as B2 object keys behind `/api/b2-public`; new chat and receipt images use `chat-files/` keys and `/api/b2-download`. Existing Supabase Storage objects are not automatically copied to B2; they remain readable while the old bucket is available.
+
+## KAMPZA Admin Panel 2.0
+
+The new owner console is served at `/admin/`; the legacy `/admin/admin.html` path redirects to it. It uses a four-digit PIN checked only by the Worker and an HttpOnly, Secure, SameSite=Strict session cookie. The PIN is not embedded in the HTML or GitHub source.
+
+Configure these Worker secrets in Cloudflare → Workers & Pages → kampza-store → Settings → Variables and Secrets:
+
+- `KAMPZA_ADMIN_PIN` — set to the owner's chosen four-digit PIN.
+- `KAMPZA_ADMIN_SESSION_SECRET` — a unique random secret of at least 32 characters.
+- `SUPABASE_SERVICE_ROLE_KEY` — the service_role secret from the KAMPZA Supabase project's API settings. Never put this key in browser code, GitHub, or a public variable.
+
+The existing `SUPABASE_URL` Worker variable must point to the KAMPZA Supabase project. The Worker uses the service-role secret only after validating the signed admin session. Admin database operations are routed through the Worker; the service-role key is never returned to the browser.
+
+The admin page includes overview, orders, quote requests, products, ratings, reviews, vendors, customers, addresses, conversations, messages, wallet balances and transactions, payouts, promotions, store settings, staff and permissions, activity/audit, order history, and data management. It supports record viewing, creation, editing, deletion and CSV export for enabled public tables. Staff, customer, vendor and finance helper functions are restricted to the Worker service role.
+
+After setting the three secrets, redeploy the `kampza-store` Worker and verify `https://kampza-store.kampzastore.workers.dev/admin/`. The PIN login will return a configuration error until all required secrets are present.

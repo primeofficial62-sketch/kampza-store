@@ -6,7 +6,7 @@
 <title>KAMPZA Store</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('kz_theme')||'dark'}catch(e){}</script>
 <script>(function(){var msg='';addEventListener('error',function(e){if(e&&e.message)msg=e.message+(e.filename?' ('+String(e.filename).split('/').pop()+':'+e.lineno+')':'')});setTimeout(function(){var d=document.documentElement;if(d.classList.contains('ok')||!msg)return;d.classList.add('ok');var a=document.getElementById('app');if(a)a.innerHTML='<div style="padding:40px 16px;text-align:center"><b>The store could not start.</b><br><br><small>'+msg.replace(/[<>&]/g,'')+'</small><br><br><button class="btn" onclick="location.reload()">Reload</button></div>'},4000)})();</script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0e0e0f">
 <style>
@@ -309,7 +309,7 @@ header{padding:10px 0 8px}
 .pr-sl{padding-bottom:30px}
 @media(min-width:768px){:root{--hh:198px}.sl{padding-left:28px}.sl h2{font-size:30px;max-width:55%}}
 
-.hero .sl{transition:transform .85s cubic-bezier(.65,0,.35,1),opacity .85s cubic-bezier(.65,0,.35,1)!important;will-change:transform,opacity}
+.hero .sl{transition:transform .65s cubic-bezier(.65,0,.35,1),opacity .65s cubic-bezier(.65,0,.35,1)!important}
 /* categories (home row) */
 .cats{border-bottom:0;padding-top:16px}
 .cat{flex:0 0 78px;font-size:12px}
@@ -366,7 +366,7 @@ header{padding:10px 0 8px}
 .out{border-radius:18px}
 
 /* floating nav */
-nav{background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-radius:28px}
+nav{background:color-mix(in srgb,var(--card) 96%,transparent);backdrop-filter:blur(7px);border-radius:28px}
 nav .on::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:var(--o)}
 
  /* ---- Smaller product cards ---- */
@@ -497,8 +497,6 @@ document.addEventListener('change',async e=>{
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -558,10 +556,11 @@ const recs=()=>P.filter(x=>!FLASH.includes(x.id));
 const mapP=(r,rt)=>{const im=Array.isArray(r.images)?r.images:[];return{id:r.id,n:r.name,e:r.emoji||'🛍️',p:r.price,o:r.old_price,c:r.category||'General',d:r.description||'',b:r.brand,s:r.specs||{},v:r.vendor_id,img:im[0]||'',imgs:im,st:r.stock,r:Number(rt?.avg)||0,rn:rt?.n||0,t:Date.parse(r.created_at)||0}};
 async function loadCatalog(){
  if(sb)try{
-  const[a,b,c,pm]=await Promise.all([sb.from('products').select('*').eq('active',true).order('created_at',{ascending:false}),sb.from('product_ratings').select('*'),sb.from('settings').select('delivery_fee').maybeSingle(),sb.rpc('active_promos')]);
+  const[a,c,pm]=await Promise.all([sb.from('products').select('id,name,emoji,price,old_price,category,description,brand,specs,vendor_id,images,stock,created_at').eq('active',true).order('created_at',{ascending:false}),sb.from('settings').select('delivery_fee').maybeSingle(),sb.rpc('active_promos')]);
   if(a.error)throw a.error;
-  const rt=Object.fromEntries((b.data||[]).map(x=>[x.product_id,x]));
-  P=a.data.map(r=>mapP(r,rt[r.id]));KX.promos(P,pm.data);setPromos(pm.data);if(c.data)FEE=c.data.delivery_fee;
+  P=a.data.map(r=>mapP(r,null));
+  if(P.length){const ids=P.map(p=>p.id);const{data:ratings}=await sb.from('product_ratings').select('product_id,avg,n').in('product_id',ids);const rt=Object.fromEntries((ratings||[]).map(x=>[x.product_id,x]));P.forEach(p=>{p.r=Number(rt[p.id]?.avg)||0;p.rn=rt[p.id]?.n||0})}
+  KX.promos(P,pm.data);setPromos(pm.data);if(c.data)FEE=c.data.delivery_fee;
   try{const r=await sb.rpc('approved_vendor_ids');AV=Array.isArray(r.data)?r.data:[]}catch{}
   FLASH=P.filter(x=>x.o>x.p).sort((x,y)=>y.o/y.p-x.o/x.p).slice(0,6).map(x=>x.id);
   for(const id of Object.keys(S.cart))if(!byId(id)||mine(byId(id)))delete S.cart[id];store();nav();
@@ -652,7 +651,7 @@ const promoSlide=m=>{const p=byId(m.pid);if(!p)return'';const d=Math.ceil((m.end
 const heroSlides=()=>[...PROMO.map(promoSlide).filter(Boolean),...SLIDES.map(slide)];
  function card(p,showAdd=true){
  const d=p.o&&p.o>p.p?Math.round((1-p.p/p.o)*100):0,out=p.st===0;
- return `<article class="card" data-open="${p.id}">${d?`<span class="disc">-${d}%</span>`:''}<button class="hb ${S.wish.includes(p.id)?'on':''}" data-w="${p.id}" aria-label="Wishlist ${esc(p.n)}" aria-pressed="${S.wish.includes(p.id)}">${heart}</button><div class="pimg">${p.img?`<img src="${esc(p.img)}" data-e="${esc(p.e)}" alt="${esc(p.n)}" loading="lazy">`:esc(p.e)}</div><h3>${esc(p.n)}</h3><div class="meta">${vbadge(p.v)}${p.r?`<span class="rt">${p.r} <i>★</i></span>`:''}</div><div class="foot"><div class="pr">${fmt(p.p)}${d?`<span class="old">${fmt(p.o)}</span>`:''}</div>${showAdd?(mine(p)?'<button class="btn" disabled>Your product</button>':`<button class="btn" data-add="${p.id}" ${out?'disabled':''}>${out?'Out of stock':cartI+'Add to Cart'}</button>`):''}</div></article>`}
+ return `<article class="card" data-open="${p.id}">${d?`<span class="disc">-${d}%</span>`:''}<button class="hb ${S.wish.includes(p.id)?'on':''}" data-w="${p.id}" aria-label="Wishlist ${esc(p.n)}" aria-pressed="${S.wish.includes(p.id)}">${heart}</button><div class="pimg">${p.img?`<img src="${esc(p.img)}" data-e="${esc(p.e)}" alt="${esc(p.n)}" loading="lazy" decoding="async" fetchpriority="low">`:esc(p.e)}</div><h3>${esc(p.n)}</h3><div class="meta">${vbadge(p.v)}${p.r?`<span class="rt">${p.r} <i>★</i></span>`:''}</div><div class="foot"><div class="pr">${fmt(p.p)}${d?`<span class="old">${fmt(p.o)}</span>`:''}</div>${showAdd?(mine(p)?'<button class="btn" disabled>Your product</button>':`<button class="btn" data-add="${p.id}" ${out?'disabled':''}>${out?'Out of stock':cartI+'Add to Cart'}</button>`):''}</div></article>`}
 const thumb=p=>p.img?`<img src="${esc(p.img)}" data-e="${esc(p.e||'🛍️')}" alt="">`:esc(p.e||'🛍️');
 const empty=(i,m,b='')=>`<div class="soon"><b>${i}</b>${m}${b}</div>`;
 const shop='<br><br><button class="btn" data-list="all">Start shopping</button>';
@@ -739,14 +738,22 @@ function addrMode(){const gps=GM==='gps';
  const sel=$('#adsel');if(sel){const f=sel.closest('.fld');if(f)f.hidden=gps}}
 const gst=(m,c='')=>{const e=$('#gstat');if(e){e.textContent=m;e.className='gstat '+c}};
 function gpsBlock(){return `<div class="gps"><label class="opt"><input type="radio" name="gm" value="gps" ${GM==='gps'?'checked':''}><span>Use my GPS location <small>(recommended)</small></span></label><label class="opt"><input type="radio" name="gm" value="manual" ${GM==='manual'?'checked':''}><span>Enter address manually</span></label><div id="gpanel" ${GM==='gps'?'':'hidden'}><div id="gstat" class="gstat">Finding your location…</div><div id="gmap"></div><button class="btn full ghost" style="margin-top:0" data-locate>📍 Find my location again</button><small style="display:block;margin-top:6px">Drag the pin if it is slightly off, then add your hostel and room below.</small></div></div>`}
-function gpsInit(){
+let mapLoadPromise=null;
+function loadMap(){
+ if(window.L)return Promise.resolve();
+ if(mapLoadPromise)return mapLoadPromise;
+ mapLoadPromise=new Promise((resolve,reject)=>{
+  if(!document.querySelector('link[data-leaflet]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';l.dataset.leaflet='1';document.head.appendChild(l)}
+  const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';script.onload=resolve;script.onerror=()=>{mapLoadPromise=null;reject(new Error('Map library could not load'))};document.head.appendChild(script)
+ });return mapLoadPromise}
+async function gpsInit(){
  if(GMAP){try{GMAP.remove()}catch{}}GMAP=null;GMARK=null;GCIR=null;
  if(GM!=='gps'||!document.getElementById('gmap'))return;
- if(!window.L){gst('Map library did not load. Check your internet and reload.','bad')}
- else{
-  GMAP=L.map('gmap').setView(GEO?[GEO.lat,GEO.lng]:[7.2275,3.4375],GEO?17:15);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(GMAP);
-  setTimeout(()=>{GMAP&&GMAP.invalidateSize()},250)}
+ try{await loadMap()}catch{gst('Map library did not load. Check your internet and reload.','bad');return}
+ if(!document.getElementById('gmap')||GM!=='gps')return;
+ GMAP=L.map('gmap').setView(GEO?[GEO.lat,GEO.lng]:[7.2275,3.4375],GEO?17:15);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(GMAP);
+ setTimeout(()=>{GMAP&&GMAP.invalidateSize()},250);
  if(GEO)drawPin(GEO.lat,GEO.lng,GEO.acc,true);else locate()}
 function drawPin(lat,lng,acc,fit){
  if(!GMAP)return;
@@ -839,7 +846,9 @@ $('#fbtn').onclick=()=>{tab='home';sub='all';pg=null;prod=null;q='';$('#q').valu
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){$('#mic').hidden=false;$('#mic').onclick=()=>{const r=new SR();r.lang='en-NG';r.onresult=e=>{const t=e.results[0][0].transcript;$('#q').value=t;q=t;view()};try{r.start();toast('Listening…')}catch{}}}
 $('#sf').onsubmit=e=>{e.preventDefault();$('#q').blur()};
-$('#q').addEventListener('input',e=>{q=e.target.value;view();if(!q.trim())nav()});
+let searchTimer=null;
+$('#q').addEventListener('input',e=>{q=e.target.value;clearTimeout(searchTimer);searchTimer=setTimeout(()=>{view();if(!q.trim())nav()},110)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(searchTimer);view();$('#q').blur()}});
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.e){i.replaceWith(Object.assign(document.createElement('span'),{textContent:i.dataset.e}))}},true);
 
 document.addEventListener('click',async e=>{
@@ -1042,7 +1051,7 @@ function msgWatch(){
  /* poll: catches anything realtime missed and announces unread messages once on entry */
  const poll=async()=>{
   try{
-   const{data}=await sb.from('conversations').select('last_text,last_message_at,vendor_id,buyer_id,vendor_unread,buyer_unread');
+   const{data}=await sb.from('conversations').select('last_text,last_message_at,vendor_id,buyer_id,vendor_unread,buyer_unread').or('buyer_id.eq.'+U.id+',vendor_id.eq.'+U.id);
    if(!data)return;
    const first=!LASTMSG,all=Math.max(1,...data.map(c=>Date.parse(c.last_message_at)||0));
    const my=data.map(c=>({t:c.last_text,at:Date.parse(c.last_message_at)||0,n:c.vendor_id===U.id?c.vendor_unread:c.buyer_unread})).filter(c=>c.n>0).sort((a,b)=>b.at-a.at);
@@ -1053,7 +1062,7 @@ function msgWatch(){
    }
    LASTMSG=Math.max(LASTMSG,all);
   }catch(e){console.error(e)}};
- poll();setInterval(()=>{if(!document.hidden)poll()},20000);
+ poll();setInterval(()=>{if(!document.hidden)poll()},60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
  /* realtime: instant pop-up when the other person sends a message */
  sb.channel('kz-msg').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{

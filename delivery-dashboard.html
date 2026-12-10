@@ -12,7 +12,7 @@
 <nav class="nav" aria-label="Delivery Partner navigation"><button class="active" data-tab="home"><span>⌂</span>Home</button><button data-tab="requests"><span>▣</span>Requests</button><button data-tab="deliveries"><span>⌖</span>Deliveries</button><button data-tab="wallet"><span>◉</span>Wallet</button><button data-tab="profile"><span>♙</span>Profile</button></nav>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 const SUPABASE_URL='https://goclxohjewrafjndtngw.supabase.co',SUPABASE_ANON_KEY='sb_publishable_lvHd373V5zSm6emg-Olzhg_iQ83tTQX';
-let sb,user,partner,requests=[],assignments=[],watch=null,map=null,riderMarker=null,pickupMarker=null,destinationMarker=null,route=null,active=null,channel=null,walletTx=[],gpsRanked=false,lastRouteAt=0,lastRouteOrigin=null,lastRouteTarget=null,nativeAssignment='';
+let sb,user,partner,requests=[],assignments=[],watch=null,map=null,riderMarker=null,pickupMarker=null,destinationMarker=null,route=null,active=null,channel=null,walletTx=[],gpsRanked=false,lastRouteAt=0,lastRouteOrigin=null,lastRouteTarget=null,nativeAssignment='__unset__';
 const $=s=>document.querySelector(s),money=n=>'₦'+Number(n||0).toLocaleString('en-NG',{maximumFractionDigits:2}),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function notice(t){$('#notice').textContent=t;$('#notice').classList.remove('hidden');setTimeout(()=>$('#notice').classList.add('hidden'),5000)}
 function tab(t){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===(t==='map'?'map-page':t)));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));if(t==='map')setTimeout(()=>map?.invalidateSize(),180)}

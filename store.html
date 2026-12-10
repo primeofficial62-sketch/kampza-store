@@ -753,7 +753,9 @@ async function loadServer(){
   for(const x of S.orders){const sg=x.st+'|'+x.items.map(i=>i.s).join();if(S.seen[x.id]&&S.seen[x.id]!==sg){
    const T={completed:'Order delivered ✅',shipped:'Order on the way 🚚',cancelled:'Order cancelled'}[x.st]||'Order updated',
     M=`Your order ${x.id} is now ${x.status.toLowerCase()}.\n\n`+x.items.map(i=>`• ${i.q}× ${i.n} — ${cap(i.s)}`).join('\n')+`\n\nTotal: ${fmt(x.total)}`+(x.st==='completed'?'\n\nWe hope you love it! You can rate your items from My Orders.':'');
-   notif(T,M,x.id)}S.seen[x.id]=sg}
+   notif(T,M,x.id);
+   try{const{error:pushError}=await sb.functions.invoke('send-push',{body:{orderCode:x.id,event:T,message:M}});if(pushError)console.warn('KAMPZA order push failed:',pushError)}catch(pushErr){console.warn('KAMPZA order push failed:',pushErr)}
+  }S.seen[x.id]=sg}
   store();badges();nav();
   const sg=JSON.stringify([S.orders,S.wallet,S.quotes,ADDR]);
   if(sg!==LASTSIG){LASTSIG=sg;if(!['checkout','quotes','info','security','delete','pay','chat','chats'].includes(pg)&&!document.activeElement?.matches?.('input,textarea,select'))view()}
@@ -1139,7 +1141,24 @@ function badges(){const n=S.notifs.filter(x=>!x.r).length,b=$('#bb');if(b){b.hid
 function notif(t,m,c){S.notifs.unshift({t,m,c:c||'',at:Date.now(),r:0});S.notifs=S.notifs.slice(0,50);store();badges();
  try{if('Notification' in window&&Notification.permission==='granted')new Notification(t,{body:m})}catch{}}
 /* The server verifies the Supabase token and uses the VERIFIED email; the browser can never choose a recipient. */
-async async function enableKampzaPush(){try{if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){toast('Push notifications are not supported here');return}const permission=await Notification.requestPermission();if(permission!=='granted'){toast('Allow notifications in Chrome settings');return}const reg=await navigator.serviceWorker.register('/sw.js');const key=window.KAMPZA_VAPID_PUBLIC_KEY;if(!key){toast('Push setup still needs the KAMPZA public notification key');return}const appKey=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));const subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:appKey});const{error}=await sb.from('push_subscriptions').upsert({user_id:U.id,endpoint:subscription.endpoint,subscription:subscription.toJSON(),updated_at:new Date().toISOString()},{onConflict:'user_id,endpoint'});if(error)throw error;S.prefs.push=true;store();toast('Push notifications enabled on this device')}catch(err){console.error(err);toast(err.message||'Could not enable push notifications')}}
+async function enableKampzaPush(){
+ try{
+  if(!U||!sb)throw new Error('Sign in before enabling notifications.');
+  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('Push notifications are not supported in this browser.');
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('Allow notifications in Chrome settings to continue.');
+  const key=window.KAMPZA_VAPID_PUBLIC_KEY;
+  if(!key)throw new Error('The KAMPZA public notification key is missing.');
+  const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+  await navigator.serviceWorker.ready;
+  const appKey=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  let subscription=await reg.pushManager.getSubscription();
+  if(!subscription)subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:appKey});
+  const{error}=await sb.from('push_subscriptions').upsert({user_id:U.id,endpoint:subscription.endpoint,subscription:subscription.toJSON(),updated_at:new Date().toISOString()},{onConflict:'user_id,endpoint'});
+  if(error)throw error;
+  S.prefs.push=true;store();toast('Push notifications enabled on this device');
+ }catch(err){console.error('KAMPZA push setup failed:',err);toast(err.message||'Could not enable push notifications')}
+}
 async function mail(type){
  if(!U||!U.verified||!TOKEN)return false;
  try{const j=await callFn(MAIL_FN,{type,token:TOKEN});return !!j.ok}catch{return false}}

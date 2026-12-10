@@ -1059,7 +1059,7 @@ async function trackLoad(){
  try{
   const orderResult=await sb.from('orders').select('id').eq('code',TC).maybeSingle();
   if(!orderResult.data)return;
-  const requestResult=await sb.from('delivery_requests').select('id,status,pickup_address,dropoff_address').eq('order_id',orderResult.data.id).order('created_at',{ascending:false}).limit(1);
+  const requestResult=await sb.from('delivery_requests').select('id,status,pickup_address,dropoff_address,dropoff_lat,dropoff_lng').eq('order_id',orderResult.data.id).order('created_at',{ascending:false}).limit(1);
   const request=requestResult.data?.[0];if(!request)return;
   const assignmentResult=await sb.from('delivery_assignments').select('id,rider_id,status').eq('request_id',request.id).maybeSingle();
   const assignment=assignmentResult.data;if(!assignment)return;
@@ -1070,6 +1070,7 @@ async function trackLoad(){
    const map=L.map('rider-track-map').setView([location.lat,location.lng],15);
    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
    const marker=L.marker([location.lat,location.lng],{icon:L.divIcon({className:'',html:'<div class="rider-live-dot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map).bindPopup('Delivery Partner location');
+   if(request.dropoff_lat&&request.dropoff_lng)L.marker([request.dropoff_lat,request.dropoff_lng]).addTo(map).bindPopup('Your delivery address');
    if(window.kzRiderChannel)sb.removeChannel(window.kzRiderChannel);
    window.kzRiderChannel=sb.channel('buyer-rider-'+assignment.id).on('postgres_changes',{event:'*',schema:'public',table:'delivery_locations',filter:'assignment_id=eq.'+assignment.id},event=>{
     const point=event.new;if(point?.lat&&point?.lng){marker.setLatLng([point.lat,point.lng]);map.panTo([point.lat,point.lng]);const p=$('#delivery-live p');if(p)p.textContent='Live location updated: '+new Date(point.recorded_at).toLocaleTimeString('en-NG')}

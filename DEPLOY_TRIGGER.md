@@ -1,3 +1,5 @@
 Deployment trigger for the KAMPZA Store Cloudflare Worker.
 
-This file exists to trigger a fresh production deployment after the GitHub repository connection was restored. The application source is unchanged.
+This commit requests a fresh production deployment after restoring the Cloudflare Production environment variables and secrets. Application source is unchanged.
+
+Trigger commit: 2026-12-10.

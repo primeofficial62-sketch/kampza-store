@@ -3,8 +3,8 @@
 <script>try{if(Object.keys(sessionStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)}))document.documentElement.classList.add("resume")}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><meta name="description" content="KAMPZA marketplace administration dashboard."><meta name="theme-color" content="#252525">
-<title>KAMPZA Admin | Marketplace Control Centre</title>
+<meta name="robots" content="noindex,nofollow"><meta name="description" content="KAMPZA Admin Panel — marketplace operations, finance and governance."><meta name="theme-color" content="#252525">
+<title>KAMPZA Admin Panel | Marketplace Operations</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
@@ -258,6 +258,136 @@ main,#app{min-width:0;max-width:100%}.two>*,.grid>*,.stats>*{min-width:0}
 <link rel="icon" type="image/png" href="/icon-192-1.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon-1.png">
 <script src="/pwa-install.js" defer></script>
+
+<style id="kampza-premium-admin">
+:root{
+ --o:#f47b35;--o2:#ff9658;--c:#edf1f6;--g:#0c1016;--w:#141a22;
+ --line:#27313d;--mut:#8f9bab;--ok:#36bd83;--bad:#f07171;--warn:#eab45d;--info:#75aef4;
+ --sb:264px;--sh:0 16px 44px rgba(0,0,0,.18);--radius:16px;
+ color-scheme:dark
+}
+*{box-sizing:border-box}
+html,body{background:#0b0f14!important;color:#e9eef5!important}
+body{font:13px/1.55 Inter,system-ui,sans-serif;letter-spacing:0;min-height:100dvh}
+h1,h2,h3,.sora{font-family:Sora,Inter,sans-serif;letter-spacing:-.035em}
+aside#nav{width:var(--sb);padding:25px 16px 18px;background:#10151c!important;border-right:1px solid #222c38;box-shadow:12px 0 38px rgba(0,0,0,.15)}
+.brand-lockup{padding:0 9px 30px;gap:13px}
+.brand-lockup .logo{width:43px;height:43px;border-radius:13px;box-shadow:0 6px 20px rgba(244,123,53,.15)}
+.brand-name{font-size:18px;letter-spacing:-.045em}
+.brand-caption{font-size:8px;letter-spacing:.2em;color:#f39a69}
+.nav-group{margin-bottom:17px}
+aside .g{font-size:9px;color:#657181;letter-spacing:.16em;padding:10px 12px 7px}
+aside button.n{min-height:43px;margin:2px 0;padding:10px 12px;border-radius:10px;color:#aab5c3;font-size:11.5px;font-weight:550;gap:11px}
+aside button.n:hover{background:#1a222d;color:#fff;transform:translateX(2px)}
+aside button.n.on{background:linear-gradient(100deg,rgba(244,123,53,.19),rgba(244,123,53,.07));color:#ffad7d;box-shadow:inset 2px 0 #f47b35}
+.nav-ico{font-size:15px;color:inherit}
+.nav-hint{color:#697789}
+.sidebar-bottom{padding-top:16px}
+.sidebar-note{background:#151e27;border:1px solid #283544;border-radius:12px;padding:12px}
+.sidebar-note b{font-size:10px;color:#e7edf5}
+.sidebar-note small{font-size:9px;color:#8492a3}
+.status-dot{background:#35bd83;box-shadow:0 0 0 4px rgba(53,189,131,.1)}
+.sidebar-version{color:#596778;font-size:8px;letter-spacing:.13em}
+aside .out{color:#e89a91!important}
+header{left:var(--sb);height:72px;padding:0 34px;background:rgba(15,20,27,.94)!important;border-bottom:1px solid #242e3a!important;backdrop-filter:blur(18px);box-shadow:0 8px 25px rgba(0,0,0,.1);z-index:40}
+.header-heading .eyebrow{color:#758397;font-size:8px;letter-spacing:.17em}
+header h1{color:#f2f5f9!important;font-size:17px;font-weight:700}
+.header-tools{gap:17px}
+.global-search{height:39px;background:#121922;border:1px solid #293442;border-radius:10px;padding:0 12px}
+.global-search span{color:#758397}
+.global-search input{color:#e8edf4!important}
+.global-search input::placeholder{color:#6d7a8a}
+.admin-chip b{color:#e6ecf4!important;font-size:10px}
+.admin-chip small{color:#8290a1!important}
+.admin-avatar{background:#352319!important;color:#ffad7d!important;border:1px solid #694127}
+#theme{background:#18212b!important;color:#cbd5e1!important;border:1px solid #2b3745!important}
+main{margin-left:var(--sb);max-width:none;width:auto;padding:103px 34px 48px;background:#0b0f14}
+#app{max-width:1500px;margin:0 auto}
+.card,.stat{background:#141a22!important;border:1px solid #26313e!important;border-radius:15px;padding:19px;box-shadow:0 8px 24px rgba(0,0,0,.09)!important;margin-bottom:14px}
+.card:hover{border-color:#354354!important;box-shadow:0 12px 30px rgba(0,0,0,.14)!important}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:17px}
+.stat{min-height:116px;position:relative;overflow:hidden}
+.stat:after{width:62px;height:62px;border-radius:19px;background:rgba(244,123,53,.09)!important;border:1px solid rgba(244,123,53,.09);right:15px;top:15px}
+.stat .mut{font-size:10px;color:#8e9bad!important;font-weight:600}
+.stat b{font:700 23px Sora;color:#f2f5f8!important;margin-top:13px}
+.stat:hover{border-color:#92532f!important;transform:translateY(-2px)}
+.two{grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:14px}
+h2{font-size:15px;color:#edf2f8!important;margin:2px 0 13px}
+.mut,label.mut{color:#8997a8!important;font-size:10.5px}
+input,select,textarea{background:#0f151d!important;border:1px solid #2b3745!important;color:#e7edf5!important;border-radius:9px;padding:10px 12px;min-height:41px;font-size:11px}
+input::placeholder,textarea::placeholder{color:#657386!important}
+input:focus,select:focus,textarea:focus{border-color:#b96536!important;box-shadow:0 0 0 3px rgba(244,123,53,.1)!important;outline:none}
+.btn{background:linear-gradient(135deg,#f58a48,#e86c2b)!important;color:#fff!important;border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:10px 15px;font-size:11px;font-weight:700;box-shadow:0 5px 14px rgba(232,108,43,.16);transition:transform .18s,filter .18s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.alt{background:#1a232e!important;color:#d6dee8!important;border:1px solid #344151!important;box-shadow:none}
+.btn.alt:hover{background:#222e3b!important;border-color:#4b5a6d!important}
+.btn.red{background:#a83d42!important;border-color:#a83d42!important;box-shadow:none}
+.btn:disabled{opacity:.5;transform:none}
+.chips{gap:7px;margin:12px 0}
+.chip{background:#111923!important;border:1px solid #2a3542!important;color:#aab6c5!important;padding:8px 13px;font-size:10px}
+.chip.on{background:rgba(244,123,53,.14)!important;border-color:#7d492d!important;color:#ffad7d!important}
+.pill{background:#26313d!important;color:#c5d0dc!important;font-size:9px;padding:4px 9px}
+.pill.ok{background:#153528!important;color:#5bd49b!important}
+.pill.warn{background:#392d19!important;color:#f0c16e!important}
+.pill.bad{background:#3b2024!important;color:#ff9292!important}
+.pill.info{background:#1b2e43!important;color:#8fc1ff!important}
+.tw{border:1px solid #26313e;border-radius:13px;overflow-x:auto}
+table{min-width:700px;border-collapse:collapse}
+th,td{padding:13px 11px;border-bottom:1px solid #252f3a!important;font-size:10.5px;color:#c8d1dc}
+th{background:#19212b!important;color:#8291a3!important;font-size:9px;letter-spacing:.09em;font-weight:700}
+tbody tr:hover{background:#1a222c!important}
+td b{color:#f0f4f8;font-size:10.5px}
+.empty{color:#8492a3!important;padding:44px 15px;font-size:11px}
+.bars{height:170px;gap:7px}
+.bars i{background:linear-gradient(180deg,#ffab79,#e96d2e)!important;border-radius:6px 6px 2px 2px}
+.hb{background:#27313d!important;height:6px}
+.hb i{background:linear-gradient(90deg,#e86c2b,#ff9a61)!important;border-radius:8px}
+.item{border-top-color:#293440!important}
+#toast{background:#222d39!important;color:#f4f7fa!important;border:1px solid #3b4a5b;box-shadow:0 12px 32px rgba(0,0,0,.3);font-size:11px}
+.sk{background:linear-gradient(90deg,#171f29,#222d39,#171f29)!important;background-size:200% 100%}
+#demo-result{background:#0f151d!important;border-color:#2b3745!important;color:#d6dee8!important}
+.lock{background:radial-gradient(ellipse at 50% 28%,#2b211b 0,#121820 42%,#090d12 100%)!important}
+.lock-in{max-width:350px;gap:8px}
+.lock .logo{width:76px;height:76px;border-radius:20px;box-shadow:0 12px 40px rgba(244,123,53,.16);margin-bottom:14px}
+.lock h2{font-size:24px;color:#f4f6f9}
+.lock .sub{font-size:11px;color:#a4afbd}
+.dots{gap:15px;margin:22px 0}
+.dot{width:14px;height:14px;border-color:#657385}
+.dot.on{background:#f47b35;border-color:#f47b35}
+.pad{gap:12px}
+.pad button{width:68px;height:68px;background:#18222d;border:1px solid #344252;color:#f3f6fa;font-size:22px;transition:.18s}
+.pad button:hover{background:#352319;border-color:#8c4e2d;transform:translateY(-2px)}
+.pad .ghost{background:transparent;border-color:transparent;color:#9aa8b8}
+@media(min-width:1200px){main{padding-left:42px;padding-right:42px}}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:860px){
+ aside#nav{width:278px;padding-top:22px}
+ header{left:0;height:66px;padding:0 13px}
+ #burger{display:block;color:#dbe3ec!important;background:#1b2530!important;border:1px solid #2e3b49;border-radius:9px}
+ .header-heading .eyebrow{font-size:8px}
+ header h1{font-size:14px}
+ .header-tools{gap:8px}
+ .global-search{width:min(42vw,220px);height:36px;padding:0 9px}
+ .global-search input{font-size:10px!important}
+ .admin-chip{display:none}
+ main{margin-left:0;padding:87px 13px 30px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .stat{padding:14px;min-height:100px}
+ .stat b{font-size:19px;margin-top:10px}
+ .card{padding:15px;border-radius:13px}
+ .two{grid-template-columns:1fr;gap:8px}
+}
+@media(max-width:420px){
+ .global-search{width:38vw}
+ .global-search input::placeholder{color:transparent}
+ .header-heading .eyebrow{display:none}
+ .stats{gap:8px}
+ .stat:after{width:39px;height:39px;border-radius:12px;right:10px;top:10px}
+ .stat b{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{aside,header,.noprint{display:none!important}main{margin:0;padding:0;background:#fff}.card,.stat{box-shadow:none!important}}
+</style>
 </head>
 <body class="locked">
 <div id="boot"><img class="logo" alt="KAMPZA"></div>
@@ -267,7 +397,7 @@ main,#app{min-width:0;max-width:100%}.two>*,.grid>*,.stats>*{min-width:0}
 <aside id="nav" aria-label="Main navigation">
   <div class="brand-lockup">
     <img class="logo" alt="KAMPZA">
-    <div><div class="brand-name">KAMPZA</div><div class="brand-caption">MARKETPLACE CONTROL</div></div>
+    <div><div class="brand-name">KAMPZA</div><div class="brand-caption">ADMIN PANEL</div></div>
   </div>
   <div class="nav-group">
     <div class="g">Workspace</div>
@@ -303,18 +433,18 @@ main,#app{min-width:0;max-width:100%}.two>*,.grid>*,.stats>*{min-width:0}
     <button class="n" data-t="demo"><span class="nav-ico">▤</span><span>Demo data centre</span></button>
   </div>
   <div class="sidebar-bottom">
-    <div class="sidebar-note"><span class="status-dot"></span><span><b>Store systems</b><small>Connected and ready</small></span></div>
+    <div class="sidebar-note"><span class="status-dot"></span><span><b>Operations workspace</b><small>Secure administration</small></span></div>
     <button class="n out" id="out"><span class="nav-ico">↪</span><span>Lock admin panel</span></button>
-    <div class="sidebar-version">KAMPZA ADMIN · VERSION 3.0</div>
+    <div class="sidebar-version">KAMPZA ADMIN PANEL · V4.0</div>
   </div>
 </aside>
 <div id="scrim"></div>
 <header>
   <button id="burger" aria-label="Open navigation">☰</button>
-  <div class="header-heading"><div class="eyebrow">KAMPZA / ADMINISTRATION</div><h1 id="title">Overview</h1></div>
+  <div class="header-heading"><div class="eyebrow">KAMPZA ADMIN PANEL</div><h1 id="title">Overview</h1></div>
   <div class="header-tools">
     <div class="global-search"><span>⌕</span><input id="gs" type="search" placeholder="Search orders, products, customers…" aria-label="Search across admin"></div>
-    <button id="theme" class="btn alt sm" aria-label="Switch between dark and light mode" title="Switch theme">☀</button><div class="admin-chip"><span class="admin-avatar">K</span><span><b>Administrator</b><small>Store management</small></span></div>
+    <button id="theme" class="btn alt sm" aria-label="Switch between dark and light mode" title="Switch theme">☀</button><div class="admin-chip"><span class="admin-avatar">K</span><span><b>KAMPZA Admin</b><small>Control centre</small></span></div>
   </div>
 </header>
 <main id="app"><div class="empty">Loading…</div></main><div id="toast" role="status"></div>

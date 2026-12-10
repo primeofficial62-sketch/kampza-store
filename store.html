@@ -831,7 +831,7 @@ function home(){
  +(!LOADED?`<div class="sh"><h2>Loading products…</h2></div>${skel(4)}`
  :!P.length?empty('🛍️','No products yet. Our vendors are getting set up. Check back soon.')
  :(fl.length?`<div class="sh"><h2>Flash Deals</h2><a data-list="flash">View All →</a></div><div class="grid">${fl.map(p=>card(p)).join('')}</div>`:'')
- +(topPicks.length?`<div class="sh"><h2>Top Picks for You</h2></div><div class="grid">${topPicks.map(p=>card(p)).join('')}</div>`:'')+(bestSellers.length?`<div class="sh"><h2>Best Sellers</h2></div><div class="grid">${bestSellers.map(p=>card(p)).join('')}</div>`:'')+(newArrivals.length?`<div class="sh"><h2>New Arrivals</h2></div><div class="grid">${newArrivals.map(p=>card(p)).join('')}</div>`:'')+(spotlights.length?`<div class="sh"><h2>Vendor Spotlight</h2></div><div class="grid">${spotlights.map(z=>`<article class="card"><div class="pimg">🏪</div><h3>${esc(z.business_name||'KAMPZA Seller')}</h3><div class="meta"><span class="vb">✓ Verified seller</span></div><small>${esc(z.category||'Marketplace vendor')} · ${esc(z.location||'')}</small></article>`).join('')}</div>`:''))}
+ +(topPicks.length?`<div class="sh"><h2>Top Picks for You</h2></div><div class="grid">${topPicks.map(p=>card(p)).join('')}</div>`:'')+(bestSellers.length?`<div class="sh"><h2>Best Sellers</h2></div><div class="grid">${bestSellers.map(p=>card(p)).join('')}</div>`:'')+(newArrivals.length?`<div class="sh"><h2>New Arrivals</h2></div><div class="grid">${newArrivals.map(p=>card(p)).join('')}</div>`:'')+(spotlights.length?`<div class="sh"><h2>Vendor Spotlight</h2></div><div class="grid">${spotlights.map(z=>`<article class="card"><div class="pimg">🏪</div><h3>${esc(z.business_name||'KAMPZA Seller')}</h3><div class="meta"><span class="vb">✓ Verified seller</span></div><small>${esc(z.category||'Marketplace vendor')} · ${esc(z.location||'')}</small><button class="btn ghost full" data-vendor="${esc(z.user_id)}">Explore seller</button></article>`).join('')}</div>`:''))}
 function listView(title,items){
  const it=(INSTOCK?items.filter(p=>p.st!==0):items.slice()).sort({low:(a,b)=>a.p-b.p,high:(a,b)=>b.p-a.p,top:(a,b)=>b.r-a.r,new:(a,b)=>b.t-a.t}[SORT]);
  return `<div class="top"><h1>${title}</h1>${q?'':'<button class="btn ghost" data-back>← Back</button>'}</div><div class="bar"><select id="sort" aria-label="Sort products">${[['new','Newest'],['low','Price: low to high'],['high','Price: high to low'],['top','Top rated']].map(o=>`<option value="${o[0]}" ${SORT===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><label class="chk"><input type="checkbox" id="stk" ${INSTOCK?'checked':''}>In stock only</label><small>${it.length} items</small></div>${it.length?`<div class="grid">${it.map(p=>card(p)).join('')}</div>`:empty('🔎',q?'No products match your search.':LOADED?'No products here yet. Check back soon.':'Loading…')}`}
@@ -981,6 +981,7 @@ function listItems(){
  if(sub==='flash')return ['Flash Deals',flash()];
  if(sub==='rec')return ['Recommended For You',recs()];
  if(sub==='all')return ['All Products',P];
+ if(sub?.vendor){const z=VSPOT.find(x=>x.user_id===sub.vendor);return [z?.business_name||'Vendor Products',P.filter(p=>p.v===sub.vendor)]}
  return [esc(sub.cat),P.filter(p=>p.c===sub.cat)]}
 
 /* ================= RENDER ================= */
@@ -1026,6 +1027,7 @@ document.addEventListener('click',async e=>{
  if(x=g('[data-rm]')){delete S.cart[x.dataset.rm];delete S.cartVariants[x.dataset.rm];store();nav();view();return}
  if(x=g('[data-gi]')){const m=$('#gmain');if(m)m.src=x.dataset.gi;return}
  if(x=g('[data-buy]')){const id=x.dataset.buy,p=byId(id);if(mine(p)){toast('You cannot buy your own product');return}const chosen={...(S.cartVariants?.[id]||{})},fields=Object.entries(p?.variants||{}).filter(([k,z])=>Array.isArray(z)&&z.length);for(const [k] of fields){const el=document.querySelector(`[data-variant="${id}"][data-vname="${CSS.escape(k)}"]`);if(el){if(!el.value){toast('Choose '+k+' first');el.focus();return}chosen[k]=el.value}}if(fields.length&&Object.keys(chosen).length<fields.length){toast('Choose all product options first');return}S.cartVariants=S.cartVariants||{};S.cartVariants[id]=chosen;S.cart[id]=S.cart[id]||1;store();tab='cart';pg='checkout';prod=null;sub=null;draw();return}
+ if(x=g('[data-vendor]')){tab='home';sub={vendor:x.dataset.vendor};pg=null;prod=null;q='';$('#q').value='';draw();return}
  if(x=g('[data-open]')){if(!byId(x.dataset.open))return;prod=x.dataset.open;q='';$('#q').value='';draw();return}
  if(x=g('[data-cat]')){tab='home';sub={cat:x.dataset.cat};pg=null;prod=null;q='';$('#q').value='';draw();return}
  if(x=g('[data-list]')){tab='home';sub=x.dataset.list;pg=null;prod=null;q='';$('#q').value='';draw();return}

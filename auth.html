@@ -20,8 +20,8 @@
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;font-size:clamp(16px,.45vw + 11.5px,20px)}
-html.chk body{visibility:hidden}
-html.hs .scr{visibility:hidden}
+/* Never hide the entire authentication interface while OAuth or route recovery runs. */
+html.chk body,html.hs .scr{visibility:visible}
 img{max-width:100%}
 @media(min-width:1600px){html{font-size:clamp(20px,.9vw + 3px,32px)}}
 body{overflow-x:clip;margin:0;font-family:var(--f);color:var(--ch);background:var(--wh);min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased}

@@ -301,6 +301,7 @@ function itemCard(i){
 <small>${o.created_at?dt(o.created_at)+' · ':''}${pl}</small>
 ${i.status!=='cancelled'?`<div class="steps">${STEPS.map((x,k)=>`<i class="${k<=STEPS.indexOf(i.status)?'on':''}"></i>`).join('')}</div>`:''}
 ${lv&&o.address?`<small>Deliver to: ${esc(o.address)}${o.phone?' · '+esc(o.phone):''}</small>`:''}
+${sub&&i.payment_receipt?`<button class="btn alt sm" data-receipt="${esc(i.payment_receipt)}">View payment receipt</button>`:sub?`<small class="mut">No receipt image was attached. Confirm only after checking your bank.</small>`:'' }
 ${lv&&bl&&proc?`<div class="warn" style="margin:2px 0">${sub?'💰 The buyer says they have paid. Check your bank, then tap <b>Accept</b> to confirm the payment.':'Waiting for the buyer to pay. Tap <b>Accept</b> only after the money is in your account.'}</div>`:''}
 ${lv?`<div class="acts">${proc?`<button class="btn sm" data-accept="${i.id}|${i.order_id}">✓ Accept</button><button class="btn danger sm" data-reject="${i.id}">✕ Reject</button>`:`${nx?`<button class="btn sm" data-step="${i.id}|${nx}">${nextLabel[nx]}</button>`:''}<button class="btn danger sm" data-cancelit="${i.id}">Cancel</button>`}${o.phone?`<a class="btn ghost sm" href="tel:${esc(o.phone)}">📞 Call buyer</a>`:''}<a class="btn ghost sm" href="store.html?msgs=1">💬 Chat buyer</a></div>`:''}
 ${i.status==='delivered'?`<small>Your payout: ${o.pay_method==='cod'?'after COD is settled · ':''}${fmt(i.payout)}</small>`:''}</div>`}
@@ -444,6 +445,20 @@ const setItem=async(x,id,st,okMsg)=>{x.disabled=true;const{error}=await sb.rpc('
   await setItem(x,id,'packed','Order accepted'+(needPay?'. The buyer’s receipt is ready':''));return}
  if(x=g(e,'[data-reject]')){if(!confirm('Reject this order? The buyer will be refunded if they paid and your stock is restored.'))return;await setItem(x,x.dataset.reject,'cancelled','Order rejected');return}
  if(x=g(e,'[data-cancelit]')){if(!confirm('Cancel this order? The buyer will be refunded if they paid.'))return;await setItem(x,x.dataset.cancelit,'cancelled','Order cancelled');return}
+ if(x=g(e,'[data-receipt]')){
+  const key=x.dataset.receipt,tab=window.open('about:blank','_blank');
+  x.disabled=true;
+  try{
+   const{data:{session}}=await sb.auth.getSession();
+   if(!session)throw new Error('Please sign in again.');
+   const r=await fetch('/api/b2-download?key='+encodeURIComponent(key),{headers:{Authorization:'Bearer '+session.access_token}});
+   const j=await r.json().catch(()=>({}));
+   if(!r.ok||!j.url)throw new Error(j.error||'Could not open the receipt.');
+   if(tab)tab.location.href=j.url;else location.href=j.url;
+  }catch(err){if(tab)tab.close();toast(err.message||'Could not open receipt')}
+  finally{x.disabled=false}
+  return
+ }
  if(x=g(e,'[data-step]')){
   const[id,st]=x.dataset.step.split('|');
   if(st==='cancelled'&&!confirm('Cancel this item? The buyer will be refunded if they paid.'))return;

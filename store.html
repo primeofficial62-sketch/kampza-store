@@ -544,6 +544,27 @@ nav .on::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-2px;w
 #app:has(.kz-account-shell) .btn{border-radius:13px;font-weight:700}
 @media(max-width:420px){.kz-account-heading img{width:45px;height:45px}.kz-account-stats{gap:7px}.kz-account-stats button{padding:11px 9px}.kz-account-stats strong{font-size:20px}.kz-account-member{margin-left:0}.kz-account-person .av{width:52px;height:52px}}
 @media(prefers-reduced-motion:reduce){.kz-account-stats button{transition:none}}
+
+/* Customer-facing page consistency */
+.kz-order-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 16px}
+.kz-order-overview>div{display:grid;gap:4px;padding:12px 11px;border:1px solid var(--b);border-radius:14px;background:var(--card)}
+.kz-order-overview small{font-size:9px;font-weight:750;letter-spacing:.8px;color:var(--m)}
+.kz-order-overview b{font:750 21px Sora,Inter,sans-serif}
+.nt{padding:15px;border-radius:16px;border-color:var(--b);background:var(--card);box-shadow:0 4px 16px #11111107}
+.nt .oh{padding:3px 0}
+.nt .tot{padding-top:10px;margin-top:5px}
+.set{padding:14px 13px;border:1px solid var(--b);border-radius:14px;background:var(--card);margin:9px 0;gap:12px}
+.set b{font-size:13px}
+.set small{font-size:11px;line-height:1.45}
+.terms{padding:17px;border:1px solid var(--b);border-radius:16px;background:var(--card);line-height:1.65}
+.terms h3{font:700 14px Sora,Inter,sans-serif;margin:17px 0 5px}
+.terms h3:first-child{margin-top:0}
+.terms p{font-size:13px;color:var(--m);margin:0 0 8px}
+details{padding:14px 13px;border-bottom:1px solid var(--b)}
+details:last-child{border-bottom:0}
+details summary{font-size:13px;font-weight:650;cursor:pointer}
+details p{font-size:12px;color:var(--m);line-height:1.6;margin:10px 0 0}
+@media(max-width:380px){.kz-order-overview{gap:6px}.kz-order-overview>div{padding:10px 8px}.kz-order-overview b{font-size:19px}.kz-order-overview small{font-size:8px}}
 </style>
 
 <script>
@@ -1693,6 +1714,14 @@ accountView=function(){
  <button class="li dng kz-delete-account" data-pg="delete"><span class="ic">${ic('trash')}</span><span><b>Delete Account</b><small>Request permanent account deletion</small></span><span class="cv">›</span></button>
  <p class="foot">KAMPZA · Find It. Get It. Love It.<br>v${VERSION}</p>
  </div>`
+};
+const kz8OldOrdersView=ordersView;
+ordersView=function(){
+ const html=kz8OldOrdersView();
+ const active=S.orders.filter(o=>(o.items||[]).some(i=>!['delivered','cancelled'].includes(i.s))).length;
+ const completed=S.orders.filter(o=>(o.items||[]).length&&(o.items||[]).every(i=>['delivered','cancelled'].includes(i.s))).length;
+ const summary='<section class="kz-order-overview"><div><small>ALL ORDERS</small><b>'+S.orders.length+'</b></div><div><small>IN PROGRESS</small><b>'+active+'</b></div><div><small>COMPLETED</small><b>'+completed+'</b></div></section>';
+ return html.replace(/(<div class="top"><h1>My Orders<\\/h1>[\\s\\S]*?<\\/div>)/, '$1'+summary);
 };
 PG.smartshop=kz7SmartView;PG.rewards=kz7RewardsView;PG.alerts=kz7AlertsView;
 document.addEventListener('change',e=>{if(e.target.matches('[data-kz7-new-arrivals]')){KZ7.newArrivals=e.target.checked;kz7Save();toast('New product alerts '+(KZ7.newArrivals?'enabled':'disabled'))}});

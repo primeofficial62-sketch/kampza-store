@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Join KAMPZA</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="icon-192-1.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-1.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KAMPZA">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#0e0e0f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -188,6 +188,7 @@ try{var h=location.hash;if(h&&h!=='#signin'&&h!=='#')document.documentElement.cl
   if(st.getItem('sb-goclxohjewrafjndtngw-auth-token')||/[?&]code=/.test(location.search)||localStorage.getItem('kz_oauth'))document.documentElement.classList.add('chk');
 }catch(e){}})();
 </script>
+<script src="/pwa-install.js" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -816,6 +817,6 @@ picker('vbank','Select your bank',true);
 picker('vcat','Select a category',false);
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>
+
 </body>
 </html>

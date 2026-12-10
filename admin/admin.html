@@ -514,7 +514,7 @@ views.security=async()=>{
  await loadBase();
  const{data,error}=await sb.rpc('admin_deletion_requests');
  if(error)return app.innerHTML=err('account deletion requests',error);
- const rows=(data||[]).map(x=>'<tr data-id="'+esc(x.id)+'"><td><b>'+esc(x.email||x.user_id)+'</b></td><td>'+when(x.created_at)+'</td><td>'+pill(x.status)+'</td><td><button class="btn alt sm" data-act="delreq" data-status="processing">Mark processing</button> <button class="btn red sm" data-act="delreq" data-status="rejected">Reject</button></td></tr>');
+ const rows=(data||[]).map(x=>'<tr data-id="'+esc(x.id)+'"><td><b>'+esc(x.email||x.user_id)+'</b></td><td>'+when(x.created_at)+'</td><td>'+pill(x.status)+'</td><td>'+(ROLE==='owner'?'<button class="btn alt sm" data-act="delreq" data-status="processing">Mark processing</button> <button class="btn red sm" data-act="delreq" data-status="rejected">Reject</button>':'Owner only')+'</td></tr>');
  app.innerHTML=moduleIntro('Security centre','Review access, deletion requests and sensitive account activity.',[['⬡','Authentication','Existing sign-in and PIN flows are left unchanged.'],['◷','Account deletion','Review customer requests and track processing.'],['⚑','Sensitive actions','Financial and permission changes are enforced server-side.']])+'<div class="card"><b>Account deletion queue</b><p class="mut">Requests are recorded now. Removing the actual sign-in identity remains pending the separate Auth migration, as agreed. Do not mark a request complete until that step is finished.</p>'+tbl(['Account','Requested','Status','Action'],rows)+'</div>';
 };
 

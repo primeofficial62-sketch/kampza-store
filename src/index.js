@@ -153,7 +153,7 @@ async function adminLogin(request,env){
   if(pin.length!==4 || pin!==env.KAMPZA_ADMIN_PIN)return fail("Incorrect PIN.",401);
   const payload=b64(enc(JSON.stringify({role:"owner",exp:Date.now()+8*60*60*1000,nonce:crypto.randomUUID()})));
   const token=payload+"."+await hmac(env.KAMPZA_ADMIN_SESSION_SECRET,payload);
-  return json({ok:true,expiresIn:28800},{status:200,headers:{"set-cookie":`kampza_admin=${token}; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=28800`}});
+  return json({ok:true,expiresIn:28800},200,{"set-cookie":`kampza_admin=${token}; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=28800`});
 }
 async function adminLogout(request){
   return json({ok:true},{headers:{"set-cookie":"kampza_admin=; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=0"}});

@@ -58,12 +58,14 @@ body{color:#fff}.stage{position:fixed;inset:0;overflow:hidden;background:#111}
 @media(prefers-reduced-motion:reduce){.intro{display:flex!important;opacity:1!important;visibility:visible!important;animation:introOut .2s ease 1.9s forwards!important}.brandmark img{animation:logoBloom 1.25s ease 0s forwards!important}.ring circle{animation:ringDraw 1.35s ease 0s forwards!important}.brandname{animation:nameIn .4s ease 1.3s forwards!important}.panel{animation:rise .45s ease 2s both!important;transform:translate3d(0,110%,0)!important}}
 
 /* Reliable handoff: the intro ends when the brand name finishes appearing. */
-.intro{animation:none!important;transition:opacity .22s ease,visibility 0s linear .22s!important}
-.panel{animation:none!important;transform:translate3d(0,110%,0)!important;transition:transform .55s cubic-bezier(.16,1,.3,1)!important}
+/* CSS-only safety net: never leave the white intro covering the page if JS fails. */
+.intro{animation:introOut .35s ease 1.95s forwards!important;transition:opacity .22s ease,visibility 0s linear .22s!important}
+.panel{animation:rise .65s cubic-bezier(.16,1,.3,1) 2.05s both!important;transform:translate3d(0,110%,0)!important;transition:transform .55s cubic-bezier(.16,1,.3,1)!important}
 .welcome-ready .intro{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 .welcome-ready .panel{transform:translate3d(0,0,0)!important}
-@media(min-width:700px){.welcome-ready .panel{transform:translate3d(-50%,0,0)!important}}
-@media(prefers-reduced-motion:reduce){.intro{animation:none!important}.panel{animation:none!important}}
+@media(min-width:700px){.panel{animation:riseDesk .65s cubic-bezier(.16,1,.3,1) 2.05s both!important}.welcome-ready .panel{transform:translate3d(-50%,0,0)!important}}
+@media(prefers-reduced-motion:reduce){.intro{animation:introOut .2s ease 1.9s forwards!important}.panel{animation:rise .45s ease 2s both!important}}
+@media(min-width:700px) and (prefers-reduced-motion:reduce){.panel{animation:riseDesk .45s ease 2s both!important}}
 
 </style>
 </head>

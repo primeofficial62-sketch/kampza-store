@@ -104,6 +104,19 @@ body.chk header,body.chk main{visibility:hidden}
 button:disabled{cursor:not-allowed;opacity:.55}
 @media(max-width:420px){.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.qa{gap:7px}.qa button{padding:10px 4px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Vendor inbox */
+#vchatlist{display:grid;gap:8px}
+#vchatlist [data-vchat]{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:1px solid var(--line,#e7e7e7);border-radius:14px;background:var(--card,#fff);color:inherit;text-align:left}
+#vchatlist [data-vchat] .mid{display:grid;gap:4px;min-width:0;flex:1}
+#vchatlist [data-vchat] small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.7}
+#vchatbody{display:flex;flex-direction:column;gap:9px;padding:12px 2px;min-height:35vh;max-height:55vh;overflow:auto}
+#vchatbody .bub{max-width:86%;width:fit-content;padding:10px 13px;border-radius:14px;background:var(--soft,#f2f3f5);overflow-wrap:anywhere}
+#vchatbody .bub.me{align-self:flex-end;background:var(--accent,#ff7628);color:#fff}
+#vchatbody .bub.bot{align-self:flex-start}
+#vchatbody img{display:block;max-width:220px;max-height:220px;object-fit:contain;border-radius:10px;margin:6px 0}
+#vchatroom .cbar{display:flex;gap:8px;margin-top:10px}
+#vchatinput{min-width:0;flex:1}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="manifest" href="/manifest.webmanifest">

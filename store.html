@@ -1721,7 +1721,8 @@ ordersView=function(){
  const active=S.orders.filter(o=>(o.items||[]).some(i=>!['delivered','cancelled'].includes(i.s))).length;
  const completed=S.orders.filter(o=>(o.items||[]).length&&(o.items||[]).every(i=>['delivered','cancelled'].includes(i.s))).length;
  const summary='<section class="kz-order-overview"><div><small>ALL ORDERS</small><b>'+S.orders.length+'</b></div><div><small>IN PROGRESS</small><b>'+active+'</b></div><div><small>COMPLETED</small><b>'+completed+'</b></div></section>';
- return html.replace(/(<div class="top"><h1>My Orders<\\/h1>[\\s\\S]*?<\\/div>)/, '$1'+summary);
+ const head='<div class="top"><h1>My Orders</h1><button class="btn ghost" data-pgback>← Back</button></div>';
+ return html.replace(head,head+summary);
 };
 PG.smartshop=kz7SmartView;PG.rewards=kz7RewardsView;PG.alerts=kz7AlertsView;
 document.addEventListener('change',e=>{if(e.target.matches('[data-kz7-new-arrivals]')){KZ7.newArrivals=e.target.checked;kz7Save();toast('New product alerts '+(KZ7.newArrivals?'enabled':'disabled'))}});

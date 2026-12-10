@@ -156,7 +156,7 @@ async function adminLogin(request,env){
   return json({ok:true,expiresIn:28800},200,{"set-cookie":`kampza_admin=${token}; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=28800`});
 }
 async function adminLogout(request){
-  return json({ok:true},{headers:{"set-cookie":"kampza_admin=; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=0"}});
+  return json({ok:true},200,{"set-cookie":"kampza_admin=; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=0"});
 }
 async function adminApi(request,env){
   if(request.method==="POST" && new URL(request.url).pathname==="/api/admin/logout")return adminLogout(request);

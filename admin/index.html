@@ -54,7 +54,7 @@ th,td{border-bottom-color:#eee}
 <script>
 const groups=[
 {group:'OVERVIEW',items:[['dashboard','▦','Dashboard']]},
-{group:'MARKETPLACE',items:[['orders','▤','Orders'],['order_items','▧','Order items'],['products','◇','Products'],['vendors','♙','Vendors'],['quotes','◷','Quote requests'],['reviews','☆','Product reviews'],['product_ratings','✧','Ratings']]},
+{group:'MARKETPLACE',items:[['orders','▤','Orders'],['order_items','▧','Order items'],['products','◇','Products'],['vendors','♙','Vendors'],['delivery_operations','⌖','Delivery Operations'],['quotes','◷','Quote requests'],['reviews','☆','Product reviews'],['product_ratings','✧','Ratings']]},
 {group:'CUSTOMERS',items:[['customers','♧','Customers'],['addresses','⌖','Addresses'],['deletion_requests','⊘','Deletion requests']]},
 {group:'SUPPORT',items:[['conversations','☷','Conversations'],['messages','✉','Messages']]},
 {group:'FINANCE',items:[['payouts','⇧','Payouts'],['wallets','◈','Wallet balances'],['wallet_tx','⇄','Wallet transactions']]},
@@ -131,6 +131,6 @@ async function render(){if(loading)return;loading=true;renderNav();$('#main').in
 function closeDrawer(){$('#drawer').classList.remove('show');$('#overlay').classList.remove('show')}
 $('#menuBtn').onclick=()=>{$('#drawer').classList.add('show');$('#overlay').classList.add('show')};$('#drawerClose').onclick=closeDrawer;$('#overlay').onclick=closeDrawer;
 $('#loginForm').onsubmit=async e=>{e.preventDefault();const pin=$('#pin').value;$('#loginBtn').disabled=true;$('#loginError').textContent='Verifying access…';try{await fetch('/api/admin/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({pin})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Access denied')});$('#login').classList.add('hidden');$('#app').classList.remove('hidden');$('#loginError').textContent='';$('#pin').value='';render()}catch(err){$('#loginError').textContent=err.message;$('#pin').value='';$('#pin').focus()}finally{$('#loginBtn').disabled=false}};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;current=b.dataset.nav;page=0;searchTerm='';closeDrawer();render()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;if(b.dataset.nav==='delivery_operations'){location.href='/admin/delivery-operations.html';return}current=b.dataset.nav;page=0;searchTerm='';closeDrawer();render()});
 $('#logout').onclick=async()=>{try{await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin'})}finally{$('#app').classList.add('hidden');$('#login').classList.remove('hidden');toast('Signed out')}};
 </script></body></html>

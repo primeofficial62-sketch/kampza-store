@@ -9,7 +9,16 @@
 <link rel="icon" type="image/png" href="/icon-192-1.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon-1.png">
 <meta name="theme-color" content="#ffffff">
-<style>html,body{margin:0;height:100%;background:#ffffff}</style>
+<style>
+html,body{margin:0;min-height:100%;background:#fff;color:#252525;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body{min-height:100vh;display:grid;place-items:center;padding:24px}
+main{text-align:center;width:min(420px,100%);padding:28px 20px}
+.mark{width:76px;height:76px;object-fit:contain;margin:0 auto 18px}
+h1{font-size:25px;margin:0 0 8px;letter-spacing:.08em}
+p{color:#666;line-height:1.5;margin:0 0 22px}
+a{display:block;text-decoration:none;background:#ff7628;color:#fff;font-weight:700;padding:14px 18px;border-radius:12px;margin:10px 0}
+a.secondary{background:#f4f4f4;color:#252525}
+</style>
 <script>
 /* Route returning signed-in customers to the store. First-time visitors see the new welcome experience. */
 (function(){
@@ -22,11 +31,18 @@
         if(v && (v.refresh_token || v.access_token || v.currentSession)){ signed = true; break; }
       }
     }
-    if(signed){ location.replace('store.html'); return; }
-    if(localStorage.getItem('kz_welcome_seen') === '1'){ location.replace('auth.html'); return; }
+    if(signed){ setTimeout(function(){location.replace('store.html')},250); return; }
+    if(localStorage.getItem('kz_welcome_seen') === '1'){ setTimeout(function(){location.replace('auth.html')},250); return; }
   }catch(e){}
-  location.replace('welcome.html');
+  setTimeout(function(){location.replace('welcome.html')},250);
 })();
 </script>
-<noscript><meta http-equiv="refresh" content="0;url=welcome.html"></noscript>
-</head><body></body></html>
+</head><body>
+<main>
+<img class="mark" src="/kampza-logo-2.png" alt="KAMPZA">
+<h1>KAMPZA STORE</h1>
+<p>Your campus marketplace. Discover more, shop smarter and live better.</p>
+<a href="/welcome.html">Continue to KAMPZA</a>
+<a class="secondary" href="/auth.html">Sign in or create account</a>
+</main>
+</body></html>

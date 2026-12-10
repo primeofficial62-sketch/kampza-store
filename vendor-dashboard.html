@@ -411,6 +411,7 @@ function profV(){
 <div class="fld"><label for="p_n">Business / store name</label><input id="p_n" maxlength="60" value="${esc(V.business_name)}"></div>
 <div class="fld"><label for="p_c">Category</label><select id="p_c">${[...new Set([V.category,...CATS])].map(c=>`<option ${V.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
 <div class="fld"><label for="p_l">Location</label><input id="p_l" maxlength="120" value="${esc(V.location||'')}"></div>
+<div class="box" style="margin:10px 0;padding:12px"><b>Delivery pickup pin</b><p class="muted" style="font-size:12px">Save your store GPS location so nearby riders are ranked by distance and can navigate to the correct pickup point.</p><button class="btn ghost" type="button" data-vendor-gps>Use this device location</button><small id="vendor-gps-status" class="muted" style="display:block;margin-top:8px">${V.pickup_location_updated_at?'Pickup GPS saved · '+new Date(V.pickup_location_updated_at).toLocaleString():'Pickup GPS not saved yet.'}</small></div>
 <div class="fld"><label for="p_p">Phone</label><input id="p_p" type="tel" inputmode="tel" maxlength="20" value="${esc(V.phone||'')}"></div>
 <div class="fld"><label for="p_d">About your business</label><textarea id="p_d" rows="3" maxlength="200">${esc(V.description||'')}</textarea></div>
 <h2 class="sh2">Payout account</h2>
@@ -543,6 +544,18 @@ const setItem=async(x,id,st,okMsg)=>{x.disabled=true;const{error}=await sb.rpc('
   const{error}=await sb.rpc('request_payout',{p_amount:n});
   if(error){toast(error.message);x.disabled=false;return}
   toast('Withdrawal requested');await refresh();return}
+ if(x=g(e,'[data-vendor-gps]')){
+  if(!navigator.geolocation){toast('GPS is not supported by this browser.');return}
+  x.disabled=true;x.textContent='Getting location…';
+  navigator.geolocation.getCurrentPosition(async p=>{
+   const{error}=await sb.rpc('update_vendor_pickup_location',{p_lat:p.coords.latitude,p_lng:p.coords.longitude,p_accuracy:p.coords.accuracy});
+   x.disabled=false;x.textContent='Use this device location';
+   if(error){toast(error.message);return}
+   V=await loadVendor()||V;const st=$('#vendor-gps-status');if(st)st.textContent='Pickup GPS saved · '+new Date().toLocaleString();
+   toast('Store pickup location saved for nearest-rider matching.');
+  },err=>{x.disabled=false;x.textContent='Use this device location';toast(err.message||'Could not get your location.')},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  return;
+ }
  if(x=g(e,'[data-saveprof]')){
   if(BUSY)return;
   const a={p_business_name:val('p_n'),p_category:val('p_c'),p_location:val('p_l'),p_description:val('p_d'),p_phone:val('p_p'),p_bank_name:val('p_b'),p_account_number:val('p_a'),p_account_name:val('p_m')};

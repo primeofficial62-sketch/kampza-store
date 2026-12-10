@@ -1082,7 +1082,7 @@ async function trackLoad(){
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-rate-delivery]');if(!b)return;const rating=Number($('#delivery-rating')?.value||0);if(!rating){toast('Choose a rider rating first');return}b.disabled=true;const{error}=await sb.rpc('submit_delivery_rating',{p_assignment_id:b.dataset.rateDelivery,p_rating:rating,p_comment:$('#delivery-rating-comment')?.value||null});if(error){toast(error.message);b.disabled=false;return}toast('Thank you for rating your Delivery Partner!');b.textContent='Rating submitted';});
 function live(){
  if(!sb||!U||live.ch)return;
- live.ch=sb.channel('kz-ev').on('postgres_changes',{event:'INSERT',schema:'public',table:'order_events'},async()=>{await loadServer();if(pg==='track')trackLoad()}).subscribe()}
+ live.ch=sb.channel('kz-ev').on('postgres_changes',{event:'INSERT',schema:'public',table:'order_events'},async()=>{await loadServer();if(pg==='track')trackLoad()}).on('postgres_changes',{event:'*',schema:'public',table:'delivery_requests'},()=>{if(pg==='track')trackLoad()}).on('postgres_changes',{event:'*',schema:'public',table:'delivery_assignments'},()=>{if(pg==='track')trackLoad()}).subscribe()}
 
 /* ================= SEARCH / LISTS ================= */
 const match=p=>{const h=(p.n+' '+(p.c||'')+' '+(p.b||'')).toLowerCase();return q.toLowerCase().split(/\s+/).filter(Boolean).every(t=>h.includes(t))};

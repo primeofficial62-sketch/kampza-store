@@ -282,7 +282,7 @@ header{padding:10px 0 8px}
 .hrow{gap:10px;position:relative}
 .logo{order:1;display:flex;align-items:center;gap:7px;padding:4px 0 4px 8px;flex:none;white-space:nowrap}
 .logo img{width:36px;height:36px;object-fit:contain;border-radius:0;background:transparent;padding:0}
-.logo span{font:700 16px/1 Sora,sans-serif;letter-spacing:-.04em;color:var(--c)}
+
 .loc{order:2;position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:7px;margin:0;padding:8px 14px;border-radius:999px;background:var(--g);border:1px solid var(--b);font:700 12px Sora,sans-serif;letter-spacing:.12em;color:var(--c);white-space:nowrap}
 .loc i{width:7px;height:7px;border-radius:50%;background:var(--o);box-shadow:0 0 0 4px #ff76281c;flex:none}
 .loc span{white-space:nowrap}
@@ -503,7 +503,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <body>
 <header><div class="wrap">
  <div class="hrow">
-  <button class="logo" data-go="home" aria-label="KAMPZA home"><img src="kampza-logo-2.png" alt="" aria-hidden="true" onerror="this.style.display='none'"><span>KAMPZA</span></button>
+  <button class="logo" data-go="home" aria-label="KAMPZA home"><img src="kampza-logo-2.png" alt="KAMPZA" onerror="this.style.display='none'"></button>
   <div class="loc" aria-label="FUNAAB campus"><i aria-hidden="true"></i><span>FUNAAB</span></div>
   <button class="bell" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 8H4c0-1 2-2 2-8zM10 20a2 2 0 004 0"/></svg><span id="bb" hidden></span></button>
  </div>

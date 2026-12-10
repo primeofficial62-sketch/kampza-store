@@ -32,7 +32,6 @@ a.secondary{background:#f4f4f4;color:#252525}
       }
     }
     if(signed){ location.replace('store.html'); return; }
-    if(localStorage.getItem('kz_welcome_seen') === '1'){ location.replace('auth.html'); return; }
   }catch(e){}
   location.replace('welcome.html');
 })();

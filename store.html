@@ -438,6 +438,31 @@ nav .on::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-2px;w
 .kz-motion-in,.kz-motion-light::after{animation:none!important}
 .hero .sl{will-change:auto}
 }
+
+/* ===== KAMPZA motion completion pass ===== */
+#app.kz-page-enter{animation:kzm-page-in .32s cubic-bezier(.2,.75,.25,1) both}
+@keyframes kzm-page-in{from{opacity:.68;transform:translateY(7px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+.pd-img.kz-shared-in{animation:kzm-image-in .52s cubic-bezier(.2,.75,.25,1) both}
+@keyframes kzm-image-in{from{opacity:.45;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.kz-fly-item{position:fixed;z-index:9999;pointer-events:none;object-fit:contain;border-radius:12px;box-shadow:0 12px 35px #0003;will-change:transform,opacity}
+.qty span.kz-qty-change{display:inline-block;animation:kzm-qty .24s ease-out}
+@keyframes kzm-qty{0%{transform:translateY(7px);opacity:.35}100%{transform:translateY(0);opacity:1}}
+.kz-success-burst{position:fixed;inset:0;z-index:9998;pointer-events:none;overflow:hidden}
+.kz-success-burst i{position:absolute;top:48%;left:50%;width:7px;height:7px;border-radius:2px;background:var(--o);animation:kzm-confetti .85s ease-out forwards}
+@keyframes kzm-confetti{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+#hero .em{transition:transform .35s ease-out}
+#hero .sl{overflow:hidden}
+#hero .em img{transition:transform .55s ease-out}
+.card:active,.cat:active,.btn:not(:disabled):active{transform:scale(.985)}
+[data-qty]{transition:transform .18s ease,background .18s}
+[data-qty]:active{transform:scale(.9)}
+.pbar{transition:transform .28s ease,box-shadow .28s}
+@media(max-width:767px){.card:hover{transform:none;box-shadow:none}.card:active{transform:scale(.985)}}
+@media(prefers-reduced-motion:reduce){
+ #app.kz-page-enter,.pd-img.kz-shared-in,.qty span.kz-qty-change,.kz-success-burst i{animation:none!important}
+ #hero .em,#hero .em img,.pbar,[data-qty]{transition:none!important}
+ .card:active,.cat:active,.btn:not(:disabled):active,[data-qty]:active{transform:none!important}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1525,6 +1550,50 @@ const kzMotionOldView=view;view=function(){kzMotionOldView();kzMotionReveal()};
 document.addEventListener('pointerover',e=>{const c=e.target.closest?.('.card');if(c&&matchMedia('(hover:hover) and (pointer:fine)').matches)c.classList.add('kz-motion-light')},{passive:true});
 document.addEventListener('pointerout',e=>{const c=e.target.closest?.('.card');if(c&&!c.contains(e.relatedTarget))c.classList.remove('kz-motion-light')},{passive:true});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-add]');if(!b||b.disabled)return;b.classList.remove('kzm-added');void b.offsetWidth;b.classList.add('kzm-added')},true);
+
+
+/* Complete the premium motion details without changing purchase logic. */
+let kzLastProductSource=null,kzLastQtyAction=0;
+const kzMotionBaseView=view;
+view=function(){
+ kzMotionBaseView();
+ const app=$('#app');
+ if(app){app.classList.remove('kz-page-enter');void app.offsetWidth;app.classList.add('kz-page-enter')}
+ const main=$('#gmain')?.closest('.pd-img');
+ if(main&&kzLastProductSource){main.classList.add('kz-shared-in');kzLastProductSource=null}
+ if(kzLastQtyAction){document.querySelectorAll('.qty span').forEach(el=>{el.classList.remove('kz-qty-change');void el.offsetWidth;el.classList.add('kz-qty-change')});kzLastQtyAction=0}
+};
+function kzFlyToCart(button){
+ const card=button.closest('.card,.pdw'),img=card?.querySelector('.pimg img,.pd-img img');
+ const target=document.querySelector('#nav [data-t="cart"]');
+ if(!img||!target||kzMotionReduce)return;
+ const a=img.getBoundingClientRect(),b=target.getBoundingClientRect();
+ const ghost=img.cloneNode();ghost.className='kz-fly-item';ghost.style.cssText='left:'+a.left+'px;top:'+a.top+'px;width:'+Math.max(36,a.width)+'px;height:'+Math.max(36,a.height)+'px';
+ document.body.appendChild(ghost);
+ const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
+ const anim=ghost.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(.12)',opacity:.15}],{duration:560,easing:'cubic-bezier(.2,.75,.25,1)'});
+ anim.finished.catch(()=>{}).finally(()=>ghost.remove());
+}
+function kzCelebrateOrder(){
+ if(kzMotionReduce)return;
+ const layer=document.createElement('div');layer.className='kz-success-burst';layer.setAttribute('aria-hidden','true');
+ for(let i=0;i<22;i++){const p=document.createElement('i'),angle=Math.PI*2*i/22,dist=70+(i%4)*25;p.style.setProperty('--dx',Math.cos(angle)*dist+'px');p.style.setProperty('--dy',Math.sin(angle)*dist+'px');layer.appendChild(p)}
+ document.body.appendChild(layer);setTimeout(()=>layer.remove(),1000)
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-add]');
+ if(b&&!b.disabled)kzFlyToCart(b);
+ const q=e.target.closest?.('[data-qty]');if(q)kzLastQtyAction=Date.now();
+ const p=e.target.closest?.('[data-open]');
+ if(p&&byId(p.dataset.open)){const im=p.closest('.card')?.querySelector('.pimg img');if(im){const r=im.getBoundingClientRect();kzLastProductSource={left:r.left,top:r.top,width:r.width,height:r.height}}}
+},{capture:true});
+const kzOldToast=toast;
+toast=function(message,...args){if(message==='Order placed')kzCelebrateOrder();return kzOldToast(message,...args)};
+const hero=$('#hero');
+if(hero&&!kzMotionReduce){
+ hero.addEventListener('pointermove',e=>{if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;hero.querySelectorAll('.em').forEach(el=>{el.style.transform='translate3d('+(-x*7)+'px,'+(-y*5)+'px,0)'})},{passive:true});
+ hero.addEventListener('pointerleave',()=>hero.querySelectorAll('.em').forEach(el=>el.style.transform=''),{passive:true})
+}
 
 /* ================= START ================= */
 boot();

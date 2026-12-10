@@ -455,12 +455,12 @@ async finance(){
  const per=sumBy(live,i=>i.vendor_id,earn).map(([id,g])=>{const d=dl.filter(i=>i.vendor_id===id);return [id,g,d.reduce((a,i)=>a+comm(i),0),d.reduce((a,i)=>a+i.payout,0)]});
  app.innerHTML=`<div class="stats"><div class="stat"><span class="mut">Vendor sales (not cancelled)</span><b>${naira(live.reduce((a,i)=>a+earn(i),0))}</b></div><div class="stat"><span class="mut">Commission (delivered)</span><b>${naira(dl.reduce((a,i)=>a+comm(i),0))}</b></div><div class="stat"><span class="mut">Pending payouts</span><b>${naira(ps('pending'))}</b></div><div class="stat"><span class="mut">Paid payouts</span><b>${naira(ps('paid'))}</b></div></div>
  <h2>Earnings by vendor</h2><p class="mut" style="margin-bottom:8px">Commission and vendor earnings are only counted once an item is delivered.</p>`+tbl(['Vendor','Sales','Commission','Vendor earnings'],per.map(([id,g,c,e])=>`<tr><td>${esc(vname(id))}</td><td>${naira(g)}</td><td>${naira(c)}</td><td>${naira(e)}</td></tr>`))+
- `<h2>Payout requests</h2>`+tbl(['Created','Vendor','Amount','Status','Reference',''],po.data.map(p=>`<tr data-id="${esc(p.id)}"><td>${when(p.created_at)}</td><td>${esc(vname(p.vendor_id))}</td><td>${naira(p.amount)}</td><td>${pill(p.status)}</td><td class="mut">${esc(p.ref||'—')}</td><td>${p.status==='pending'?'<button class="btn sm" data-act="ppaid">Mark paid</button>':''}</td></tr>`));
+ `<h2>Payout requests</h2>`+tbl(['Created','Vendor','Amount','Status','Reference',''],po.data.map(p=>`<tr data-id="${esc(p.id)}"><td>${when(p.created_at)}</td><td>${esc(vname(p.vendor_id))}</td><td>${naira(p.amount)}</td><td>${pill(p.status)}</td><td class="mut">${esc(p.reference||'—')}</td><td>${p.status==='pending'?'<button class="btn sm" data-act="ppaid">Mark paid</button>':''}</td></tr>`));
 },
 async wallets(){
  await loadBase(true);const {data,error}=await sb.from('wallet_tx').select('*').order('created_at',{ascending:false}).limit(100);if(error)return app.innerHTML=err('wallet history',error);
  app.innerHTML=`<div class="stats"><div class="stat"><span class="mut">Customer balances held</span><b>${naira(users.reduce((a,u)=>a+Number(u.balance||0),0))}</b></div><div class="stat"><span class="mut">Entries shown</span><b>${data.length}</b></div></div><p class="mut" style="margin-bottom:8px">To change a balance, use Adjust wallet on the Customers page. A reason is always required.</p>`+
- tbl(['When','Customer','Entry','Amount','Reference'],data.map(t=>`<tr><td>${when(t.created_at)}</td><td>${esc(uname(t.user_id))}</td><td>${esc(t.title)}</td><td>${pill((t.amount>0?'+':'')+naira(t.amount),t.amount>0?'ok':'bad')}</td><td class="mut">${esc(t.ref||'—')}</td></tr>`));
+ tbl(['When','Customer','Entry','Amount','Reference'],data.map(t=>`<tr><td>${when(t.created_at)}</td><td>${esc(uname(t.user_id))}</td><td>${esc(t.title)}</td><td>${pill((t.amount>0?'+':'')+naira(t.amount),t.amount>0?'ok':'bad')}</td><td class="mut">${esc(t.reference||'—')}</td></tr>`));
 },
 async activity(){
  let r=sb.from('admin_audit_log').select('*').order('at',{ascending:false}).limit(100);if(q)r=r.ilike('action','%'+clean(q)+'%');
@@ -503,7 +503,13 @@ const pendingNote=`<div class="card"><b>Not connected yet</b><p class="mut" styl
 
 views.promotions=async()=>{app.innerHTML=moduleIntro('Promotions','Manage offers and marketplace growth campaigns.',[['％','Discount codes','Create, schedule, pause and expire coupon codes.'],['✦','Campaigns','Organise promotions by audience and product category.'],['▣','Featured products','Control featured placements and merchandising.'],['↗','Performance','Measure redemptions, revenue and campaign conversion.']])+pendingNote};
 views.content=async()=>{app.innerHTML=moduleIntro('Store content','Manage the public-facing marketplace experience.',[['▧','Homepage banners','Create and schedule hero banners and promotional tiles.'],['▤','Categories','Organise marketplace categories and display order.'],['✎','Pages & policies','Edit About, FAQ, Terms, Privacy and vendor policies.'],['⌕','SEO','Manage page titles, descriptions and social previews.']])+pendingNote};
-views.staff=async()=>{app.innerHTML=moduleIntro('Staff & permissions','Manage authorised people who operate KAMPZA.',[['♙','Staff accounts','Invite, activate and deactivate admin staff.'],['⬡','Role-based access','Configure Super Admin, Operations, Finance, Support and Marketing permissions.'],['◷','Staff activity','Review sensitive actions by staff member.']])+`<div class="card"><b>Security rule</b><p class="mut" style="margin-top:7px">Do not grant roles from client-side code. Role changes must be authorised and enforced by Supabase RLS or trusted server functions. Only Super Admin should manage privileged roles.</p></div>`+pendingNote};
+views.staff=async()=>{
+ await loadBase();
+ const owner=ROLE==='owner';
+ const form=owner?'<div class="card"><h3>Add or update staff access</h3><p class="mut">The email must belong to a verified KAMPZA account. The role becomes active when that account signs in.</p><div class="grid"><input id="staff-email" type="email" placeholder="Staff email address"><select id="staff-role"><option value="manager">Manager</option><option value="finance">Finance</option><option value="operations">Operations</option><option value="support">Support</option><option value="marketing">Marketing</option><option value="owner">Owner</option></select></div><button class="btn" data-act="staff-save" style="margin-top:10px">Save staff access</button></div>':'<div class="card"><b>Owner permission required</b><p class="mut">Only the KAMPZA owner can add, change or deactivate staff roles.</p></div>';
+ const rows=STAFF.map(x=>'<tr data-id="'+esc(x.id)+'" data-email="'+esc(x.email)+'" data-role="'+esc(x.role)+'"><td><b>'+esc(x.email)+'</b></td><td>'+pill(x.role)+'</td><td>'+pill(x.active?'Active':'Inactive',x.active?'ok':'bad')+'</td><td>'+(owner?'<button class="btn alt sm" data-act="staff-toggle" data-active="'+x.active+'">'+(x.active?'Deactivate':'Activate')+'</button>':'—')+'</td></tr>');
+ app.innerHTML=moduleIntro('Staff & permissions','Manage authorised people who operate KAMPZA.',[['♙','Staff accounts','Grant and deactivate named staff access.'],['⬡','Role-based access','Owner, Manager, Finance, Operations, Support and Marketing.'],['◷','Staff activity','Sensitive actions are recorded in the audit log.']])+form+tbl(['Email','Role','Status',''],rows)+'<div class="card"><b>Access enforcement</b><p class="mut">Financial adjustments and payouts are restricted to Owner and Finance. Vendor approvals require Owner or Manager. Order deletion and staff management are Owner-only. These checks run in the database.</p></div>';
+};
 views.security=async()=>{app.innerHTML=moduleIntro('Security centre','Review access, sessions and sensitive account activity.',[['⬡','Authentication','Preserve the existing PIN-to-Supabase authentication flow.'],['◷','Login history','Review successful and failed admin sign-ins.'],['▣','Active sessions','Inspect and revoke sessions where supported.'],['⚑','Sensitive actions','Require confirmation and server-side authorisation.']])+pendingNote};
 
 const applyTheme=t=>{document.documentElement.dataset.theme=t;$('#theme').textContent=t==='dark'?'☀':'☾';document.querySelector('meta[name=theme-color]')?.setAttribute('content',t==='dark'?'#131416':'#202124')};
@@ -539,7 +545,20 @@ document.addEventListener('click',async e=>{
  if(b.dataset.of){ofilter=b.dataset.of;return show()}
  const act=b.dataset.act;if(!act)return;const row=b.closest('[data-id]');b.disabled=true;
  try{
-  if(act==='audit-export')csv('kampza-admin-audit.csv',[['When','Role','Action','Target','Details'],...(app._audit||[]).map(x=>[x.at,x.actor_role,x.action,(x.target_table||'')+' '+(x.target_id||''),JSON.stringify(x.details||{})])]);
+  if(act==='staff-save'){
+   if(ROLE!=='owner')throw new Error('Owner role required');
+   const email=$('#staff-email').value.trim(),role=$('#staff-role').value;
+   if(!email||!email.includes('@'))return toast('Enter a valid staff email');
+   const {error}=await sb.rpc('admin_set_role',{p_email:email,p_role:role,p_active:true});
+   if(error)throw error;toast('Staff access saved');ROLE='';STAFF=[];show()
+  }
+  else if(act==='staff-toggle'){
+   if(ROLE!=='owner')throw new Error('Owner role required');
+   const active=b.dataset.active!=='true';
+   const {error}=await sb.rpc('admin_set_role',{p_email:row.dataset.email,p_role:row.dataset.role,p_active:active});
+   if(error)throw error;toast(active?'Staff access activated':'Staff access deactivated');ROLE='';STAFF=[];show()
+  }
+  else if(act==='audit-export')csv('kampza-admin-audit.csv',[['When','Role','Action','Target','Details'],...(app._audit||[]).map(x=>[x.at,x.actor_role,x.action,(x.target_table||'')+' '+(x.target_id||''),JSON.stringify(x.details||{})])]);
   else if(act==='qsave'){const p=val(row,'price').value,r={status:val(row,'status').value,reply_price:p===''?null:Number(p),reply_note:val(row,'note').value.trim()||null};await done(sb.from('quotes').update(r).eq('id',row.dataset.id).select('id'),'Reply saved',['quote_reply','quotes',row.dataset.id,r],true)}
   else if(act==='psave'){const s=num(val(row,'stock').value),pr=val(row,'price'),r={stock:s};if(!Number.isInteger(s)||s<0)return toast('Stock must be a whole number, 0 or more');
    if(pr){const n=Number(pr.value);if(!Number.isInteger(n)||n<1)return toast('Price must be a whole number above 0');r.price=n}

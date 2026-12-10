@@ -370,9 +370,9 @@ var CFG={
 var $=function(i){return document.getElementById(i)};
 var sections=[].slice.call(document.querySelectorAll('[data-s]'));
 var configured=CFG.URL.indexOf('YOUR_')!==0&&CFG.KEY.indexOf('YOUR_')!==0&&!!window.supabase;
-var rem=true;try{rem=localStorage.getItem('kz_rem')!=='0'}catch(e){}
+var rem=true;try{localStorage.setItem('kz_rem','1')}catch(e){}
 /* PKCE so Google/Facebook return a ?code= in the query string */
-function mk(r){return configured?window.supabase.createClient(CFG.URL,CFG.KEY,{auth:{flowType:'pkce',storage:r?localStorage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null}
+function mk(r){return configured?window.supabase.createClient(CFG.URL,CFG.KEY,{auth:{flowType:'pkce',storage:localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null}
 var sb=mk(rem);
 var ctx={};try{ctx=JSON.parse(sessionStorage.getItem('kz_ctx')||'{}')}catch(e){}
 function save(){try{sessionStorage.setItem('kz_ctx',JSON.stringify({email:ctx.email,purpose:ctx.purpose,role:ctx.role,recovered:ctx.recovered}))}catch(e){}}
@@ -713,9 +713,9 @@ async function guard(){
     var u=await sb.auth.getUser();
     if(u.error){
       if(/failed to fetch|network/i.test(u.error.message||''))u={data:{user:s.data.session.user}}; /* offline: stay signed in */
-      else{await sb.auth.signOut();return}
+      else{return}
     }
-    if(!u.data.user){await sb.auth.signOut();return}
+    if(!u.data.user){return}
     if(fromOAuth){
       try{localStorage.removeItem('kz_oauth')}catch(e){}
       if(intent==='signin'){

@@ -139,7 +139,7 @@ async function validAdmin(request, env) {
   const parts=token.split(".");
   if(parts.length!==2)return false;
   const [payload,sig]=parts;
-  let raw; try{raw=atob(payload.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((payload.length+3)%4));}catch{return false}
+  let raw; try{raw=atob(payload.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-payload.length%4)%4));}catch{return false}
   let data;try{data=JSON.parse(raw)}catch{return false}
   if(!data.exp || data.exp<Date.now() || data.role!=="owner")return false;
   const expected=await hmac(env.KAMPZA_ADMIN_SESSION_SECRET,payload);
@@ -190,6 +190,8 @@ export default {
       if (url.pathname === "/api/b2-upload") return await uploadUrl(request, env);
       if (url.pathname === "/api/b2-download") return await downloadUrl(request, env);
       if (url.pathname === "/api/b2-public") return await publicProductImage(request, env);
+      if (url.pathname === "/api/admin/login") return await adminLogin(request, env);
+      if (url.pathname.startsWith("/api/admin/")) return await adminApi(request, env);
 
       // Legacy PHP source/config files must never be served as static assets.
       if (/\.php$/i.test(url.pathname) || ["/config.php", "/lib.php"].includes(url.pathname)) {

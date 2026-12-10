@@ -285,7 +285,7 @@ try{var h=location.hash;if(h&&h!=='#signin'&&h!=='#')document.documentElement.cl
     <form id="f-signin" novalidate>
       <div class="f"><label for="sem">Email address</label><input class="in" id="sem" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"><span class="e" id="e-sem"></span></div>
       <div class="f"><label for="spw">Password</label><div class="pw"><input class="in" id="spw" type="password" autocomplete="current-password" placeholder="Enter your password"><button type="button" class="eye" data-eye="spw" aria-label="Show password"><svg class="ic"><use href="#eye"/></svg></button></div><span class="e" id="e-spw"></span></div>
-      <div class="row"><label class="chk"><input type="checkbox" id="remember" checked><span>Remember me</span></label><button class="lk" type="button" data-go="forgot">Forgot Password?</button></div>
+      <div class="row"><label class="chk"><input type="checkbox" id="remember" checked checked><span>Remember me</span></label><button class="lk" type="button" data-go="forgot">Forgot Password?</button></div>
       <button class="btn" type="submit">Sign In</button>
     </form>
     <div class="or">OR CONTINUE WITH</div>
@@ -371,6 +371,8 @@ var $=function(i){return document.getElementById(i)};
 var sections=[].slice.call(document.querySelectorAll('[data-s]'));
 var configured=CFG.URL.indexOf('YOUR_')!==0&&CFG.KEY.indexOf('YOUR_')!==0&&!!window.supabase;
 var rem=true;try{localStorage.setItem('kz_rem','1')}catch(e){}
+/* Migrate any previous temporary browser session into persistent storage. */
+try{var authStorageKey='sb-'+new URL(CFG.URL).hostname.split('.')[0]+'-auth-token';if(!localStorage.getItem(authStorageKey)){var oldSession=sessionStorage.getItem(authStorageKey);if(oldSession)localStorage.setItem(authStorageKey,oldSession)}}catch(e){}
 /* PKCE so Google/Facebook return a ?code= in the query string */
 function mk(r){return configured?window.supabase.createClient(CFG.URL,CFG.KEY,{auth:{flowType:'pkce',storage:localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null}
 var sb=mk(rem);
@@ -668,7 +670,7 @@ $('f-reset').addEventListener('submit',async function(ev){
   try{
     var r=await sb.auth.updateUser({password:p1});
     if(r.error)throw r.error;
-    await sb.auth.signOut();ctx={};save();this.reset();meter($('meter2'),'');
+    ctx={};save();this.reset();meter($('meter2'),'');
     go('signin');note('signin','Password updated. Please sign in with your new password.','ok');
   }catch(e){console.error(e);note('reset',friendly(e))}
   finally{busy(b,false)}

@@ -19,7 +19,7 @@
 @media(min-width:1024px){:root{--pad:24px;--hh:240px}}
 *{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
 /* nothing is painted until we know the user is signed in (no flash before a redirect to login) */
-html:not(.ok) body{visibility:hidden}
+html:not(.ok) body{visibility:visible}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 130px);-webkit-text-size-adjust:100%}
 html,body{max-width:100%;overflow-x:clip}
 body{font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--c);background:var(--bg);padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
@@ -602,7 +602,7 @@ document.addEventListener('change',async e=>{
  </div>
 </div></header>
 
-<main class="wrap" id="app"></main>
+<main class="wrap" id="app"><section style="margin:28px 0;padding:22px;border:1px solid #e8e8e8;border-radius:14px;background:#fff;color:#252525;text-align:center"><b style="font:600 18px Sora,Arial,sans-serif">Opening KAMPZA…</b><p style="margin-top:8px;color:#6b6b6b">Loading the storefront. Please wait a moment.</p></section></main>
 
 <nav aria-label="Main"><div id="nav"></div></nav>
 

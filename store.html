@@ -309,7 +309,7 @@ header{padding:10px 0 8px}
 .pr-sl{padding-bottom:30px}
 @media(min-width:768px){:root{--hh:198px}.sl{padding-left:28px}.sl h2{font-size:30px;max-width:55%}}
 
-.hero .sl{transition:transform .65s cubic-bezier(.65,0,.35,1),opacity .65s cubic-bezier(.65,0,.35,1)!important}
+.hero .sl{transition:transform .65s cubic-bezier(.65,0,.35,1),opacity .65s cubic-bezier(.65,0,.35,1)!important}.demo-tag{display:inline-flex;width:max-content;margin:2px 0 5px;padding:3px 7px;border-radius:5px;background:#fff0e6;color:#a94a14;font-size:9px;font-weight:800;letter-spacing:.04em}
 /* categories (home row) */
 .cats{border-bottom:0;padding-top:16px}
 .cat{flex:0 0 78px;font-size:12px}
@@ -539,7 +539,18 @@ const SLIDES=[
  ['CAMPUS ESSENTIALS','Everything for your everyday campus life.','🎒','#e8590c','https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=1400&q=85'],
  ['TECH & GADGETS','Smart picks. Better everyday experiences.','🎧','#ff9142','https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&q=85'],
  ['STYLE YOUR WAY','Find your next favourite look.','👟','#d9480f','https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?auto=format&fit=crop&w=1400&q=85'],
- ['LIFESTYLE PICKS','Little upgrades. Big everyday difference.','⌚','#ff6a00','https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1400&q=85']];
+ ['LIFESTYLE PICKS','Little upgrades. Big everyday difference.','⌚','#ff6a00','https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1400&q=85'],
+ ['HOME, REIMAGINED','Thoughtful details for better living.','🏡','#e66b24','https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85'],
+ ['EVERYDAY LUXE','Small details. A more considered style.','🕶️','#cf5b1c','https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1400&q=85'],
+ ['BEAUTY EDIT','Your routine, elevated with fresh finds.','✨','#f08a45','https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1400&q=85'],
+ ['THE SNEAKER DROP','Step out in something unforgettable.','👟','#d85d20','https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1400&q=85'],
+ ['WORK & STUDY','Make every focused moment count.','💻','#e87935','https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1400&q=85'],
+ ['KITCHEN FAVOURITES','Smart essentials for everyday moments.','🍽️','#b94f1d','https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1400&q=85'],
+ ['CARRY IT WELL','Bags and accessories for wherever life goes.','👜','#f07831','https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1400&q=85'],
+ ['FRESH SPACE','Bring a little calm into your space.','🪴','#d96a28','https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85'],
+ ['AUDIO, YOUR WAY','Find your rhythm with better sound.','🎶','#e36c29','https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&q=85'],
+ ['CAMPUS, IN STYLE','Everyday essentials with a little more character.','🎒','#c75a22','https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1400&q=85'],
+ ['GIFT SOMETHING GOOD','Discover thoughtful finds for every occasion.','🎁','#f08a45','https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1400&q=85']];
 const CATS=[['Electronics','💻','💻📱🎧'],['Fashion','👕','👕👟👜'],['Home & Living','🏠','🛋️🪴💡'],['Beauty','💄','💄🧴🪞'],['Appliances','🧺','🍳🥤🔌'],['Groceries','🛒','🥦🍅🫒'],['Sports & Outdoors','⚽','⚽👟🏋️'],['Books & Stationery','📚','📚✏️🎒']];
 let AV=[],P=[],FLASH=[],FEE=500,LOADED=false,SORT='new',INSTOCK=false,ADDR=[],LASTSIG='',PLACING=false;
 let CKEY=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
@@ -554,16 +565,33 @@ const mine=p=>!!(U&&p&&p.v&&p.v===U.id);
 const flash=()=>FLASH.map(byId).filter(Boolean);
 const recs=()=>P.filter(x=>!FLASH.includes(x.id));
 const mapP=(r,rt)=>{const im=Array.isArray(r.images)?r.images:[];return{id:r.id,n:r.name,e:r.emoji||'🛍️',p:r.price,o:r.old_price,c:r.category||'General',d:r.description||'',b:r.brand,s:r.specs||{},v:r.vendor_id,img:im[0]||'',imgs:im,st:r.stock,r:Number(rt?.avg)||0,rn:rt?.n||0,t:Date.parse(r.created_at)||0}};
+/* Clearly labelled visual demo inventory. These are never written to the database or purchasable. */
+const DEMO_PRODUCTS=[
+ {id:'demo-kz-01',name:'Studio Wireless Headphones',emoji:'🎧',price:28500,category:'Electronics',brand:'KAMPZA Demo',description:'Demo listing showcasing premium wireless audio. Sample item only; not available for purchase.',stock:8,images:['https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80']},
+ {id:'demo-kz-02',name:'Minimal Everyday Sneakers',emoji:'👟',price:32000,category:'Fashion',brand:'KAMPZA Demo',description:'Demo listing for a clean everyday sneaker style. Sample item only; not available for purchase.',stock:6,images:['https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80']},
+ {id:'demo-kz-03',name:'Classic City Backpack',emoji:'🎒',price:18500,category:'Fashion',brand:'KAMPZA Demo',description:'Demo listing for campus and everyday carry. Sample item only; not available for purchase.',stock:10,images:['https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80']},
+ {id:'demo-kz-04',name:'Modern Desk Setup',emoji:'💻',price:95000,category:'Electronics',brand:'KAMPZA Demo',description:'Demo listing for a modern workspace setup. Sample item only; not available for purchase.',stock:4,images:['https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80']},
+ {id:'demo-kz-05',name:'Everyday Wristwatch',emoji:'⌚',price:24000,category:'Fashion',brand:'KAMPZA Demo',description:'Demo listing for a timeless everyday accessory. Sample item only; not available for purchase.',stock:5,images:['https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80']},
+ {id:'demo-kz-06',name:'Skincare Essentials Set',emoji:'🧴',price:16500,category:'Beauty',brand:'KAMPZA Demo',description:'Demo listing for a skincare essentials set. Sample item only; not available for purchase.',stock:7,images:['https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=80']},
+ {id:'demo-kz-07',name:'Soft-Tone Living Decor',emoji:'🪴',price:21000,category:'Home & Living',brand:'KAMPZA Demo',description:'Demo listing for contemporary home styling. Sample item only; not available for purchase.',stock:9,images:['https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=80']},
+ {id:'demo-kz-08',name:'Premium Sunglasses',emoji:'🕶️',price:14500,category:'Fashion',brand:'KAMPZA Demo',description:'Demo listing for a versatile accessory. Sample item only; not available for purchase.',stock:8,images:['https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=80']},
+ {id:'demo-kz-09',name:'Kitchen Counter Appliance',emoji:'🍳',price:42000,category:'Appliances',brand:'KAMPZA Demo',description:'Demo listing for a practical kitchen appliance. Sample item only; not available for purchase.',stock:3,images:['https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=900&q=80']},
+ {id:'demo-kz-10',name:'Gift Box Collection',emoji:'🎁',price:12000,category:'Home & Living',brand:'KAMPZA Demo',description:'Demo listing for gifting inspiration. Sample item only; not available for purchase.',stock:12,images:['https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=900&q=80']},
+ {id:'demo-kz-11',name:'Fresh Market Basket',emoji:'🛒',price:9800,category:'Groceries',brand:'KAMPZA Demo',description:'Demo listing illustrating grocery shopping. Sample item only; not available for purchase.',stock:10,images:['https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=80']},
+ {id:'demo-kz-12',name:'Training & Active Set',emoji:'⚽',price:27500,category:'Sports & Outdoors',brand:'KAMPZA Demo',description:'Demo listing for active lifestyle essentials. Sample item only; not available for purchase.',stock:6,images:['https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80']},
+ {id:'demo-kz-13',name:'Study Notes & Stationery',emoji:'📚',price:7500,category:'Books & Stationery',brand:'KAMPZA Demo',description:'Demo listing for study and stationery essentials. Sample item only; not available for purchase.',stock:15,images:['https://images.unsplash.com/photo-1455390582262-044cärm?auto=format&fit=crop&w=900&q=80']},
+ {id:'demo-kz-14',name:'Signature Fragrance',emoji:'✨',price:19500,category:'Beauty',brand:'KAMPZA Demo',description:'Demo listing for a fragrance collection. Sample item only; not available for purchase.',stock:5,images:['https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=80']}
+].map(p=>({...p,o:0,c:p.category,d:p.description,b:p.brand,s:{'Listing type':'Demo product'},v:null,img:p.images[0],imgs:p.images,r:0,rn:0,t:Date.now(),demo:true}));
 async function loadCatalog(){
  if(sb)try{
   const[a,c,pm]=await Promise.all([sb.from('products').select('id,name,emoji,price,old_price,category,description,brand,specs,vendor_id,images,stock,created_at').eq('active',true).order('created_at',{ascending:false}),sb.from('settings').select('delivery_fee').maybeSingle(),sb.rpc('active_promos')]);
   if(a.error)throw a.error;
-  P=a.data.map(r=>mapP(r,null));
+  P=a.data.map(r=>mapP(r,null)).concat(DEMO_PRODUCTS);
   if(P.length){const ids=P.map(p=>p.id);const{data:ratings}=await sb.from('product_ratings').select('product_id,avg,n').in('product_id',ids);const rt=Object.fromEntries((ratings||[]).map(x=>[x.product_id,x]));P.forEach(p=>{p.r=Number(rt[p.id]?.avg)||0;p.rn=rt[p.id]?.n||0})}
   KX.promos(P,pm.data);setPromos(pm.data);if(c.data)FEE=c.data.delivery_fee;
   try{const r=await sb.rpc('approved_vendor_ids');AV=Array.isArray(r.data)?r.data:[]}catch{}
   FLASH=P.filter(x=>x.o>x.p).sort((x,y)=>y.o/y.p-x.o/x.p).slice(0,6).map(x=>x.id);
-  for(const id of Object.keys(S.cart))if(!byId(id)||mine(byId(id)))delete S.cart[id];store();nav();
+  for(const id of Object.keys(S.cart))if(!byId(id)||mine(byId(id))||byId(id).demo)delete S.cart[id];store();nav();
  }catch(err){console.error(err);toast('Could not load products. Check your connection.')}
  LOADED=true;view()}
 /* orders, wallet, addresses and quotes always come from the database */
@@ -651,7 +679,7 @@ const promoSlide=m=>{const p=byId(m.pid);if(!p)return'';const d=Math.ceil((m.end
 const heroSlides=()=>[...PROMO.map(promoSlide).filter(Boolean),...SLIDES.map(slide)];
  function card(p,showAdd=true){
  const d=p.o&&p.o>p.p?Math.round((1-p.p/p.o)*100):0,out=p.st===0;
- return `<article class="card" data-open="${p.id}">${d?`<span class="disc">-${d}%</span>`:''}<button class="hb ${S.wish.includes(p.id)?'on':''}" data-w="${p.id}" aria-label="Wishlist ${esc(p.n)}" aria-pressed="${S.wish.includes(p.id)}">${heart}</button><div class="pimg">${p.img?`<img src="${esc(p.img)}" data-e="${esc(p.e)}" alt="${esc(p.n)}" loading="lazy" decoding="async" fetchpriority="low">`:esc(p.e)}</div><h3>${esc(p.n)}</h3><div class="meta">${vbadge(p.v)}${p.r?`<span class="rt">${p.r} <i>★</i></span>`:''}</div><div class="foot"><div class="pr">${fmt(p.p)}${d?`<span class="old">${fmt(p.o)}</span>`:''}</div>${showAdd?(mine(p)?'<button class="btn" disabled>Your product</button>':`<button class="btn" data-add="${p.id}" ${out?'disabled':''}>${out?'Out of stock':cartI+'Add to Cart'}</button>`):''}</div></article>`}
+ return `<article class="card" data-open="${p.id}">${d?`<span class="disc">-${d}%</span>`:''}<button class="hb ${S.wish.includes(p.id)?'on':''}" data-w="${p.id}" aria-label="Wishlist ${esc(p.n)}" aria-pressed="${S.wish.includes(p.id)}">${heart}</button><div class="pimg">${p.img?`<img src="${esc(p.img)}" data-e="${esc(p.e)}" alt="${esc(p.n)}" loading="lazy" decoding="async" fetchpriority="low">`:esc(p.e)}</div><h3>${esc(p.n)}</h3>${p.demo?'<small class="demo-tag">DEMO · NOT FOR SALE</small>':''}<div class="meta">${vbadge(p.v)}${p.r?`<span class="rt">${p.r} <i>★</i></span>`:''}</div><div class="foot"><div class="pr">${fmt(p.p)}${d?`<span class="old">${fmt(p.o)}</span>`:''}</div>${showAdd?(p.demo?'<button class="btn" disabled>Demo only</button>':mine(p)?'<button class="btn" disabled>Your product</button>':`<button class="btn" data-add="${p.id}" ${out?'disabled':''}>${out?'Out of stock':cartI+'Add to Cart'}</button>`):''}</div></article>`}
 const thumb=p=>p.img?`<img src="${esc(p.img)}" data-e="${esc(p.e||'🛍️')}" alt="">`:esc(p.e||'🛍️');
 const empty=(i,m,b='')=>`<div class="soon"><b>${i}</b>${m}${b}</div>`;
 const shop='<br><br><button class="btn" data-list="all">Start shopping</button>';
@@ -674,7 +702,7 @@ function listView(title,items){
  function catsView(){return `<div class="top"><h1>Categories</h1></div><p class="sub">Explore our wide range of products</p><div class="cgrid">${CATS.map(c=>{const n=P.filter(p=>p.c===c[0]).length;return `<button class="ccard" data-cat="${esc(c[0])}"><div class="im" aria-hidden="true">${c[2]}</div><div class="ft"><span><b>${esc(c[0])}</b>${n?`<small class="cnt">${n.toLocaleString()} item${n==1?'':'s'}</small>`:'<small>Explore</small>'}</span><span class="cv">›</span></div></button>`}).join('')}</div>`}
 function wishView(){const it=S.wish.map(byId).filter(Boolean);return `<div class="top"><h1>Wishlist</h1></div>${it.length?`<div class="grid">${it.map(p=>card(p)).join('')}</div>`:empty('🤍','Tap the heart on any product to save it here.')}`}
 function cartView(){
- const ids=Object.keys(S.cart).filter(id=>byId(id));
+ const ids=Object.keys(S.cart).filter(id=>byId(id)&&!byId(id).demo);
  if(!ids.length)return `<div class="top"><h1>Cart</h1></div>${empty('🛒','Your cart is empty.',shop)}`;
  return `<div class="top"><h1>Cart (${cartCount()})</h1></div><div class="cartw"><div>${ids.map(id=>{const p=byId(id),n=S.cart[id];return `<div class="line"><div class="pimg" data-open="${id}">${thumb(p)}</div><div class="mid"><b data-open="${id}">${esc(p.n)}</b><span>${fmt(p.p)}</span>${p.st>0&&p.st<=5?`<small>Only ${p.st} left</small>`:''}<div style="display:flex;align-items:center;gap:8px"><span class="qty"><button data-qty="${id}" data-d="-1" aria-label="Decrease">−</button><span>${n}</span><button data-qty="${id}" data-d="1" aria-label="Increase">+</button></span><button class="rm" data-rm="${id}">Remove</button></div></div></div>`}).join('')}</div><div class="sum"><div><span>Subtotal</span><span>${fmt(cartTotal())}</span></div><small>Delivery (${fmt(FEE)}) is added at checkout.</small><button class="btn" data-pg="checkout">Checkout</button></div></div>`}
 function notifsView(){return `<div class="top"><h1>Notifications</h1><button class="btn ghost" data-read>Mark all as read</button></div>${S.notifs.length?S.notifs.map((n,k)=>`<button class="nt ${n.r?'':'un'}" data-nt="${k}"><b>${esc(n.t)}</b><div class="pv">${esc(n.m)}</div><small>${new Date(n.at).toLocaleString()} · <span class="more">Open ›</span></small></button>`).join(''):empty('🔔','No notifications yet.')}`}
@@ -689,11 +717,11 @@ function prodView(id){
 ${imgs.length>1?`<div class="thumbs">${imgs.map(u=>`<button data-gi="${esc(u)}" aria-label="View image"><img src="${esc(u)}" alt=""></button>`).join('')}</div>`:''}</div>
 <div class="pdr"><h1 class="pd-n">${esc(p.n)}</h1>${p.r?`<div class="stars" style="font-size:14px;margin-top:4px">★ ${p.r} <span style="color:var(--m)">(${p.rn} review${p.rn==1?'':'s'})</span></div>`:''}
 <div class="pd-p"><b>${fmt(p.p)}</b>${d?`<span class="old" style="font-size:14px">${fmt(p.o)}</span><span class="st">Save ${fmt(p.o-p.p)}</span>`:''}</div>
-<div class="tags"><span class="tag ${out?'no':'ok'}">${out?'Out of stock':(p.st>0&&p.st<=5?'Only '+p.st+' left':'In stock')}</span><span class="tag">${esc(p.c)}</span>${vbadge(p.v)}</div>
+<div class="tags">${p.demo?'<span class="tag">DEMO · NOT FOR SALE</span>':''}<span class="tag ${out?'no':'ok'}">${out?'Out of stock':(p.st>0&&p.st<=5?'Only '+p.st+' left':'In stock')}</span><span class="tag">${esc(p.c)}</span>${vbadge(p.v)}</div>
 <h2 class="sh2">Description</h2><p class="pdesc">${esc(p.d||'No description has been added for this product yet.')}</p>
 <h2 class="sh2">Specifications</h2><div class="box"><table class="spec">${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table></div>
 <h2 class="sh2">Reviews</h2><div id="revs"><small>Loading…</small></div>
-<div class="pbar">${mine(p)?'<button class="btn" disabled style="flex:1">This is your own product</button>':`<button class="btn ghost" data-chatv="${p.v}">💬 Chat</button><button class="btn alt" data-add="${p.id}" ${out?'disabled':''}>Add to cart</button><button class="btn" data-buy="${p.id}" ${out?'disabled':''}>Buy now</button>`}</div></div></div>
+<div class="pbar">${p.demo?'<button class="btn" disabled style="flex:1">Demo item · not for sale</button>':mine(p)?'<button class="btn" disabled style="flex:1">This is your own product</button>':`<button class="btn ghost" data-chatv="${p.v}">💬 Chat</button><button class="btn alt" data-add="${p.id}" ${out?'disabled':''}>Add to cart</button><button class="btn" data-buy="${p.id}" ${out?'disabled':''}>Buy now</button>`}</div></div></div>
 ${rel.length?`<div class="sh"><h2>More in ${esc(p.c)}</h2></div><div class="grid">${rel.map(x=>card(x)).join('')}</div>`:''}`}
 /* ---- account ---- */
 function accountView(){
@@ -856,7 +884,7 @@ document.addEventListener('click',async e=>{
  if(x=g('[data-w]')){const k=x.dataset.w,on=!S.wish.includes(k);S.wish=on?[...S.wish,k]:S.wish.filter(i=>i!==k);store();
   document.querySelectorAll(`[data-w="${k}"]`).forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   toast(on?'Saved to wishlist':'Removed from wishlist');if(tab==='wish'&&!q.trim()&&!sub)view();return}
- if(x=g('[data-add]')){const id=x.dataset.add,p=byId(id);if(!p)return;if(mine(p)){toast('You cannot buy your own product');return}if(p.st===0){toast('Out of stock');return}const n=(S.cart[id]||0)+1;if(p.st!=null&&n>p.st){toast('Only '+p.st+' in stock');return}S.cart[id]=n;store();nav();toast('Added to cart ('+n+')');return}
+ if(x=g('[data-add]')){const id=x.dataset.add,p=byId(id);if(!p)return;if(p.demo){toast('This is a demo listing and cannot be purchased');return}if(mine(p)){toast('You cannot buy your own product');return}if(p.st===0){toast('Out of stock');return}const n=(S.cart[id]||0)+1;if(p.st!=null&&n>p.st){toast('Only '+p.st+' in stock');return}S.cart[id]=n;store();nav();toast('Added to cart ('+n+')');return}
  if(x=g('[data-qty]')){const id=x.dataset.qty,n=(S.cart[id]||0)+Number(x.dataset.d);if(n<=0)delete S.cart[id];else S.cart[id]=Math.min(n,99,byId(id)?.st??99);store();nav();view();return}
  if(x=g('[data-rm]')){delete S.cart[x.dataset.rm];store();nav();view();return}
  if(x=g('[data-gi]')){const m=$('#gmain');if(m)m.src=x.dataset.gi;return}

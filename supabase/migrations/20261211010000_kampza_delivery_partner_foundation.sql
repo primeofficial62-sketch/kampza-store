@@ -119,7 +119,7 @@ create policy delivery_request_read_eligible on public.delivery_requests for sel
   buyer_id=auth.uid()
   or vendor_id=auth.uid()
   or exists(select 1 from public.delivery_assignments a where a.request_id=id and a.rider_id=auth.uid())
-  or exists(select 1 from public.delivery_partners p where p.user_id=auth.uid() and p.status='approved' and p.online=true and p.city=delivery_requests.city and p.state=delivery_requests.state)
+  or exists(select 1 from public.delivery_partners p where p.user_id=auth.uid() and p.status='approved' and p.online=true and (delivery_requests.city is null or p.city=delivery_requests.city) and (delivery_requests.state is null or p.state=delivery_requests.state))
 );
 drop policy if exists delivery_assignment_read_participants on public.delivery_assignments;
 create policy delivery_assignment_read_participants on public.delivery_assignments for select to authenticated using (
@@ -183,7 +183,7 @@ declare p public.delivery_partners; r public.delivery_requests; a public.deliver
 begin
  select * into p from public.delivery_partners where user_id=auth.uid() and status='approved' and online=true for update;
  if not found then raise exception 'Go online with an approved Delivery Partner account first'; end if;
- select * into r from public.delivery_requests where id=p_request_id and status='available' and city=p.city and state=p.state for update;
+ select * into r from public.delivery_requests where id=p_request_id and status='available' and (city is null or city=p.city) and (state is null or state=p.state) for update;
  if not found then raise exception 'This delivery is no longer available'; end if;
  insert into public.delivery_assignments(request_id,rider_id,status) values(r.id,auth.uid(),'accepted') returning * into a;
  update public.delivery_requests set status='assigned',updated_at=now() where id=r.id;
@@ -238,8 +238,8 @@ begin
   select * into v from public.vendors where user_id=new.vendor_id;
   insert into public.delivery_requests(order_id,vendor_id,buyer_id,pickup_address,dropoff_address,state,city,delivery_fee,rider_earning,status)
   values(o.id,new.vendor_id,o.buyer_id,coalesce(v.location,'Vendor pickup'),coalesce(o.delivery_address,o.address,'Customer destination'),
-   coalesce(nullif(split_part(coalesce(o.delivery_address,o.address,''),',',2),''),'Nigeria'),
-   coalesce(nullif(split_part(coalesce(o.delivery_address,o.address,''),',',1),''),'Nationwide'),
+   null,
+   null,
    coalesce(o.delivery_fee,0),coalesce(o.delivery_fee,0),'available')
   on conflict(order_id,vendor_id) do update set updated_at=now()
   where public.delivery_requests.status='available';

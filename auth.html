@@ -33,7 +33,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .formside{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem max(1.5rem,env(safe-area-inset-right)) 2rem max(1.5rem,env(safe-area-inset-left))}
 .card{width:min(28.75rem,100%);background:none;padding:0}
 .logo{display:block;width:5.75rem;height:auto;margin:0 auto 6px;mix-blend-mode:multiply}
-.scr{animation:screenEnter .62s var(--ease) both;transform-origin:50% 0}
+ .scr{animation:none!important;transform:none!important;filter:none!important;opacity:1!important;transform-origin:50% 0}
 @keyframes screenEnter{from{opacity:0;transform:translate3d(0,16px,0) scale(.992);filter:blur(2px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){.scr{animation:none!important}}
 h1{margin:6px 0 0;font-size:clamp(1.45rem,5.6vw,1.75rem);line-height:1.18;font-weight:700;letter-spacing:-.02em;text-align:center}
@@ -697,7 +697,7 @@ document.querySelectorAll('[data-oauth]').forEach(function(b){b.addEventListener
 
 /* ---------- session guard: signed in -> straight to the site; signed out -> stay here ---------- */
 function reveal(){document.documentElement.classList.remove('chk')}
-setTimeout(reveal,6000);
+reveal();
 async function guard(){
   var leaving=false;
   try{

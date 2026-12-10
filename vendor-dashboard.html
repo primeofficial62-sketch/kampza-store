@@ -374,10 +374,16 @@ async function upload(files){
  for(const f of list){
   if(f.size>5*1024*1024){toast('Each photo must be under 5 MB');continue}
   const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'jpg';
-  const path=UID+'/'+Date.now()+Math.random().toString(36).slice(2,7)+'.'+ext;
-  const{error}=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});
-  if(error){toast('Upload failed: '+error.message);continue}
-  IMGS.push(sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl)}
+  const contentType=f.type||'image/jpeg';
+  try{
+   const {data:{session}}=await sb.auth.getSession();if(!session?.access_token)throw new Error('Please sign in again.');
+   const prep=await fetch('/api/b2-upload',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},
+    body:JSON.stringify({purpose:'product',contentType,size:f.size})});
+   const j=await prep.json();if(!prep.ok||!j.uploadUrl||!j.fileKey)throw new Error(j.error||'Could not prepare upload');
+   const put=await fetch(j.uploadUrl,{method:'PUT',headers:{'Content-Type':contentType},body:f});
+   if(!put.ok)throw new Error('Backblaze upload failed ('+put.status+'). Check bucket CORS.');
+   IMGS.push('/api/b2-public?key='+encodeURIComponent(j.fileKey));
+  }catch(err){toast('Upload failed: '+(err.message||'Please try again'));}}
  const el=$('#imgs');if(el)el.innerHTML=imgHtml()}
 document.addEventListener('change',e=>{
  if(e.target.id==='file'){upload(e.target.files);e.target.value=''}

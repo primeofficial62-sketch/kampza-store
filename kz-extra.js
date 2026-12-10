@@ -122,8 +122,7 @@ document.addEventListener('keydown',async e=>{if(e.key==='Enter'&&e.target.id===
 document.addEventListener('change',async e=>{
  if(e.target.id!=='cimg'||!e.target.files[0])return;
  const f=e.target.files[0];e.target.value='';toast('Sending photo…');
- try{const blob=await shrink(f),path=K.conv+'/'+Date.now()+'.jpg';
-  const up=await sb.storage.from('chat-files').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
+ try{const blob=await shrink(f),path=await b2UploadChatFile(blob,K.conv,'image/jpeg');
   await send('',path)}catch(err){toast(err.message||'Could not send photo')}});
 
 /* ---------- PWA ---------- */

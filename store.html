@@ -502,8 +502,7 @@ async function sendReceipt(vid,btn){
  const v=K.PAY.vendors.find(x=>x.vendor_id===vid);btn.disabled=true;btn.textContent='Sending…';
  try{
   const a=await sb.rpc('start_chat',{p_vendor:vid});if(a.error)throw a.error;
-  const cid=a.data,blob=await shrink(f),path=cid+'/'+Date.now()+'.jpg';
-  const up=await sb.storage.from('chat-files').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
+  const cid=a.data,blob=await shrink(f),path=await uploadKampzaFile(blob,'chat',cid,'image/jpeg');
   const m=await sb.from('messages').insert({conversation_id:cid,sender_id:U.id,body:'Payment receipt for order '+K.payCode+' · '+M(v.amount),image_path:path,order_code:K.payCode});if(m.error)throw m.error;
   const s=await sb.rpc('submit_transfer',{p_code:K.payCode,p_vendor:vid});if(s.error)throw s.error;
   toast('Receipt sent. The vendor will confirm your payment');notif('Receipt sent',K.payCode+' · '+M(v.amount));
@@ -523,7 +522,7 @@ function addMsg(m){
  const d=document.createElement('div');d.className='bub '+(m.sender_id===U.id?'me':'bot');
  if(m.order_code){const s=document.createElement('small');s.textContent='Order '+m.order_code;s.style.cssText='display:block;opacity:.8';d.appendChild(s)}
  if(m.image_path){const im=document.createElement('img');im.alt='Photo';im.style.cssText='max-width:100%;border-radius:10px;margin:4px 0';d.appendChild(im);
-  sb.storage.from('chat-files').createSignedUrl(m.image_path,3600).then(r=>{if(r.data)im.src=r.data.signedUrl})}
+  getKampzaChatFileUrl(m.image_path).then(url=>{if(url)im.src=url}).catch(()=>{im.alt='Image unavailable'})}
  if(m.body){const t=document.createElement('div');t.textContent=m.body;d.appendChild(t)}
  box.appendChild(d);window.scrollTo(0,document.body.scrollHeight)}
 K.hooks.chat=async()=>{
@@ -564,8 +563,7 @@ document.addEventListener('keydown',async e=>{if(e.key==='Enter'&&e.target.id===
 document.addEventListener('change',async e=>{
  if(e.target.id!=='cimg'||!e.target.files[0])return;
  const f=e.target.files[0];e.target.value='';toast('Sending photo…');
- try{const blob=await shrink(f),path=K.conv+'/'+Date.now()+'.jpg';
-  const up=await sb.storage.from('chat-files').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
+ try{const blob=await shrink(f),path=await uploadKampzaFile(blob,'chat',K.conv,'image/jpeg');
   await send('',path)}catch(err){toast(err.message||'Could not send photo')}});
 
 /* ---------- PWA ---------- */
@@ -599,6 +597,29 @@ const SUPPORT_EMAIL='kampzastore@gmail.com',WHATSAPP='2349059538257',VERSION='2.
 const MAIL_FN=['notify-ts'];
 async function callFn(names,body){let last;for(const n of names){try{const r=await fetch(SUPABASE_URL+'/functions/v1/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},body:JSON.stringify(body)});if(r.status===404)continue;return await r.json()}catch(e){last=e}}throw last||new Error('function not found')}
 
+/* ================= BACKBLAZE B2 FILE STORAGE ================= */
+async function kampzaB2Session(){
+ const {data,error}=await sb.auth.getSession();
+ if(error||!data?.session?.access_token)throw new Error('Please sign in again before uploading.');
+ return data.session.access_token;
+}
+async function uploadKampzaFile(file,purpose,conversationId,contentType){
+ const token=await kampzaB2Session(),type=contentType||file.type||'application/octet-stream';
+ const r=await fetch('/api/b2-upload',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+  body:JSON.stringify({purpose,conversationId:conversationId||null,contentType:type,size:file.size})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.uploadUrl||!j.fileKey)throw new Error(j.error||'Could not prepare secure file upload.');
+ const put=await fetch(j.uploadUrl,{method:'PUT',headers:{'Content-Type':type},body:file});
+ if(!put.ok)throw new Error('Backblaze upload failed ('+put.status+'). Check the bucket CORS settings.');
+ return j.fileKey;
+}
+async function getKampzaChatFileUrl(fileKey){
+ const token=await kampzaB2Session();
+ const r=await fetch('/api/b2-download?key='+encodeURIComponent(fileKey),{headers:{Authorization:'Bearer '+token}});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.url)throw new Error(j.error||'Could not load this attachment.');
+ return j.url;
+}
 /* ================= HELPERS ================= */
 const $=s=>document.querySelector(s),fmt=n=>'₦'+Number(n).toLocaleString('en-NG');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

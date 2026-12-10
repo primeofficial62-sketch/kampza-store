@@ -12,7 +12,7 @@ The Worker entry point is `src/index.js`. Wrangler configuration is `wrangler.to
 
 - Root directory: `/`
 - Build command: leave empty / none
-- Deploy command: `npx wrangler deploy`
+- Deploy command: `npx wrangler deploy --config ./wrangler.toml`
 - Production branch: `main`
 
 Do not deploy this repository as an assets-only project. The `wrangler.toml` file declares the Worker entry point and static assets together.
@@ -36,8 +36,9 @@ The Supabase entries are transitional because current authentication and permiss
 ## Implemented Worker routes
 
 - `GET /api/health` — confirms that the Worker runtime is responding.
-- `POST /api/b2-upload` — validates the current signed-in user and creates a short-lived B2 upload URL for approved vendor product images or permitted chat attachments.
-- `GET /api/b2-download?key=...` — checks attachment visibility and creates a short-lived B2 download URL.
+- `POST /api/b2-upload` — validates the current signed-in user and creates a short-lived B2 upload URL for approved vendor product images or permitted chat attachments. The browser uploads the file directly to the private B2 bucket using the signed URL.
+- Product images, storefront chat photos, standalone chat photos, and payment receipt images now use the B2 upload flow. New chat message records store B2 object keys in `messages.image_path`.
+- `GET /api/b2-download?key=...` — checks attachment visibility and creates a short-lived B2 download URL. Existing chat attachments that still have legacy Supabase Storage paths remain readable during the transition.
 - `GET /api/b2-public?key=...` — creates a time-limited read URL for product objects.
 
 B2 upload URLs expire after five minutes. Chat download URLs expire after fifteen minutes. Product image URLs expire after one hour.
@@ -50,4 +51,6 @@ Do not remove or disable the old backend until the replacement database, authent
 
 ## B2 browser upload CORS
 
-The browser uploads directly to a short-lived signed B2 URL. Before testing uploads, configure the B2 bucket CORS rules to allow the actual KAMPZA production origin and the required `PUT` method with the `Content-Type` request header. Do not use wildcard origins for production if the exact site origin is known.
+The browser uploads directly to a short-lived signed B2 URL. Before testing uploads, configure the S3-compatible CORS rules on the `kampza-storage` bucket to allow the actual KAMPZA production origin, `PUT`, and the `Content-Type` request header. Use the exact deployed site origin (including `https://` and any `www` hostname) rather than a wildcard. Keep the bucket private. See Backblaze's [S3-compatible CORS guide](https://www.backblaze.com/docs/cloud-storage-enable-cors-with-the-s3-compatible-api).
+
+The Worker issues signed upload URLs and performs authorization server-side; do not expose B2 application keys in browser code. New product images are stored as B2 object keys behind `/api/b2-public`; new chat and receipt images use `chat-files/` keys and `/api/b2-download`. Existing Supabase Storage objects are not automatically copied to B2; they remain readable while the old bucket is available.

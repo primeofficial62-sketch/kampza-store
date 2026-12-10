@@ -31,10 +31,10 @@ a.secondary{background:#f4f4f4;color:#252525}
         if(v && (v.refresh_token || v.access_token || v.currentSession)){ signed = true; break; }
       }
     }
-    if(signed){ setTimeout(function(){location.replace('store.html')},250); return; }
-    if(localStorage.getItem('kz_welcome_seen') === '1'){ setTimeout(function(){location.replace('auth.html')},250); return; }
+    if(signed){ location.replace('store.html'); return; }
+    if(localStorage.getItem('kz_welcome_seen') === '1'){ location.replace('auth.html'); return; }
   }catch(e){}
-  setTimeout(function(){location.replace('welcome.html')},250);
+  location.replace('welcome.html');
 })();
 </script>
 </head><body>

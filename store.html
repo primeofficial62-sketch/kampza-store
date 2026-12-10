@@ -857,7 +857,7 @@ function nav(){const n=cartCount();
  else h=tab==='home'?home():tab==='cats'?catsView():tab==='wish'?wishView():tab==='cart'?cartView():tab==='account'?accountView():notifsView();
  $('#app').innerHTML=h;
  document.body.classList.toggle('inchat',pg==='chat'&&!q.trim());
- if(prod&&byId(prod)&&!q.trim()&&!pg)loadReviews(prod);
+ if(prod&&byId(prod)&&!byId(prod).demo&&!q.trim()&&!pg)loadReviews(prod);
  if(pg==='checkout'&&!q.trim()){gpsInit();addrMode()}else if(pg==='track'&&!q.trim())trackLoad();else if(!q.trim()&&KX.hooks[pg])KX.hooks[pg]();
  if(tab==='home'&&!sub&&!pg&&!prod&&!q.trim())start()}
 const snap=()=>({tab,sub,pg,prod,tc:TC});

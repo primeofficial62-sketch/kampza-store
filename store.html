@@ -543,14 +543,11 @@ const SLIDES=[
  ['HOME, REIMAGINED','Thoughtful details for better living.','🏡','#e66b24','https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85'],
  ['EVERYDAY LUXE','Small details. A more considered style.','🕶️','#cf5b1c','https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1400&q=85'],
  ['BEAUTY EDIT','Your routine, elevated with fresh finds.','✨','#f08a45','https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1400&q=85'],
- ['THE SNEAKER DROP','Step out in something unforgettable.','👟','#d85d20','https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1400&q=85'],
  ['WORK & STUDY','Make every focused moment count.','💻','#e87935','https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1400&q=85'],
  ['KITCHEN FAVOURITES','Smart essentials for everyday moments.','🍽️','#b94f1d','https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1400&q=85'],
  ['CARRY IT WELL','Bags and accessories for wherever life goes.','👜','#f07831','https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1400&q=85'],
  ['FRESH SPACE','Bring a little calm into your space.','🪴','#d96a28','https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85'],
- ['AUDIO, YOUR WAY','Find your rhythm with better sound.','🎶','#e36c29','https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&q=85'],
- ['CAMPUS, IN STYLE','Everyday essentials with a little more character.','🎒','#c75a22','https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1400&q=85'],
- ['GIFT SOMETHING GOOD','Discover thoughtful finds for every occasion.','🎁','#f08a45','https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1400&q=85']];
+];
 const CATS=[['Electronics','💻','💻📱🎧'],['Fashion','👕','👕👟👜'],['Home & Living','🏠','🛋️🪴💡'],['Beauty','💄','💄🧴🪞'],['Appliances','🧺','🍳🥤🔌'],['Groceries','🛒','🥦🍅🫒'],['Sports & Outdoors','⚽','⚽👟🏋️'],['Books & Stationery','📚','📚✏️🎒']];
 let AV=[],P=[],FLASH=[],FEE=500,LOADED=false,SORT='new',INSTOCK=false,ADDR=[],LASTSIG='',PLACING=false;
 let CKEY=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
@@ -579,15 +576,16 @@ const DEMO_PRODUCTS=[
  {id:'demo-kz-10',name:'Gift Box Collection',emoji:'🎁',price:12000,category:'Home & Living',brand:'KAMPZA Demo',description:'Demo listing for gifting inspiration. Sample item only; not available for purchase.',stock:12,images:['https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=900&q=80']},
  {id:'demo-kz-11',name:'Fresh Market Basket',emoji:'🛒',price:9800,category:'Groceries',brand:'KAMPZA Demo',description:'Demo listing illustrating grocery shopping. Sample item only; not available for purchase.',stock:10,images:['https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=80']},
  {id:'demo-kz-12',name:'Training & Active Set',emoji:'⚽',price:27500,category:'Sports & Outdoors',brand:'KAMPZA Demo',description:'Demo listing for active lifestyle essentials. Sample item only; not available for purchase.',stock:6,images:['https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80']},
- {id:'demo-kz-13',name:'Study Notes & Stationery',emoji:'📚',price:7500,category:'Books & Stationery',brand:'KAMPZA Demo',description:'Demo listing for study and stationery essentials. Sample item only; not available for purchase.',stock:15,images:['https://images.unsplash.com/photo-1455390582262-044cärm?auto=format&fit=crop&w=900&q=80']},
+ {id:'demo-kz-13',name:'Study Notes & Stationery',emoji:'📚',price:7500,category:'Books & Stationery',brand:'KAMPZA Demo',description:'Demo listing for study and stationery essentials. Sample item only; not available for purchase.',stock:15,images:['https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=900&q=80']},
  {id:'demo-kz-14',name:'Signature Fragrance',emoji:'✨',price:19500,category:'Beauty',brand:'KAMPZA Demo',description:'Demo listing for a fragrance collection. Sample item only; not available for purchase.',stock:5,images:['https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=80']}
 ].map(p=>({...p,o:0,c:p.category,d:p.description,b:p.brand,s:{'Listing type':'Demo product'},v:null,img:p.images[0],imgs:p.images,r:0,rn:0,t:Date.now(),demo:true}));
 async function loadCatalog(){
+ P=DEMO_PRODUCTS.slice();
  if(sb)try{
   const[a,c,pm]=await Promise.all([sb.from('products').select('id,name,emoji,price,old_price,category,description,brand,specs,vendor_id,images,stock,created_at').eq('active',true).order('created_at',{ascending:false}),sb.from('settings').select('delivery_fee').maybeSingle(),sb.rpc('active_promos')]);
   if(a.error)throw a.error;
   P=a.data.map(r=>mapP(r,null)).concat(DEMO_PRODUCTS);
-  if(P.length){const ids=P.map(p=>p.id);const{data:ratings}=await sb.from('product_ratings').select('product_id,avg,n').in('product_id',ids);const rt=Object.fromEntries((ratings||[]).map(x=>[x.product_id,x]));P.forEach(p=>{p.r=Number(rt[p.id]?.avg)||0;p.rn=rt[p.id]?.n||0})}
+  {const ids=P.filter(p=>!p.demo).map(p=>p.id);const{data:ratings}=await sb.from('product_ratings').select('product_id,avg,n').in('product_id',ids);const rt=Object.fromEntries((ratings||[]).map(x=>[x.product_id,x]));P.forEach(p=>{if(!p.demo){p.r=Number(rt[p.id]?.avg)||0;p.rn=rt[p.id]?.n||0}})}
   KX.promos(P,pm.data);setPromos(pm.data);if(c.data)FEE=c.data.delivery_fee;
   try{const r=await sb.rpc('approved_vendor_ids');AV=Array.isArray(r.data)?r.data:[]}catch{}
   FLASH=P.filter(x=>x.o>x.p).sort((x,y)=>y.o/y.p-x.o/x.p).slice(0,6).map(x=>x.id);
@@ -1024,7 +1022,7 @@ async function welcome(){
   }
  }catch(err){console.error('daily_open',err)}
  store();badges()}
-async function session(){for(let i=0;i<3;i++){try{const{data}=await sb.auth.getSession();if(data.session)return data.session}catch{}await new Promise(r=>setTimeout(r,400))}return null}
+async function session(){let lastError=null;for(let i=0;i<4;i++){try{const{data,error}=await sb.auth.getSession();if(error)lastError=error;else return data.session||null}catch(e){lastError=e}await new Promise(r=>setTimeout(r,650))}if(lastError)throw lastError;return null}
 /* Always go straight to the login page. Clears the saved screen so a new login starts fresh. */
 function toLogin(){try{sessionStorage.clear()}catch{}location.replace(AUTH_URL)}
 async function signOut(){
@@ -1045,7 +1043,7 @@ async function boot(){
 /* Only the user's own Log Out signs them out. Other SIGNED_OUT events are re-checked first. */
 sb?.auth.onAuthStateChange((ev,ses)=>{if(ses?.access_token)TOKEN=ses.access_token;
  if(ev==='SIGNED_OUT'&&U){if(OUT)toLogin();else setTimeout(async()=>{if(!await session())toLogin()},800)}});
-addEventListener('pageshow',async e=>{if(e.persisted&&sb&&U){const t=await session();if(t)TOKEN=t.access_token;else toLogin()}});
+addEventListener('pageshow',async e=>{if(e.persisted&&sb&&U){try{const t=await session();if(t)TOKEN=t.access_token}catch(err){console.warn('Kept session during temporary restore failure',err)}}});
 /* Back button moves inside the app and never leaves the store or the session. */
 addEventListener('popstate',e=>{if(!U)return;const t=e.state;
  q='';$('#q').value='';

@@ -1,0 +1,13 @@
+# Server-side source and deployment configuration: never publish these as browser assets
+.git/
+node_modules/
+src/
+api/
+*.php
+/config.php
+/lib.php
+/README.md
+/package.json
+/package-lock.json
+/vercel.json
+/wrangler.toml

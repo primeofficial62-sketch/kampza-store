@@ -274,19 +274,19 @@ body.inchat .chat{min-height:calc(100dvh - 300px)}
 .cempty{text-align:center;color:var(--m);padding:60px 16px}
 
  /* ===== KAMPZA redesign ===== */
-:root{--card:#fff;--lh:44px;--hh:176px}
+:root{--card:#fff;--lh:44px;--hh:164px}
 :root[data-theme=dark]{--bg:#0e0e0f;--card:#1a1a1c;--g:#202023;--b:#2d2d31;--m:#9a9aa1;--c:#f4f4f5}
 
 /* header */
 header{padding:10px 0 8px}
 .hrow{gap:10px}
-.logo{order:3;display:flex;align-items:center;gap:7px;padding:4px 0 4px 8px;flex:none;white-space:nowrap}
+.logo{order:1;display:flex;align-items:center;gap:7px;padding:4px 0 4px 8px;flex:none;white-space:nowrap}
 .logo img{width:36px;height:36px;object-fit:contain;border-radius:0;background:transparent;padding:0}
 .logo span{font:700 16px/1 Sora,sans-serif;letter-spacing:-.04em;color:var(--c)}
-.loc{order:1;display:flex;align-items:center;gap:7px;margin-left:auto;margin-right:0;padding:10px 12px;border-radius:999px;background:var(--g);border:1px solid var(--b);font-weight:500;font-size:13px;max-width:44vw}
-.loc svg{width:17px;height:17px;fill:var(--o);stroke:none;flex:none}
-.loc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bell{order:2;width:44px;height:44px;flex:none}
+.loc{order:2;display:flex;align-items:center;justify-content:center;gap:7px;margin:0 auto;padding:8px 14px;border-radius:999px;background:var(--g);border:1px solid var(--b);font:700 12px Sora,sans-serif;letter-spacing:.12em;color:var(--c);white-space:nowrap}
+.loc i{width:7px;height:7px;border-radius:50%;background:var(--o);box-shadow:0 0 0 4px #ff76281c;flex:none}
+.loc span{white-space:nowrap}
+.bell{order:3;width:44px;height:44px;flex:none}
 .bell span{top:5px;right:5px;min-width:16px;height:16px;font-size:9px}
 .srow{display:flex;gap:10px;align-items:center;margin-top:10px}
 .srow .search{flex:1;margin:0;background:var(--g);border-color:var(--b)}
@@ -297,14 +297,15 @@ header{padding:10px 0 8px}
 
 /* hero */
 .hero{border-radius:22px;border:1px solid var(--b)}
-.sl{background:linear-gradient(110deg,#141415 35%,#3b1c0a)!important;padding:18px 20px 32px;gap:6px}
-.sl::after{left:auto;right:0;top:0;bottom:0;width:40%;height:auto;transform:none;border-radius:70% 0 0 70%/50% 0 0 50%;background:linear-gradient(160deg,#ff8a3d,#f0610a);opacity:1}
-.sl .t{font-size:14px}
-.sl h2{font-size:clamp(22px,6.6vw,30px);line-height:1.15;max-width:60%}
-.sl .em{right:7%;transform:translateY(-50%);font-size:clamp(64px,19vw,100px)}
+.sl{background:linear-gradient(90deg,rgba(10,10,12,.91) 0%,rgba(10,10,12,.72) 48%,rgba(10,10,12,.12) 100%),var(--hero-image) center/cover no-repeat!important;padding:16px 18px 30px;gap:5px}
+.sl::after{display:none}
+.sl .t{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#ffb17e}
+.sl h2{font-size:clamp(19px,5.3vw,26px);line-height:1.16;max-width:66%;text-wrap:balance}
+.sl .em{display:none}
 .sl .btn{border-radius:999px;padding:10px 18px;margin-top:8px}
-.dots{right:40%;bottom:10px}
-.pr-sl{padding-bottom:32px}
+.dots{right:0;bottom:9px}
+.pr-sl{padding-bottom:30px}
+@media(min-width:768px){:root{--hh:198px}.sl{padding-left:28px}.sl h2{font-size:30px;max-width:55%}}
 
 /* categories (home row) */
 .cats{border-bottom:0;padding-top:16px}
@@ -500,7 +501,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <header><div class="wrap">
  <div class="hrow">
   <button class="logo" data-go="home" aria-label="KAMPZA home"><img src="kampza-logo-2.png" alt="" aria-hidden="true" onerror="this.style.display='none'"><span>KAMPZA</span></button>
-  <button class="loc" id="loc" aria-label="Delivery location"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12zm0-9a3 3 0 110-6 3 3 0 010 6z"/></svg><span id="loct">Main Campus</span></button>
+  <div class="loc" aria-label="FUNAAB campus"><i aria-hidden="true"></i><span>FUNAAB</span></div>
   <button class="bell" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 8H4c0-1 2-2 2-8zM10 20a2 2 0 004 0"/></svg><span id="bb" hidden></span></button>
  </div>
  <div class="srow">
@@ -533,11 +534,11 @@ const showPage=()=>document.documentElement.classList.add('ok');
 
 /* ================= DATA (deals.json overrides this fallback) ================= */
 const SLIDES=[
- ['New Arrivals','Better Choices. Brighter Days.','🎧','#FF7628'],
- ['Campus Essentials','Everything You Need, Closer.','🎒','#e8590c'],
- ['Special Deals','More Finds. Smarter Shopping.','🏷️','#ff9142'],
- ['Everyday Lifestyle','Your Campus. Your Marketplace.','👟','#d9480f'],
- ['Tech Picks','Power Up Your Study Game.','💻','#ff6a00']];
+ ['FRESH FINDS','Discover pieces worth showing off.','🛍️','#FF7628','https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=85'],
+ ['CAMPUS ESSENTIALS','Everything for your everyday campus life.','🎒','#e8590c','https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=1400&q=85'],
+ ['TECH & GADGETS','Smart picks. Better everyday experiences.','🎧','#ff9142','https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&q=85'],
+ ['STYLE YOUR WAY','Find your next favourite look.','👟','#d9480f','https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?auto=format&fit=crop&w=1400&q=85'],
+ ['LIFESTYLE PICKS','Little upgrades. Big everyday difference.','⌚','#ff6a00','https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1400&q=85']];
 const CATS=[['Electronics','💻','💻📱🎧'],['Fashion','👕','👕👟👜'],['Home & Living','🏠','🛋️🪴💡'],['Beauty','💄','💄🧴🪞'],['Appliances','🧺','🍳🥤🔌'],['Groceries','🛒','🥦🍅🫒'],['Sports & Outdoors','⚽','⚽👟🏋️'],['Books & Stationery','📚','📚✏️🎒']];
 let AV=[],P=[],FLASH=[],FEE=500,LOADED=false,SORT='new',INSTOCK=false,ADDR=[],LASTSIG='',PLACING=false;
 let CKEY=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
@@ -639,7 +640,7 @@ const cartCount=()=>Object.values(S.cart).reduce((a,b)=>a+b,0);
 const cartTotal=()=>Object.entries(S.cart).reduce((a,[id,n])=>a+(byId(id)?.p||0)*n,0);
 
 /* ================= VIEWS ================= */
-const slide=s=>`<section class="sl" style="--a:var(--o);background:#252525"><span class="t">${s[0]}</span><h2>${s[1]}</h2><span class="em" aria-hidden="true">${s[2]}</span><button class="btn" data-list="all">Shop Now →</button></section>`;
+const slide=s=>`<section class="sl" style="--hero-image:url('${s[4]}')"><span class="t">${s[0]}</span><h2>${s[1]}</h2><span class="em" aria-hidden="true">${s[2]}</span><button class="btn" data-list="all">Shop Now →</button></section>`;
 /* ---- promo slides (controlled from the admin panel) ---- */
 let PROMO=[];
 const setPromos=d=>{PROMO=(d||[]).filter(r=>r.base_price>0&&r.promo_price<r.base_price).map(r=>({pid:r.product_id,price:r.promo_price,old:r.base_price,pct:Math.round((1-r.promo_price/r.base_price)*100),end:Date.parse(r.ends_at),hl:r.headline}))};
@@ -831,7 +832,7 @@ function go2(t,s=null){tab=t;sub=s;pg=null;prod=null;q='';$('#q').value='';draw(
 /* ================= EVENTS ================= */
 $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go2(b.dataset.t)};
 $('#bell').onclick=()=>go2('notifs');
- $('#loc').onclick=()=>{tab='account';pg='info';sub=null;prod=null;q='';$('#q').value='';draw()};
+ // FUNAAB is a fixed campus label in the header; delivery settings remain in the account page.
 $('#fbtn').onclick=()=>{tab='home';sub='all';pg=null;prod=null;q='';$('#q').value='';draw()};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){$('#mic').hidden=false;$('#mic').onclick=()=>{const r=new SR();r.lang='en-NG';r.onresult=e=>{const t=e.results[0][0].transcript;$('#q').value=t;q=t;view()};try{r.start();toast('Listening…')}catch{}}}
@@ -942,7 +943,7 @@ function goTo(i){if(!$('#track'))return;idx=((i%N)+N)%N;document.querySelectorAl
 function start(){
  const h=$('#hero');if(!h)return;h.classList.add('snap');goTo(0);void h.offsetWidth;h.classList.remove('snap');
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- const run=()=>{clearInterval(timer);if(!reduced)timer=setInterval(()=>{if(!document.hidden)goTo(idx+1)},4800)};
+ const run=()=>{clearInterval(timer);if(!reduced)timer=setInterval(()=>{if(!document.hidden)goTo(idx+1)},3900)};
  run();
  h.onmouseenter=()=>clearInterval(timer);
  h.onmouseleave=run;

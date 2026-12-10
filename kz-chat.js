@@ -42,6 +42,34 @@ const bottom=f=>{if(f||M.scrollHeight-M.scrollTop-M.clientHeight<140)M.scrollTop
 const tm=d=>new Date(d).toLocaleTimeString('en-NG',{hour:'numeric',minute:'2-digit'});
 const dayLbl=d=>{const x=new Date(d),t=new Date(),y=new Date(Date.now()-864e5);return x.toDateString()===t.toDateString()?'Today':x.toDateString()===y.toDateString()?'Yesterday':x.toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})};
 
+async function b2UploadChatFile(file,conversationId){
+ const {data,error}=await sb.auth.getSession(),token=data?.session?.access_token;
+ if(error||!token)throw new Error('Please sign in again before uploading.');
+ const type=file.type||'image/jpeg';
+ if(!['image/jpeg','image/png','image/webp'].includes(type))throw new Error('Choose a JPG, PNG or WebP image.');
+ if(file.size>5*1024*1024)throw new Error('Photo is too large (max 5 MB).');
+ const prep=await fetch('/api/b2-upload',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+  body:JSON.stringify({purpose:'chat',conversationId,contentType:type,size:file.size})});
+ const j=await prep.json().catch(()=>({}));
+ if(!prep.ok||!j.uploadUrl||!j.fileKey)throw new Error(j.error||'Could not prepare secure upload.');
+ const put=await fetch(j.uploadUrl,{method:'PUT',headers:{'Content-Type':type},body:file});
+ if(!put.ok)throw new Error('Backblaze upload failed ('+put.status+'). Check bucket CORS.');
+ return j.fileKey;
+}
+async function b2ChatFileUrl(fileKey){
+ if(!String(fileKey||'').startsWith('chat-files/')){
+  const {data,error}=await sb.storage.from('chat-files').createSignedUrl(fileKey,3600);
+  if(error||!data?.signedUrl)throw new Error('Could not load this older attachment.');
+  return data.signedUrl;
+ }
+ const {data,error}=await sb.auth.getSession(),token=data?.session?.access_token;
+ if(error||!token)throw new Error('Please sign in again.');
+ const r=await fetch('/api/b2-download?key='+encodeURIComponent(fileKey),{headers:{Authorization:'Bearer '+token}});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.url)throw new Error(j.error||'Could not load this attachment.');
+ return j.url;
+}
+
 function add(m,force){
  if(seen.has(m.id))return;seen.add(m.id);
  const z=M.querySelector('.kz');if(z)z.remove();
@@ -51,7 +79,7 @@ function add(m,force){
  d.innerHTML=(m.order_code?`<div class="ko">Order ${esc(m.order_code)}</div>`:'')+(m.image_path?'<img class="kimg" alt="Photo">':'')+(m.body?`<div class="kt">${esc(m.body)}</div>`:'')+`<span class="kd">${tm(m.created_at)}</span>`;
  M.appendChild(d);
  const im=d.querySelector('img');
- if(im)sb.storage.from('chat-files').createSignedUrl(m.image_path,3600).then(({data})=>{if(data?.signedUrl){im.src=data.signedUrl;im.onclick=()=>window.open(data.signedUrl,'_blank');im.onload=()=>bottom(me||force)}});
+ if(im)b2ChatFileUrl(m.image_path).then(url=>{im.src=url;im.onclick=()=>window.open(url,'_blank');im.onload=()=>bottom(me||force)}).catch(()=>{im.alt='Image unavailable'});
  bottom(me||force);
 }
 
@@ -94,9 +122,8 @@ F.querySelector('.ks').addEventListener('pointerdown',e=>e.preventDefault());
 T.addEventListener('input',()=>{T.style.height='auto';T.style.height=Math.min(T.scrollHeight,110)+'px'});
 T.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();F.requestSubmit()}});
 o.querySelector('#kci').onclick=()=>FILE.click();
-FILE.onchange=async()=>{const f=FILE.files[0];FILE.value='';if(!f||!cid)return;if(f.size>8e6)return toast('Photo is too large (max 8 MB)');
- toast('Sending photo…');const ext=(f.type.split('/')[1]||'jpg').replace(/[^a-z0-9]/gi,''),path=cid+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
- const up=await sb.storage.from('chat-files').upload(path,f,{contentType:f.type});if(up.error)return toast('Could not upload the photo');await send(null,path)};
+FILE.onchange=async()=>{const f=FILE.files[0];FILE.value='';if(!f||!cid)return;
+ toast('Sending photo…');try{const path=await b2UploadChatFile(f,cid);await send(null,path)}catch(err){toast(err.message||'Could not upload the photo')}};
 
 /* "Chat" buttons open the chat instantly (replaces the old chat screen) */
 document.addEventListener('click',e=>{

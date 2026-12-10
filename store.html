@@ -1691,6 +1691,7 @@ accountView=function(){
  </div>
  <section class="kz-wallet-strip"><span class="kz-wallet-icon">₦</span><span><small>Available wallet balance</small><b>${fmt(Number(S.wallet?.bal||0))}</b><small>Refunds and wallet credits</small></span></section>
  <a class="vend kz-vendor-card" href="vendor-dashboard.html"><span><b>${vm[0]}</b><small>${vm[1]}</small></span><span class="vgo">${vm[2]} →</span></a>
+ <a class="vend kz-vendor-card" href="/delivery-apply.html"><span><b>Become a Delivery Partner</b><small>Deliver orders, track trips and earn on KAMPZA</small></span><span class="vgo">Apply now →</span></a>
  <div class="kz-account-section"><div class="kz-section-head"><span class="kz-eyebrow">SHOPPING</span><h2>Your activity</h2></div><div class="box kz-account-list">
   ${row('orders','doc','My Orders','Track deliveries, payments and order history')}
   ${row('chats','help','Messages','Chat with vendors and follow up on purchases')}

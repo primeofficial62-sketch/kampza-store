@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>KAMPZA Store</title>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('kz_theme')||'dark'}catch(e){}</script>
+<script>document.documentElement.dataset.theme='light';try{localStorage.setItem('kz_theme','light')}catch(e){}</script>
 <script>(function(){var msg='';addEventListener('error',function(e){if(e&&e.message)msg=e.message+(e.filename?' ('+String(e.filename).split('/').pop()+':'+e.lineno+')':'')});setTimeout(function(){var d=document.documentElement;if(d.classList.contains('ok')||!msg)return;d.classList.add('ok');var a=document.getElementById('app');if(a)a.innerHTML='<div style="padding:40px 16px;text-align:center"><b>The store could not start.</b><br><br><small>'+msg.replace(/[<>&]/g,'')+'</small><br><br><button class="btn" onclick="location.reload()">Reload</button></div>'},4000)})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192-1.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon-1.png">
 <script src="/pwa-install.js" defer></script>
-<meta name="theme-color" content="#0e0e0f">
+<meta name="theme-color" content="#ffffff">
 <style>
 :root{--o:#FF7628;--c:#252525;--bg:#FFFFFF;--g:#F4F4F4;--m:#6b6b6b;--b:#e8e8e8;--r:14px;--pad:14px;--gap:10px;--hh:160px;--lh:54px;color-scheme:light}
 @media(min-width:560px){:root{--pad:18px;--gap:12px;--hh:190px}}
@@ -461,6 +461,21 @@ nav .on::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-2px;w
  #hero .em,#hero .em img,.pbar,[data-qty]{transition:none!important}
  .card:active,.cat:active,.btn:not(:disabled):active,[data-qty]:active{transform:none!important}
 }
+
+/* KAMPZA app launch animation — clean white brand screen */
+#kz-app-intro{position:fixed;z-index:9999;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:1;visibility:visible;animation:kzIntroOut .65s ease 3.7s forwards;pointer-events:none}
+#kz-app-intro .kz-brandmark{width:clamp(150px,42vw,190px);height:clamp(150px,42vw,190px);position:relative;display:grid;place-items:center}
+#kz-app-intro .kz-brandmark img{width:clamp(100px,29vw,132px);height:clamp(100px,29vw,132px);object-fit:contain;position:relative;z-index:2;opacity:0;transform:scale(.18);animation:kzLogoBloom 1.8s cubic-bezier(.16,1,.3,1) .25s forwards}
+#kz-app-intro .kz-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+#kz-app-intro .kz-ring circle{fill:none;stroke:#ff7628;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:565;stroke-dashoffset:565;filter:drop-shadow(0 0 7px #ff762899);animation:kzRingDraw 2.7s cubic-bezier(.4,0,.2,1) .35s forwards}
+#kz-app-intro .kz-brandname{margin-top:22px;font:850 15px/1 Inter,system-ui,sans-serif;letter-spacing:.38em;color:#171717;opacity:0;transform:translateY(10px);animation:kzNameIn .7s ease 1.9s forwards}
+#kz-app-intro .kz-brandname span{color:#ff7628}
+@keyframes kzRingDraw{to{stroke-dashoffset:0}}
+@keyframes kzLogoBloom{0%{opacity:0;transform:scale(.18)}62%{opacity:1;transform:scale(1.1)}82%{transform:scale(.97)}100%{opacity:1;transform:scale(1)}}
+@keyframes kzNameIn{to{opacity:1;transform:translateY(0)}}
+@keyframes kzIntroOut{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#kz-app-intro{animation:none;opacity:0;visibility:hidden}#kz-app-intro *{animation:none!important}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -569,6 +584,7 @@ document.addEventListener('change',async e=>{
 </script>
 </head>
 <body>
+<div id="kz-app-intro" aria-hidden="true"><div class="kz-brandmark"><svg class="kz-ring" viewBox="0 0 180 180"><circle cx="90" cy="90" r="88"/></svg><img src="kampza-logo-2.png" alt=""></div><div class="kz-brandname">KAMPZA <span>STORE</span></div></div>
 <header><div class="wrap">
  <div class="hrow">
   <button class="logo" data-go="home" aria-label="KAMPZA home"><img src="kampza-logo-2.png" alt="KAMPZA" onerror="this.style.display='none'"></button>
@@ -832,7 +848,7 @@ function accountView(){
  <button data-go="wish"><span class="ico">${ic('heart')}</span>Wishlist<small>${S.wish.length} saved</small></button>
  <button data-pg="quotes"><span class="ico">${ic('tag')}</span>My Quotes<small>${S.quotes.length} quotes</small></button></div>
 <h2 class="sh2">Account Settings</h2>
-<div class="box">${row('chats','help','Messages','Chat with vendors, send receipts')}${row('info','user','Personal Information','Name, email, phone number, address')}${row('security','shield','Security','Change password, verification')}${row('prefs','bell','Notifications','Email alerts and daily deals')}<label class="li"><span class="ic">${ic('moon')}</span><span><b>Dark Mode</b><small>Easier on the eyes at night</small></span><span class="sw"><input type="checkbox" data-theme-sw ${document.documentElement.dataset.theme==='dark'?'checked':''}><s></s></span></label>${row('terms','doc','Terms &amp; Conditions','Read our terms and policies')}${row('help','help','Help &amp; Support','Get help, contact us, or visit FAQs')}</div>
+<div class="box">${row('chats','help','Messages','Chat with vendors, send receipts')}${row('info','user','Personal Information','Name, email, phone number, address')}${row('security','shield','Security','Change password, verification')}${row('prefs','bell','Notifications','Email alerts and daily deals')}${row('terms','doc','Terms &amp; Conditions','Read our terms and policies')}${row('help','help','Help &amp; Support','Get help, contact us, or visit FAQs')}</div>
 <button class="li dng" data-pg="delete"><span class="ic">${ic('trash')}</span><span><b>Delete Account</b><small>Permanently remove your account</small></span><span class="cv">›</span></button>
 <button class="out" data-signout>${ic('out')}Log Out</button>
 <p class="foot">KAMPZA · Find It. Get It. Love It.<br>v${VERSION}</p>`}
@@ -1063,7 +1079,6 @@ document.addEventListener('click',async e=>{
   try{localStorage.removeItem('kz_n_'+U.id)}catch{}OUT=true;await sb.auth.signOut()}
 });
 document.addEventListener('change',async e=>{
- if(e.target.matches('[data-theme-sw]')){const t=e.target.checked?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('kz_theme',t)}catch{}return}
  if(e.target.name==='gm'){GM=e.target.value;gsave();const p=$('#gpanel');if(p)p.hidden=GM!=='gps';if(GM==='gps')gpsInit();else if(GWATCH!=null){navigator.geolocation.clearWatch(GWATCH);GWATCH=null}addrMode();return}
  if(e.target.id==='sort'){SORT=e.target.value;view();return}
  if(e.target.id==='stk'){INSTOCK=e.target.checked;view();return}

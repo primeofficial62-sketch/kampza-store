@@ -1065,8 +1065,8 @@ async function trackLoad(){
   const assignment=assignmentResult.data;if(!assignment)return;
   const locationResult=await sb.from('delivery_locations').select('lat,lng,recorded_at').eq('assignment_id',assignment.id).maybeSingle();
   const location=locationResult.data;
-  liveBox.innerHTML=`<section class="nt"><div class="oh"><b>Delivery Partner assigned</b><span class="st ok">${cap(assignment.status)}</span></div><div id="rider-track-map" style="height:230px;border-radius:13px;overflow:hidden;margin:10px 0"></div><small>${esc(request.pickup_address||'Pickup')} → ${esc(request.dropoff_address||'Delivery address')}</small><p class="sub" style="font-size:11px;margin-top:6px">${location?'Last location update: '+new Date(location.recorded_at).toLocaleTimeString('en-NG'):'Waiting for the rider to share a location…'}</p></section>`;
-  if(location&&window.L){
+  liveBox.innerHTML=`<section class="nt"><div class="oh"><b>Delivery Partner assigned</b><span class="st ok">${cap(assignment.status)}</span></div>${assignment.status==='delivered'?'': '<div id="rider-track-map" style="height:230px;border-radius:13px;overflow:hidden;margin:10px 0"></div>'}<small>${esc(request.pickup_address||'Pickup')} → ${esc(request.dropoff_address||'Delivery address')}</small><p class="sub" style="font-size:11px;margin-top:6px">${location?'Last location update: '+new Date(location.recorded_at).toLocaleTimeString('en-NG'):'Waiting for the rider to share a location…'}</p>${assignment.status==='delivered'?'<div class="rate-delivery" style="margin-top:12px"><b>How was your delivery?</b><div class="fld"><select id="delivery-rating"><option value="">Choose a rating</option><option value="5">★★★★★ Excellent</option><option value="4">★★★★ Very good</option><option value="3">★★★ Good</option><option value="2">★★ Fair</option><option value="1">★ Poor</option></select></div><textarea id="delivery-rating-comment" class="fld" rows="2" placeholder="Leave a comment (optional)"></textarea><button class="btn full" data-rate-delivery="${assignment.id}">Submit rider rating</button></div>':''}</section>`;
+  if(location&&window.L&&assignment.status!=='delivered'){
    const map=L.map('rider-track-map').setView([location.lat,location.lng],15);
    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
    const marker=L.marker([location.lat,location.lng],{icon:L.divIcon({className:'',html:'<div class="rider-live-dot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map).bindPopup('Delivery Partner location');
@@ -1078,6 +1078,7 @@ async function trackLoad(){
   }
  }catch(err){console.warn('Delivery tracking:',err)}
 }
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-rate-delivery]');if(!b)return;const rating=Number($('#delivery-rating')?.value||0);if(!rating){toast('Choose a rider rating first');return}b.disabled=true;const{error}=await sb.rpc('submit_delivery_rating',{p_assignment_id:b.dataset.rateDelivery,p_rating:rating,p_comment:$('#delivery-rating-comment')?.value||null});if(error){toast(error.message);b.disabled=false;return}toast('Thank you for rating your Delivery Partner!');b.textContent='Rating submitted';});
 function live(){
  if(!sb||!U||live.ch)return;
  live.ch=sb.channel('kz-ev').on('postgres_changes',{event:'INSERT',schema:'public',table:'order_events'},async()=>{await loadServer();if(pg==='track')trackLoad()}).subscribe()}

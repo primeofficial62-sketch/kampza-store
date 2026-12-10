@@ -281,11 +281,11 @@ body.inchat .chat{min-height:calc(100dvh - 300px)}
 header{padding:10px 0 8px}
 .hrow{gap:10px;position:relative}
 .logo{order:1;display:flex;align-items:center;gap:7px;padding:4px 0 4px 8px;flex:none;white-space:nowrap}
-.logo img{width:36px;height:36px;object-fit:contain;border-radius:0;background:transparent;padding:0}
+.logo img{width:40px;height:40px;object-fit:contain;border-radius:0;background:transparent;padding:0}
 
-.loc{order:2;position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:7px;margin:0;padding:8px 14px;border-radius:999px;background:var(--g);border:1px solid var(--b);font:700 12px Sora,sans-serif;letter-spacing:.12em;color:var(--c);white-space:nowrap}
+.loc{order:2;position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:7px;margin:0;padding:8px 12px;max-width:min(54vw,360px);border-radius:999px;background:var(--g);border:1px solid var(--b);font:700 11px Sora,sans-serif;letter-spacing:.025em;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .loc i{width:7px;height:7px;border-radius:50%;background:var(--o);box-shadow:0 0 0 4px #ff76281c;flex:none}
-.loc span{white-space:nowrap}
+.loc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .bell{order:3;width:44px;height:44px;flex:none}
 .bell span{top:5px;right:5px;min-width:16px;height:16px;font-size:9px}
 .srow{display:flex;gap:10px;align-items:center;margin-top:10px}
@@ -502,7 +502,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <header><div class="wrap">
  <div class="hrow">
   <button class="logo" data-go="home" aria-label="KAMPZA home"><img src="kampza-logo-2.png" alt="KAMPZA" onerror="this.style.display='none'"></button>
-  <div class="loc" aria-label="FUNAAB campus"><i aria-hidden="true"></i><span>FUNAAB</span></div>
+  <button class="loc" id="user-location" type="button" aria-label="Find your current location" title="Tap to find your current location"><i aria-hidden="true"></i><span id="user-location-text" aria-live="polite">Set your location</span></button>
   <button class="bell" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 8H4c0-1 2-2 2-8zM10 20a2 2 0 004 0"/></svg><span id="bb" hidden></span></button>
  </div>
  <div class="srow">
@@ -1022,6 +1022,36 @@ async function welcome(){
   }
  }catch(err){console.error('daily_open',err)}
  store();badges()}
+let headerLocationBusy=false,headerLocationReady=false;
+async function headerLocate(fromTap=false){
+ const label=$('#user-location-text'),btn=$('#user-location');if(!label||headerLocationBusy)return;
+ if(!navigator.geolocation){label.textContent='Location unavailable';btn.title='Your browser does not support location';return}
+ headerLocationBusy=true;label.textContent='Finding location…';btn.disabled=true;
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  try{
+   const lat=pos.coords.latitude,lng=pos.coords.longitude;
+   const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=en&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lng);
+   const response=await fetch(url,{headers:{'Accept':'application/json'}});
+   if(!response.ok)throw new Error('Address lookup failed');
+   const data=await response.json(),a=data.address||{};
+   const street=[a.house_number,a.road].filter(Boolean).join(' ');
+   const area=a.neighbourhood||a.suburb||a.quarter||a.village||a.town||a.city_district||'';
+   const city=a.city||a.town||a.municipality||a.county||a.state||'';
+   const exact=[a.building||a.amenity||'',street,area,city].filter((v,i,arr)=>v&&arr.indexOf(v)===i);
+   const name=exact.length?exact.join(', '):(data.display_name||'').split(',').slice(0,3).join(', ').trim();
+   label.textContent=name||'Location found';
+   btn.title='Your current location: '+(data.display_name||name)+' · GPS accuracy ±'+Math.round(pos.coords.accuracy)+' m';
+   btn.setAttribute('aria-label',btn.title);
+   headerLocationReady=true;
+  }catch(err){console.warn('Header reverse geocoding failed',err);label.textContent='GPS location found';btn.title='GPS is available, but the street address could not be identified. Tap to retry.'}
+  finally{headerLocationBusy=false;btn.disabled=false}
+ },err=>{
+  headerLocationBusy=false;btn.disabled=false;
+  label.textContent=err.code===1?'Enable location':'Tap for location';
+  btn.title=err.code===1?'Allow location access in your browser settings, then tap here to retry.':'Could not get your location. Tap to retry.';
+  if(fromTap&&err.code===1)toast('Please allow location access in your browser to show your current area.');
+ },{enableHighAccuracy:true,maximumAge:300000,timeout:15000});
+}
 async function session(){let lastError=null;for(let i=0;i<4;i++){try{const{data,error}=await sb.auth.getSession();if(error)lastError=error;else return data.session||null}catch(e){lastError=e}await new Promise(r=>setTimeout(r,650))}if(lastError)throw lastError;return null}
 /* Always go straight to the login page. Clears the saved screen so a new login starts fresh. */
 function toLogin(){try{sessionStorage.clear()}catch{}location.replace(AUTH_URL)}
@@ -1034,7 +1064,7 @@ async function boot(){
  if(!sb){showPage();nav();$('#app').innerHTML=empty('🔑','Add your Supabase URL and anon key in the CONFIG line to enable sign-in.');return}
  const ses=await session();
  if(!ses){if(!navigator.onLine){showPage();nav();$('#app').innerHTML=empty('📡','You are offline. Reconnect and reload.');return}toLogin();return}
- TOKEN=ses.access_token;const u=ses.user,md=u.user_metadata||{};
+ TOKEN=ses.access_token;headerLocate();const u=ses.user,md=u.user_metadata||{};
  U={id:u.id,email:u.email,verified:!!u.email_confirmed_at,
   name:md.full_name||md.name||(u.email||'').split('@')[0],
   phone:u.phone||md.phone||'',avatar:md.avatar_url||md.picture||'',meta:md};

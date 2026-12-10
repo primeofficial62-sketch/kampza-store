@@ -510,7 +510,13 @@ views.staff=async()=>{
  const rows=STAFF.map(x=>'<tr data-id="'+esc(x.id)+'" data-email="'+esc(x.email)+'" data-role="'+esc(x.role)+'"><td><b>'+esc(x.email)+'</b></td><td>'+pill(x.role)+'</td><td>'+pill(x.active?'Active':'Inactive',x.active?'ok':'bad')+'</td><td>'+(owner?'<button class="btn alt sm" data-act="staff-toggle" data-active="'+x.active+'">'+(x.active?'Deactivate':'Activate')+'</button>':'—')+'</td></tr>');
  app.innerHTML=moduleIntro('Staff & permissions','Manage authorised people who operate KAMPZA.',[['♙','Staff accounts','Grant and deactivate named staff access.'],['⬡','Role-based access','Owner, Manager, Finance, Operations, Support and Marketing.'],['◷','Staff activity','Sensitive actions are recorded in the audit log.']])+form+tbl(['Email','Role','Status',''],rows)+'<div class="card"><b>Access enforcement</b><p class="mut">Financial adjustments and payouts are restricted to Owner and Finance. Vendor approvals require Owner or Manager. Order deletion and staff management are Owner-only. These checks run in the database.</p></div>';
 };
-views.security=async()=>{app.innerHTML=moduleIntro('Security centre','Review access, sessions and sensitive account activity.',[['⬡','Authentication','Preserve the existing PIN-to-Supabase authentication flow.'],['◷','Login history','Review successful and failed admin sign-ins.'],['▣','Active sessions','Inspect and revoke sessions where supported.'],['⚑','Sensitive actions','Require confirmation and server-side authorisation.']])+pendingNote};
+views.security=async()=>{
+ await loadBase();
+ const{data,error}=await sb.rpc('admin_deletion_requests');
+ if(error)return app.innerHTML=err('account deletion requests',error);
+ const rows=(data||[]).map(x=>'<tr data-id="'+esc(x.id)+'"><td><b>'+esc(x.email||x.user_id)+'</b></td><td>'+when(x.created_at)+'</td><td>'+pill(x.status)+'</td><td><button class="btn alt sm" data-act="delreq" data-status="processing">Mark processing</button> <button class="btn red sm" data-act="delreq" data-status="rejected">Reject</button></td></tr>');
+ app.innerHTML=moduleIntro('Security centre','Review access, deletion requests and sensitive account activity.',[['⬡','Authentication','Existing sign-in and PIN flows are left unchanged.'],['◷','Account deletion','Review customer requests and track processing.'],['⚑','Sensitive actions','Financial and permission changes are enforced server-side.']])+'<div class="card"><b>Account deletion queue</b><p class="mut">Requests are recorded now. Removing the actual sign-in identity remains pending the separate Auth migration, as agreed. Do not mark a request complete until that step is finished.</p>'+tbl(['Account','Requested','Status','Action'],rows)+'</div>';
+};
 
 const applyTheme=t=>{document.documentElement.dataset.theme=t;$('#theme').textContent=t==='dark'?'☀':'☾';document.querySelector('meta[name=theme-color]')?.setAttribute('content',t==='dark'?'#131416':'#202124')};
 $('#theme').onclick=async()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';applyTheme(t);const {error}=await sb.auth.updateUser({data:{admin_theme:t}});toast(error?'Theme changed here, but could not be saved: '+error.message:(t==='dark'?'Dark':'Light')+' mode saved to your account')};
@@ -557,6 +563,12 @@ document.addEventListener('click',async e=>{
    const active=b.dataset.active!=='true';
    const {error}=await sb.rpc('admin_set_role',{p_email:row.dataset.email,p_role:row.dataset.role,p_active:active});
    if(error)throw error;toast(active?'Staff access activated':'Staff access deactivated');ROLE='';STAFF=[];show()
+  }
+  else if(act==='delreq'){
+   if(ROLE!=='owner')throw new Error('Owner role required');
+   const status=b.dataset.status;
+   const {error}=await sb.rpc('admin_set_deletion_request_status',{p_id:row.dataset.id,p_status:status});
+   if(error)throw error;toast('Deletion request '+status);show()
   }
   else if(act==='audit-export')csv('kampza-admin-audit.csv',[['When','Role','Action','Target','Details'],...(app._audit||[]).map(x=>[x.at,x.actor_role,x.action,(x.target_table||'')+' '+(x.target_id||''),JSON.stringify(x.details||{})])]);
   else if(act==='qsave'){const p=val(row,'price').value,r={status:val(row,'status').value,reply_price:p===''?null:Number(p),reply_note:val(row,'note').value.trim()||null};await done(sb.from('quotes').update(r).eq('id',row.dataset.id).select('id'),'Reply saved',['quote_reply','quotes',row.dataset.id,r],true)}

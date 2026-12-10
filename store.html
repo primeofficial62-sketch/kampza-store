@@ -405,6 +405,39 @@ nav .on::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-2px;w
 .kz7-deal-timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--o)}.kz7-option{border:1px solid var(--b);border-radius:10px;padding:9px;margin:4px 3px;display:inline-block;font-size:12px}
 @media(min-width:720px){.kz7-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.kz7-banner{padding:24px}}
 
+
+/* ================= KAMPZA PREMIUM MOTION SYSTEM ================= */
+:root{--kz-motion:cubic-bezier(.2,.75,.25,1)}
+.card{transform:translateZ(0);transition:transform .32s var(--kz-motion),border-color .32s,box-shadow .32s}
+.card .pimg{overflow:hidden}
+.card .pimg img{transition:transform .65s var(--kz-motion),filter .45s}
+@media(hover:hover) and (pointer:fine){
+.card:hover{transform:translateY(-5px);border-color:#FF762899;box-shadow:0 14px 34px #17171714}
+.card:hover .pimg img{transform:scale(1.055)}
+.card .btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 7px 18px #ff762833}
+.cat:hover i{transform:translateY(-3px) scale(1.035)}
+.pd-img:hover img{transform:scale(1.025)}
+}
+.card .btn{transition:transform .2s var(--kz-motion),box-shadow .25s,background .2s}
+.card .btn.kzm-added{animation:kzm-button .48s var(--kz-motion)}
+@keyframes kzm-button{0%{transform:scale(1)}38%{transform:scale(.94)}72%{transform:scale(1.035)}100%{transform:scale(1)}}
+.hb.on{animation:kzm-heart .38s var(--kz-motion)}
+@keyframes kzm-heart{0%{transform:scale(1)}45%{transform:scale(1.2)}100%{transform:scale(1)}}
+.hero .sl{will-change:transform,opacity}
+.pbar{box-shadow:0 -8px 24px #0000000b}
+.kz-motion-in{animation:kzm-reveal .48s var(--kz-motion) both}
+@keyframes kzm-reveal{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+.kz-motion-progress{position:fixed;top:0;left:0;width:0;height:3px;background:var(--o);z-index:120;pointer-events:none;box-shadow:0 0 10px #ff762855}
+.kz-motion-light{position:relative;overflow:hidden}
+.kz-motion-light::after{content:"";position:absolute;inset:-120% auto -120% -45%;width:28%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,#ffffff20,transparent);pointer-events:none;animation:kzm-sweep 5.8s ease-in-out infinite}
+@keyframes kzm-sweep{0%,58%{left:-45%}100%{left:145%}}
+.kz7-gallery img{transition:transform .35s var(--kz-motion)}
+.kz7-gallery img.zoomed{transform:scale(1.65);cursor:zoom-out}
+@media(prefers-reduced-motion:reduce){
+.card,.card .pimg img,.card .btn,.cat i,.pd-img img,.pbar{transition:none!important}
+.kz-motion-in,.kz-motion-light::after{animation:none!important}
+.hero .sl{will-change:auto}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1441,7 +1474,7 @@ function kz7SmartResults(){const term=KZ7.smart.term.toLowerCase().trim(),words=
 function kz7RewardsView(){const delivered=S.orders.flatMap(o=>o.items.filter(i=>i.s==='delivered').map(i=>({item:i,order:o})));const value=delivered.reduce((n,x)=>n+(Number(x.item.p)||0)*(Number(x.item.q)||0),0);const points=Math.floor(value/1000);const orders=new Set(delivered.map(x=>x.order.id)).size;const tier=orders>=8?'KAMPZA Insider':orders>=3?'KAMPZA Regular':'KAMPZA Starter';const next=orders>=8?8:orders>=3?8:3;const prev=orders>=8?8:orders>=3?3:0;const pct=orders>=8?100:Math.min(100,Math.max(0,(orders-prev)/(next-prev)*100));
  return pgHead('KAMPZA Rewards')+'<div class="kz7-banner"><span class="kz7-muted" style="color:#ffd4bb">YOUR SHOPPING MILESTONES</span><h2>'+tier+'</h2><p>Thanks for shopping with KAMPZA. Your progress is calculated from delivered order items.</p><div style="font-size:30px;font-weight:800">'+points.toLocaleString('en-NG')+' <small style="font-size:12px">preview points</small></div></div><div class="kz7-grid"><div class="kz7-card"><b>'+orders+'</b><p class="kz7-muted">Orders with delivered items</p></div><div class="kz7-card"><b>'+fmt(value)+'</b><p class="kz7-muted">Delivered product value</p></div></div><div class="kz7-card"><div class="kz7-row"><b>Next membership milestone</b><small>'+orders+'/'+next+' orders</small></div><div class="kz7-meter"><i style="width:'+pct+'%"></i></div><p class="kz7-muted">'+(orders>=8?'You have reached the current top milestone.':'Complete '+Math.max(0,next-orders)+' more delivered order(s) to reach the next tier.')+'</p></div><div class="warn">Rewards preview only: points are calculated for display from delivered orders. They are not cash, cannot currently be redeemed, and no reward balance has been credited. A secure server-side loyalty ledger is required before redemption can be enabled.</div><button class="btn full ghost" data-share-kampza>Share KAMPZA</button>'}
 function kz7AlertsView(){const rows=KZ7.alerts.map(a=>({a,p:byId(a.id)})).filter(x=>x.p);return pgHead('Price &amp; Stock Alerts')+'<p class="sub">These alerts are saved on this device and checked when you open the storefront.</p>'+(rows.length?rows.map(({a,p})=>'<div class="kz7-card"><div class="kz7-row"><b>'+esc(p.n)+'</b><button class="rm" data-alert-remove="'+esc(p.id)+'">Remove</button></div><div class="kz7-muted">Current price '+fmt(p.p)+' · Alert started '+dt(a.at)+'</div></div>').join(''):'<div class="soon">No product alerts yet. Open a product and tap “Alert me”.</div>')+'<div class="warn">Alerts are checked when KAMPZA is opened. Background push delivery while the app is closed requires a server push service and is not enabled by this storefront-only update.</div>'}
-function kz7HelpView(){const base=kz7OldHelpView();return base+'<div class="kz7-card kz7-support"><h3>Send a support request</h3><p class="kz7-muted">Choose a topic and describe the issue. This opens a prefilled email to KAMPZA support.</p><div class="fld"><label for="kz7-topic">Topic</label><select id="kz7-topic"><option>Order or delivery</option><option>Payment</option><option>Product or vendor</option><option>Account access</option><option>Refund or return</option><option>Other</option></select></div><div class="fld"><label for="kz7-order">Order code (optional)</label><select id="kz7-order"><option value="">No order selected</option>'+S.orders.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.id)+'</option>').join('')+'</select></div><div class="fld"><label for="kz7-message">How can we help?</label><textarea id="kz7-message" rows="4" maxlength="1500" placeholder="Describe what happened…"></textarea></div><button class="btn full" data-support-submit>Prepare support email</button></div><div class="kz7-card"><h3>Need to speak to a seller?</h3><p class="kz7-muted">Open a product and use Chat to contact its vendor directly. Existing in-app vendor messaging remains available.</p><button class="btn full ghost" data-pg="chats">Open vendor messages</button></div>'}
+function kz7HelpView(){const base=kz7OldHelpView();return base+'<div class="kz7-card kz7-support"><h3>Contact KAMPZA Support</h3><p class="kz7-muted">Submit your complaint through our official WhatsApp support channel. Review the message before sending it.</p><div class="fld"><label for="kz7-topic">Complaint category</label><select id="kz7-topic"><option>Order issue</option><option>Delivery issue</option><option>Payment issue</option><option>Product complaint</option><option>Vendor complaint</option><option>Account access</option><option>Refund or return request</option><option>Other</option></select></div><div class="fld"><label for="kz7-order">Order reference (optional)</label><select id="kz7-order"><option value="">Not related to an order</option>'+S.orders.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.id)+'</option>').join('')+'</select></div><div class="fld"><label for="kz7-message">Describe your complaint</label><textarea id="kz7-message" rows="4" maxlength="1500" placeholder="Explain what happened, including important details…"></textarea></div><div class="fld"><label for="kz7-resolution">Expected resolution (optional)</label><textarea id="kz7-resolution" rows="2" maxlength="600" placeholder="Tell us how you would like us to help…"></textarea></div><button class="btn full kz-motion-light" data-support-submit>Continue to WhatsApp →</button><small>WhatsApp opens with your message prepared. Tap Send to submit the complaint. You can attach screenshots or photos in the chat.</small></div><div class="kz7-card"><h3>Need to speak to a seller?</h3><p class="kz7-muted">Open a product and use Chat to contact its vendor directly. Existing in-app vendor messaging remains available.</p><button class="btn full ghost" data-pg="chats">Open vendor messages</button></div>'}
 const kz7OldHelpView=helpView;
 helpView=kz7HelpView;
 
@@ -1474,12 +1507,24 @@ document.addEventListener('click',async e=>{const g=q=>e.target.closest(q);let x
  if(x=g('[data-track-refresh]')){await loadServer();await trackLoad();toast('Order status refreshed');return}
  if(x=g('[data-enable-notifications]')){if(!('Notification'in window)){toast('Browser notifications are not supported');return}const p=await Notification.requestPermission();toast(p==='granted'?'Browser notifications enabled':'Notification permission not granted');return}
  if(x=g('[data-share-kampza]')){const data={title:'KAMPZA',text:'Discover products on KAMPZA — Find It. Get It. Love It.',url:location.origin+'/welcome.html'};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.url);toast('KAMPZA link copied')}}catch{}return}
- if(x=g('[data-support-submit]')){const topic=$('#kz7-topic')?.value||'General support',code=$('#kz7-order')?.value||'',message=$('#kz7-message')?.value.trim()||'';if(message.length<8){toast('Please describe the issue in a little more detail');return}const subject=encodeURIComponent('KAMPZA Support — '+topic),body=encodeURIComponent('Hello KAMPZA Support,\n\nName: '+(U?.name||'')+'\nEmail: '+(U?.email||'')+'\nTopic: '+topic+'\nOrder: '+(code||'Not applicable')+'\n\n'+message);location.href='mailto:'+SUPPORT_EMAIL+'?subject='+subject+'&body='+body;return}
+ if(x=g('[data-support-submit]')){const topic=$('#kz7-topic')?.value||'Other',code=$('#kz7-order')?.value||'',message=$('#kz7-message')?.value.trim()||'',resolution=$('#kz7-resolution')?.value.trim()||'Not specified';if(message.length<8){toast('Please describe the issue in at least 8 characters');$('#kz7-message')?.focus();return}const body='*KAMPZA CUSTOMER SUPPORT*\n━━━━━━━━━━━━━━━━━━\n\nHello KAMPZA Support Team,\n\nI would like to formally report an issue and request assistance.\n\n*CUSTOMER DETAILS*\nName: '+(U?.name||'Not provided')+'\nEmail: '+(U?.email||'Not provided')+'\n\n*COMPLAINT DETAILS*\nCategory: '+topic+'\nOrder Reference: '+(code||'Not applicable')+'\n\n*DESCRIPTION OF ISSUE*\n'+message+'\n\n*EXPECTED RESOLUTION*\n'+resolution+'\n\n*SUPPORTING EVIDENCE*\nScreenshots or photos can be provided in this WhatsApp chat.\n\n━━━━━━━━━━━━━━━━━━\nSubmitted through the KAMPZA Customer Support Portal.\n\nPlease acknowledge this complaint and kindly assist with a resolution.\n\nThank you.\n*KAMPZA Customer*';location.href='https://wa.me/2349059538257?text='+encodeURIComponent(body);return}
  if(x=g('[data-share-kampza]'))return;
 },{capture:true});
 document.addEventListener('click',e=>{if(e.target.closest('[data-deal-end]'))return});
 function kz7TickDeals(){document.querySelectorAll('[data-deal-end]').forEach(el=>{const ms=Number(el.dataset.dealEnd)-Date.now();if(ms<=0){el.textContent='Ended';return}const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);el.textContent=d?d+'d '+h+'h':h+'h '+m+'m left'})}
 setInterval(kz7TickDeals,30000);
+
+
+/* Premium motion helpers: restrained, mobile-safe and reduced-motion aware. */
+const kzMotionReduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let kzMotionObserver=null;
+function kzMotionReveal(){const root=$('#app');if(!root||kzMotionReduce||!('IntersectionObserver'in window))return;if(kzMotionObserver)kzMotionObserver.disconnect();kzMotionObserver=new IntersectionObserver(entries=>entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('kz-motion-in');kzMotionObserver.unobserve(en.target)}}),{threshold:.08,rootMargin:'0px 0px -24px 0px'});root.querySelectorAll('.card,.kz7-card,.pdw,.sum,.nt,.ccard').forEach(el=>{el.classList.remove('kz-motion-in');kzMotionObserver.observe(el)})}
+const kzMotionBar=document.createElement('div');kzMotionBar.className='kz-motion-progress';kzMotionBar.setAttribute('aria-hidden','true');document.body.appendChild(kzMotionBar);
+let kzMotionScrollQueued=false;addEventListener('scroll',()=>{if(kzMotionScrollQueued)return;kzMotionScrollQueued=true;requestAnimationFrame(()=>{const max=document.documentElement.scrollHeight-innerHeight;kzMotionBar.style.width=(max>0?Math.min(100,scrollY/max*100):0)+'%';kzMotionScrollQueued=false})},{passive:true});
+const kzMotionOldView=view;view=function(){kzMotionOldView();kzMotionReveal()};
+document.addEventListener('pointerover',e=>{const c=e.target.closest?.('.card');if(c&&matchMedia('(hover:hover) and (pointer:fine)').matches)c.classList.add('kz-motion-light')},{passive:true});
+document.addEventListener('pointerout',e=>{const c=e.target.closest?.('.card');if(c&&!c.contains(e.relatedTarget))c.classList.remove('kz-motion-light')},{passive:true});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-add]');if(!b||b.disabled)return;b.classList.remove('kzm-added');void b.offsetWidth;b.classList.add('kzm-added')},true);
 
 /* ================= START ================= */
 boot();

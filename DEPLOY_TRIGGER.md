@@ -1,5 +1,7 @@
 Deployment trigger for the KAMPZA Store Cloudflare Worker.
 
-This commit requests a fresh production deployment after the Cloudflare GitHub repository connection was restored. The production Worker configuration and application source are unchanged.
+Request a fresh production build from the current main branch after correcting the Wrangler assets HTML handling setting.
 
-Trigger commit: 2026-12-10 (GitHub reconnection).
+Expected wrangler.toml setting: html_handling = "auto-trailing-slash".
+
+Trigger refresh: 2026-12-10.

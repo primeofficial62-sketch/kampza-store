@@ -614,6 +614,12 @@ async function uploadKampzaFile(file,purpose,conversationId,contentType){
  return j.fileKey;
 }
 async function getKampzaChatFileUrl(fileKey){
+ // New attachments live in B2. Keep legacy Supabase attachments readable during migration.
+ if(!String(fileKey||'').startsWith('chat-files/')){
+  const {data,error}=await sb.storage.from('chat-files').createSignedUrl(fileKey,3600);
+  if(error||!data?.signedUrl)throw new Error('Could not load this older attachment.');
+  return data.signedUrl;
+ }
  const token=await kampzaB2Session();
  const r=await fetch('/api/b2-download?key='+encodeURIComponent(fileKey),{headers:{Authorization:'Bearer '+token}});
  const j=await r.json().catch(()=>({}));

@@ -133,10 +133,10 @@ const cap=t=>t?t[0].toUpperCase()+t.slice(1):'';
 const toast=m=>{const t=$('#toast');t.textContent=m;t.className='s';clearTimeout(t._t);t._t=setTimeout(()=>t.className='',2800)};
 const STEPS=['processing','packed','shipped','delivered'];
 const CATS=['Electronics','Fashion','Home & Living','Beauty','Appliances','Groceries','Sports & Outdoors','Books & Stationery','Food & Snacks','Services','Other'];
-const IC={menu:'M4 6h16M4 12h16M4 18h16',close:'M6 6l12 12M18 6L6 18',home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',orders:'M9 4h6v3H9zM7 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M8 12h8M8 16h5',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',wallet:'M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14.5h2',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 17h.01',store:'M4 9l1-5h14l1 5M4 9v11h16V9M4 9a3 3 0 0 0 5.3 1.9A3 3 0 0 0 12 12a3 3 0 0 0 2.7-1.1A3 3 0 0 0 20 9M10 20v-5h4v5',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',plus:'M12 5v14M5 12h14'};
+const IC={chat:'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z',menu:'M4 6h16M4 12h16M4 18h16',close:'M6 6l12 12M18 6L6 18',home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',orders:'M9 4h6v3H9zM7 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M8 12h8M8 16h5',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',wallet:'M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14.5h2',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 17h.01',store:'M4 9l1-5h14l1 5M4 9v11h16V9M4 9a3 3 0 0 0 5.3 1.9A3 3 0 0 0 12 12a3 3 0 0 0 2.7-1.1A3 3 0 0 0 20 9M10 20v-5h4v5',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',plus:'M12 5v14M5 12h14'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
-const PAGES={home:['Overview','home'],products:['Products','box'],orders:['Orders','orders'],analytics:['Analytics','chart'],reviews:['Reviews','star'],payouts:['Payouts','wallet'],profile:['Store profile','user'],help:['Help & support','help']};
-let UID=null,UPHONE='',V=null,tab='home',BAL={earned:0,paid:0,pending:0,available:0},PR=[],ITEMS=[],ORD={},PAY=[],REV=[],EDIT=null,OF='open',OQ='',PF='all',PQ='',AR=7,BUSY=false,REFRESHING=false,IMGS=[];
+const PAGES={home:['Overview','home'],messages:['Messages','chat'],products:['Products','box'],orders:['Orders','orders'],analytics:['Analytics','chart'],reviews:['Reviews','star'],payouts:['Payouts','wallet'],profile:['Store profile','user'],help:['Help & support','help']};
+let UID=null,UPHONE='',V=null,tab='home',CHAT_ID=null,CHAT_CHANNEL=null,CHAT_SEEN=new Set(),BAL={earned:0,paid:0,pending:0,available:0},PR=[],ITEMS=[],ORD={},PAY=[],REV=[],EDIT=null,OF='open',OQ='',PF='all',PQ='',AR=7,BUSY=false,REFRESHING=false,IMGS=[];
 
 /* ---------- Nigerian banks + automatic account-name verification (same service as signup: resolve-account) ---------- */
 const FALLBACK_BANKS=['9 Payment Service Bank (9PSB)','Access Bank','Citibank Nigeria','Ecobank Nigeria','Fidelity Bank','First Bank of Nigeria','First City Monument Bank (FCMB)','Globus Bank','Guaranty Trust Bank (GTBank)','Heritage Bank','Jaiz Bank','Keystone Bank','Kuda Microfinance Bank','Lotus Bank','Moniepoint MFB','OPay','PalmPay','Parallex Bank','Polaris Bank','Premium Trust Bank','Providus Bank','Stanbic IBTC Bank','Standard Chartered Bank','Sterling Bank','SunTrust Bank','Taj Bank','Titan Trust Bank','Union Bank of Nigeria','United Bank for Africa (UBA)','Unity Bank','VFD Microfinance Bank','Wema Bank','Zenith Bank'];
@@ -248,9 +248,9 @@ async function refresh(){
    sb.rpc('vendor_balance')]);
   if(!p.error)PR=p.data;if(!i.error)ITEMS=i.data;if(!pay.error)PAY=pay.data;if(!b.error&&b.data)BAL=b.data;
   const ids=[...new Set(ITEMS.map(x=>x.order_id))];
-  if(ids.length){const{data}=await sb.from('orders').select('id,code,pay_method,paid,phone,address,created_at,status').in('id',ids);if(data)ORD=Object.fromEntries(data.map(o=>[o.id,o]))}
+  ORD={};if(ids.length){const{data}=await sb.from('orders').select('id,code,pay_method,paid,phone,address,delivery_address,created_at,status').in('id',ids);if(data)ORD=Object.fromEntries(data.map(o=>[o.id,o]))}
   if(PR.length){const{data}=await sb.from('reviews').select('*').in('product_id',PR.map(x=>x.id)).order('created_at',{ascending:false}).limit(100);if(data)REV=data}
-  side();if(!EDIT&&!document.activeElement?.matches('input,textarea,select'))view()
+  side();if(tab!=='messages'&&!EDIT&&!document.activeElement?.matches('input,textarea,select'))view()
  }catch(e){console.error(e);toast('Could not refresh. Check your connection.')}
  finally{REFRESHING=false;if(refreshButton)refreshButton.disabled=false;}}
 
@@ -264,7 +264,7 @@ const pname=id=>PR.find(p=>p.id===id)?.name||'Product';
 
 /* ---------- views ---------- */
 function draw(){side();$('#hn').textContent=PAGES[tab][0];$('#hs').textContent=V.business_name;view();scrollTo(0,0)}
-function view(){const f={home:homeV,products:EDIT?formV:prodV,orders:ordV,analytics:anaV,reviews:revV,payouts:payV,profile:profV,help:helpV}[tab];$('#app').innerHTML=f();if(tab==='products'&&!EDIT)fillP();if(tab==='orders')fillO();if(tab==='profile')initProf()}
+function view(){const f={home:homeV,messages:messagesV,products:EDIT?formV:prodV,orders:ordV,analytics:anaV,reviews:revV,payouts:payV,profile:profV,help:helpV}[tab];$('#app').innerHTML=f();if(tab==='products'&&!EDIT)fillP();if(tab==='orders')fillO();if(tab==='profile')initProf();if(tab==='messages')loadChats()}
 const empty=(i,m)=>`<div class="soon"><b>${i}</b>${m}</div>`;
 const money=i=>i.price*i.qty;
 function homeV(){
@@ -306,10 +306,10 @@ function itemCard(i){
 <div class="oh"><span>${i.qty}× ${esc(i.name)}</span><b>${fmt(money(i))}</b></div>${Object.keys(i.variant||{}).length?`<small>Options: ${esc(Object.entries(i.variant).map(([k,z])=>k+': '+z).join(', '))}</small>`:''}
 <small>${o.created_at?dt(o.created_at)+' · ':''}${pl}</small>
 ${i.status!=='cancelled'?`<div class="steps">${STEPS.map((x,k)=>`<i class="${k<=STEPS.indexOf(i.status)?'on':''}"></i>`).join('')}</div>`:''}
-${lv&&o.address?`<small>Deliver to: ${esc(o.address)}${o.phone?' · '+esc(o.phone):''}</small>`:''}
+${lv&&(o.delivery_address||o.address)?`<small>Deliver to: ${esc(o.delivery_address||o.address)}${o.phone?' · '+esc(o.phone):''}</small>`:''}
 ${sub&&i.payment_receipt?`<button class="btn alt sm" data-receipt="${esc(i.payment_receipt)}">View payment receipt</button>`:sub?`<small class="mut">No receipt image was attached. Confirm only after checking your bank.</small>`:'' }
 ${lv&&bl&&proc?`<div class="warn" style="margin:2px 0">${sub?'💰 The buyer says they have paid. Check your bank, then tap <b>Accept</b> to confirm the payment.':'Waiting for the buyer to pay. Tap <b>Accept</b> only after the money is in your account.'}</div>`:''}
-${lv?`<div class="acts">${proc?`<button class="btn sm" data-accept="${i.id}|${i.order_id}">✓ Accept</button><button class="btn danger sm" data-reject="${i.id}">✕ Reject</button>`:`${nx?`<button class="btn sm" data-step="${i.id}|${nx}">${nextLabel[nx]}</button>`:''}<button class="btn danger sm" data-cancelit="${i.id}">Cancel</button>`}${o.phone?`<a class="btn ghost sm" href="tel:${esc(o.phone)}">📞 Call buyer</a>`:''}<a class="btn ghost sm" href="store.html?msgs=1">💬 Chat buyer</a></div>`:''}
+${lv?`<div class="acts">${proc?`<button class="btn sm" data-accept="${i.id}|${i.order_id}">✓ Accept</button><button class="btn danger sm" data-reject="${i.id}">✕ Reject</button>`:`${nx?`<button class="btn sm" data-step="${i.id}|${nx}">${nextLabel[nx]}</button>`:''}<button class="btn danger sm" data-cancelit="${i.id}">Cancel</button>`}${o.phone?`<a class="btn ghost sm" href="tel:${esc(o.phone)}">📞 Call buyer</a>`:''}<button class="btn ghost sm" data-t="messages">💬 Messages</button></div>`:''}
 ${i.status==='delivered'?`<small>Your payout: ${o.pay_method==='cod'?'after COD is settled · ':''}${fmt(i.payout)}</small>`:''}</div>`}
 function ordV(){
  const c=s=>ITEMS.filter(i=>i.status===s).length;
@@ -319,6 +319,38 @@ function fillO(){
  const q=OQ.toLowerCase();
  const l=ITEMS.filter(i=>(OF==='all'||(OF==='open'?live(i):i.status===OF))&&(!q||(i.name+' '+(ORD[i.order_id]?.code||'')).toLowerCase().includes(q)));
  $('#olist').innerHTML=l.length?l.map(itemCard).join(''):empty('📦','No orders here.')}
+function messagesV(){
+ return '<div class="top"><h1>Messages</h1><button class="btn ghost sm" data-chat-refresh>Refresh</button></div><div id="vchatlist"><div class="sk"></div></div><div id="vchatroom" hidden><div class="box"><div class="oh"><b id="vchatname">Customer</b><button class="btn ghost sm" data-chat-back>All messages</button></div><div id="vchatbody" class="chat" style="min-height:35vh;max-height:55vh;overflow:auto"></div><div class="cbar"><input id="vchatinput" maxlength="1000" placeholder="Write a message…" autocomplete="off"><button class="btn" data-chat-send>Send</button></div></div></div>';
+}
+async function loadChats(){
+ const el=$('#vchatlist');if(!el)return;const{data,error}=await sb.rpc('chat_list');if(!$('#vchatlist'))return;
+ if(error){el.innerHTML='<div class="warn">'+esc(error.message)+'</div>';return}
+ const rows=(data||[]).filter(x=>x.as_vendor);
+ el.innerHTML=rows.length?rows.map(x=>'<button class="line" style="width:100%;text-align:left" data-vchat="'+esc(x.conv_id)+'" data-vname="'+esc(x.other_name||'Customer')+'"><span class="av" style="width:44px;height:44px;font-size:18px">'+esc((x.other_name||'C')[0].toUpperCase())+'</span><span class="mid"><b>'+esc(x.other_name||'Customer')+'</b><small>'+esc(x.last_text||'No messages yet')+'</small></span>'+(x.unread?'<span class="badge">'+x.unread+'</span>':'')+'</button>').join(''):empty('💬','Customer conversations will appear here when buyers message your store.');
+}
+function appendVendorMessage(m){
+ if(!m||CHAT_SEEN.has(m.id))return;CHAT_SEEN.add(m.id);const box=$('#vchatbody');if(!box)return;
+ const d=document.createElement('div');d.className='bub '+(m.sender_id===UID?'me':'bot');
+ if(m.order_code){const s=document.createElement('small');s.textContent='Order '+m.order_code;s.style.cssText='display:block;opacity:.8';d.appendChild(s)}
+ if(m.body){const t=document.createElement('div');t.textContent=m.body;d.appendChild(t)}
+ if(m.image_path){const t=document.createElement('small');t.textContent='Photo attachment. Open the conversation in the store messaging view to view this image.';d.appendChild(t)}
+ box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+async function openVendorChat(id,name){
+ if(CHAT_CHANNEL){try{sb.removeChannel(CHAT_CHANNEL)}catch{}CHAT_CHANNEL=null}CHAT_ID=id;CHAT_SEEN=new Set();
+ $('#vchatlist').hidden=true;$('#vchatroom').hidden=false;$('#vchatname').textContent=name||'Customer';$('#vchatbody').innerHTML='<div class="sk"></div>';
+ const{data,error}=await sb.from('messages').select('*').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150);if(CHAT_ID!==id)return;
+ if(error){$('#vchatbody').textContent='Could not load messages: '+error.message;return}
+ if(!data?.length)$('#vchatbody').innerHTML='<small>No messages yet. Say hello to start the conversation.</small>';
+ (data||[]).forEach(appendVendorMessage);await sb.rpc('mark_chat_read',{p_conv:id});
+ CHAT_CHANNEL=sb.channel('kampza-vendor-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},p=>{appendVendorMessage(p.new);if(p.new.sender_id!==UID)sb.rpc('mark_chat_read',{p_conv:id})}).subscribe();
+}
+function closeVendorChat(){if(CHAT_CHANNEL){try{sb.removeChannel(CHAT_CHANNEL)}catch{}CHAT_CHANNEL=null}CHAT_ID=null;$('#vchatroom').hidden=true;$('#vchatlist').hidden=false;loadChats()}
+async function sendVendorChat(){
+ const input=$('#vchatinput'),body=(input?.value||'').trim();if(!CHAT_ID||!body)return;const btn=$('[data-chat-send]');if(btn)btn.disabled=true;
+ const{data,error}=await sb.from('messages').insert({conversation_id:CHAT_ID,sender_id:UID,body}).select().single();
+ if(error){toast('Message not sent: '+error.message);if(btn)btn.disabled=false;return}appendVendorMessage(data);input.value='';if(btn)btn.disabled=false;
+}
 /* analytics */
 function series(n){
  const out=[],now=new Date();now.setHours(0,0,0,0);
@@ -406,13 +438,18 @@ document.addEventListener('input',e=>{
   const d=e.target.value.replace(/\D/g,'').slice(0,10);if(d!==e.target.value)e.target.value=d;
   bverify(e.target.id[0])}});
 const val=id=>($('#'+id)?.value||'').trim();
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='vchatinput'){e.preventDefault();sendVendorChat()}});
 document.addEventListener('click',async e=>{
  let x;
  if(g(e,'#mb')){openMenu();return}
  if(g(e,'#rb')){await refresh();return}
  if(g(e,'[data-close]')){closeMenu();return}
+  if(x=g(e,'[data-vchat]')){await openVendorChat(x.dataset.vchat,x.dataset.vname);return}
+  if(g(e,'[data-chat-back]')){closeVendorChat();return}
+  if(g(e,'[data-chat-send]')){await sendVendorChat();return}
+  if(g(e,'[data-chat-refresh]')){await loadChats();return}
  if(g(e,'[data-logout]')){closeMenu();await sb.auth.signOut();location.replace(AUTH_URL);return}
- if(x=g(e,'[data-t]')){tab=x.dataset.t;EDIT=null;closeMenu();draw();return}
+ if(x=g(e,'[data-t]')){if(tab==='messages'&&CHAT_CHANNEL){try{sb.removeChannel(CHAT_CHANNEL)}catch{}CHAT_CHANNEL=null;CHAT_ID=null}tab=x.dataset.t;EDIT=null;closeMenu();draw();return}
  if(x=g(e,'[data-of]')){OF=x.dataset.of;view();return}
  if(x=g(e,'[data-pf]')){PF=x.dataset.pf;view();return}
  if(x=g(e,'[data-ar]')){AR=+x.dataset.ar;view();return}

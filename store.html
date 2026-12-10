@@ -52,7 +52,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-i
 .btn.full{display:block;width:100%;padding:13px;text-align:center;text-decoration:none;margin-top:10px}
 .btn.danger{background:#d92d20}
 .sl .btn{align-self:flex-start;margin-top:6px;font-size:13px}
-.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:5px;z-index:3}
+.dots{display:none!important}
 .dots i{width:6px;height:6px;border-radius:99px;background:#ffffff80;transition:.3s}
 .dots i.on{background:#fff;width:16px}
 .cats,.row{display:flex;gap:var(--gap);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 calc(-1*var(--pad));padding-left:var(--pad);padding-right:0;scroll-padding-inline:var(--pad);scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
@@ -309,6 +309,7 @@ header{padding:10px 0 8px}
 .pr-sl{padding-bottom:30px}
 @media(min-width:768px){:root{--hh:198px}.sl{padding-left:28px}.sl h2{font-size:30px;max-width:55%}}
 
+.hero .sl{transition:transform .85s cubic-bezier(.65,0,.35,1),opacity .85s cubic-bezier(.65,0,.35,1)!important;will-change:transform,opacity}
 /* categories (home row) */
 .cats{border-bottom:0;padding-top:16px}
 .cat{flex:0 0 78px;font-size:12px}
@@ -662,7 +663,7 @@ const area=(id,l,val='',ph='')=>`<div class="fld"><label for="${id}">${l}</label
 const skel=n=>`<div class="grid">${Array(n).fill('<div class="sk"></div>').join('')}</div>`;
 function home(){
  const fl=flash(),rc=recs(),SL=heroSlides();N=SL.length;
- return `<div class="hero" id="hero" aria-roledescription="carousel" aria-label="Campaigns"><div class="track" id="track">${SL.join('')}</div><div class="dots">${SL.map(()=>'<i></i>').join('')}</div></div>
+ return `<div class="hero" id="hero" aria-roledescription="carousel" aria-label="Campaigns"><div class="track" id="track">${SL.join('')}</div></div>
 <div class="cats">${CATS.map(c=>`<button class="cat" data-cat="${esc(c[0])}"><i><svg viewBox="0 0 24 24">${CI[c[0]]||''}</svg></i><span>${esc(c[0])}</span></button>`).join('')}</div>`
  +(!LOADED?`<div class="sh"><h2>Loading products…</h2></div>${skel(4)}`
  :!P.length?empty('🛍️','No products yet. Our vendors are getting set up. Check back soon.')
@@ -939,19 +940,22 @@ document.addEventListener('change',async e=>{
 
 /* ================= HERO CAROUSEL ================= */
 let idx=0,timer,drag=null,N=SLIDES.length;
-function goTo(i){if(!$('#track'))return;idx=((i%N)+N)%N;document.querySelectorAll('.sl').forEach((s,j)=>{let o=((j-idx)%N+N)%N;if(o>N/2)o-=N;s.style.transform=`translateX(${o*100}%)`;s.style.opacity=Math.abs(o)>1?0:1;s.setAttribute('aria-hidden',o!==0);s.inert=o!==0});
- document.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j==idx))}
+function goTo(i){
+ const track=$('#track');if(!track)return;
+ const slides=Array.from(track.children);N=slides.length;if(!N)return;
+ idx=((i%N)+N)%N;
+ slides.forEach((s,j)=>{let o=((j-idx)%N+N)%N;if(o>N/2)o-=N;s.style.transform='translate3d('+o*100+'%,0,0)';s.style.opacity=Math.abs(o)>1?0:1;s.setAttribute('aria-hidden',o!==0);s.inert=o!==0});
+}
 function start(){
- const h=$('#hero');if(!h)return;h.classList.add('snap');goTo(0);void h.offsetWidth;h.classList.remove('snap');
- const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- const run=()=>{clearInterval(timer);if(!reduced)timer=setInterval(()=>{if(!document.hidden)goTo(idx+1)},3900)};
- run();
- h.onmouseenter=()=>clearInterval(timer);
- h.onmouseleave=run;
- h.onpointerdown=e=>{drag=e.clientX;clearInterval(timer)};
- h.onpointerup=e=>{if(drag!==null&&Math.abs(e.clientX-drag)>40)goTo(idx+(e.clientX<drag?1:-1));drag=null;run()};
- h.onpointercancel=()=>{drag=null;run()}}
-function stop(){clearInterval(timer)}
+ const h=$('#hero');if(!h)return;
+ clearInterval(timer);drag=null;
+ h.classList.add('snap');goTo(0);void h.offsetWidth;h.classList.remove('snap');
+ timer=setInterval(()=>{if(!document.hidden)goTo(idx+1)},3600);
+ h.onpointerdown=e=>{drag=e.clientX};
+ h.onpointerup=e=>{if(drag!==null&&Math.abs(e.clientX-drag)>40)goTo(idx+(e.clientX<drag?1:-1));drag=null};
+ h.onpointercancel=()=>{drag=null};
+}
+function stop(){clearInterval(timer);timer=null}
 
 /* ================= AUTH + NOTIFICATIONS + EMAIL ================= */
 const sb=(window.supabase&&!SUPABASE_URL.startsWith('YOUR_'))?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}}):null;

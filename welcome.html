@@ -47,8 +47,14 @@ body{color:#fff}.stage{position:fixed;inset:0;overflow:hidden;background:#111}
 @media(min-width:700px){.panel{left:50%;right:auto;width:min(560px,calc(100% - 48px));bottom:34px;transform:translate3d(-50%,110%,0);border-radius:28px;min-height:0;padding:34px 38px 30px;animation:riseDesk 1.9s cubic-bezier(.16,1,.3,1) 14s both}.handle{display:none}@keyframes riseDesk{0%{transform:translate3d(-50%,110%,0)}100%{transform:translate3d(-50%,0,0)}}.copy{top:18%}}
 @media(prefers-reduced-motion:reduce){.intro{animation:none;opacity:0;visibility:hidden;pointer-events:none}}
 
-/* Immediate first paint: no splash curtain, hidden panel, blur or delayed motion. */
-.intro{display:none!important}.panel{transform:none!important;animation:none!important}.panel:before,.panel:after{animation:none!important}.cta,.cta:before,.cta svg{animation:none!important}.brandmark img,.brandname{opacity:1!important;transform:none!important}
+/* Keep the branded logo intro; remove only excessive waits after it. */
+.intro{display:flex!important;animation:introOut .8s ease 9.2s forwards!important}
+.panel{animation-delay:9.2s!important}
+.panel:after{animation-delay:10s!important}
+.cta{animation-delay:10s!important}
+.cta:before{animation-delay:10s!important}
+.cta svg{animation-delay:10s!important}
+@media(prefers-reduced-motion:reduce){.intro{animation:introOut .8s ease 4s forwards!important}.panel{animation:none!important;transform:none!important}}
 </style>
 </head>
 <body>

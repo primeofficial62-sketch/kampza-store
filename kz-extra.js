@@ -8,6 +8,33 @@ const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image
  i.onload=()=>{const r=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*r);c.height=Math.round(i.height*r);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('Image error')),'image/jpeg',.82)};
  i.onerror=()=>no(new Error('Could not read the image'));i.src=u});
 
+async function b2UploadChatFile(file,conversationId,contentType){
+ const {data,error}=await sb.auth.getSession();
+ const token=data?.session?.access_token;
+ if(error||!token)throw new Error('Please sign in again before uploading.');
+ const type=contentType||file.type||'image/jpeg';
+ const prep=await fetch('/api/b2-upload',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+  body:JSON.stringify({purpose:'chat',conversationId,contentType:type,size:file.size})});
+ const j=await prep.json().catch(()=>({}));
+ if(!prep.ok||!j.uploadUrl||!j.fileKey)throw new Error(j.error||'Could not prepare secure upload.');
+ const put=await fetch(j.uploadUrl,{method:'PUT',headers:{'Content-Type':type},body:file});
+ if(!put.ok)throw new Error('Backblaze upload failed ('+put.status+'). Check bucket CORS.');
+ return j.fileKey;
+}
+async function b2ChatFileUrl(fileKey){
+ if(!String(fileKey||'').startsWith('chat-files/')){
+  const {data,error}=await sb.storage.from('chat-files').createSignedUrl(fileKey,3600);
+  if(error||!data?.signedUrl)throw new Error('Could not load this older attachment.');
+  return data.signedUrl;
+ }
+ const {data,error}=await sb.auth.getSession(),token=data?.session?.access_token;
+ if(error||!token)throw new Error('Please sign in again.');
+ const r=await fetch('/api/b2-download?key='+encodeURIComponent(fileKey),{headers:{Authorization:'Bearer '+token}});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.url)throw new Error(j.error||'Could not load this attachment.');
+ return j.url;
+}
+
 /* ---------- promotions ---------- */
 K.promos=(P,rows)=>{(rows||[]).forEach(r=>{const p=P.find(x=>x.id===r.product_id);if(p&&r.promo_price<r.base_price){p.o=r.base_price;p.p=r.promo_price;p.pe=r.ends_at}})};
 
@@ -39,8 +66,7 @@ async function sendReceipt(vid,btn){
  const v=K.PAY.vendors.find(x=>x.vendor_id===vid);btn.disabled=true;btn.textContent='Sending…';
  try{
   const a=await sb.rpc('start_chat',{p_vendor:vid});if(a.error)throw a.error;
-  const cid=a.data,blob=await shrink(f),path=cid+'/'+Date.now()+'.jpg';
-  const up=await sb.storage.from('chat-files').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
+  const cid=a.data,blob=await shrink(f),path=await b2UploadChatFile(blob,cid,'image/jpeg');
   const m=await sb.from('messages').insert({conversation_id:cid,sender_id:U.id,body:'Payment receipt for order '+K.payCode+' · '+M(v.amount),image_path:path,order_code:K.payCode});if(m.error)throw m.error;
   const s=await sb.rpc('submit_transfer',{p_code:K.payCode,p_vendor:vid});if(s.error)throw s.error;
   toast('Receipt sent. The vendor will confirm your payment');notif('Receipt sent',K.payCode+' · '+M(v.amount));
@@ -60,7 +86,7 @@ function addMsg(m){
  const d=document.createElement('div');d.className='bub '+(m.sender_id===U.id?'me':'bot');
  if(m.order_code){const s=document.createElement('small');s.textContent='Order '+m.order_code;s.style.cssText='display:block;opacity:.8';d.appendChild(s)}
  if(m.image_path){const im=document.createElement('img');im.alt='Photo';im.style.cssText='max-width:100%;border-radius:10px;margin:4px 0';d.appendChild(im);
-  sb.storage.from('chat-files').createSignedUrl(m.image_path,3600).then(r=>{if(r.data)im.src=r.data.signedUrl})}
+  b2ChatFileUrl(m.image_path).then(url=>{if(url)im.src=url}).catch(()=>{im.alt='Image unavailable'})}
  if(m.body){const t=document.createElement('div');t.textContent=m.body;d.appendChild(t)}
  box.appendChild(d);window.scrollTo(0,document.body.scrollHeight)}
 K.hooks.chat=async()=>{

@@ -42,8 +42,9 @@ class TrackingService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val raw = intent?.getStringExtra(EXTRA_CONFIG)
+        val raw = intent?.getStringExtra(EXTRA_CONFIG) ?: getSharedPreferences("rider_tracking", MODE_PRIVATE).getString(EXTRA_CONFIG, null)
         if (!raw.isNullOrBlank()) {
+            getSharedPreferences("rider_tracking", MODE_PRIVATE).edit().putString(EXTRA_CONFIG, raw).apply()
             config = JSONObject(raw)
             accessToken = config.optString("access_token")
             refreshToken = config.optString("refresh_token")

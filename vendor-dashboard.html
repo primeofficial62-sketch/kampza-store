@@ -297,7 +297,7 @@ function itemCard(i){
  const o=ORD[i.order_id]||{},nx=nextOf(i.status),lv=live(i),proc=i.status==='processing',tr=o.pay_method==='transfer',bl=tr?i.pay_status!=='confirmed':blocked(i),sub=tr&&i.pay_status==='submitted';
  const pl=o.pay_method?({wallet:'Wallet',cod:'Pay on delivery',card:'Card',transfer:'Bank transfer'}[o.pay_method]||'')+(o.pay_method!=='cod'?(tr?(i.pay_status==='confirmed'?' · Paid':sub?' · Buyer says paid, awaiting your approval':i.pay_status==='rejected'?' · Payment rejected':' · Awaiting payment'):(o.paid?' · Paid':' · Awaiting payment')):''):'';
  return `<div class="box"><div class="oh"><b>${esc(o.code||'Order')}</b><span class="st ${i.status==='delivered'?'ok':i.status==='cancelled'?'no':''}">${cap(i.status)}</span></div>
-<div class="oh"><span>${i.qty}× ${esc(i.name)}</span><b>${fmt(money(i))}</b></div>
+<div class="oh"><span>${i.qty}× ${esc(i.name)}</span><b>${fmt(money(i))}</b></div>${Object.keys(i.variant||{}).length?`<small>Options: ${esc(Object.entries(i.variant).map(([k,z])=>k+': '+z).join(', '))}</small>`:''}
 <small>${o.created_at?dt(o.created_at)+' · ':''}${pl}</small>
 ${i.status!=='cancelled'?`<div class="steps">${STEPS.map((x,k)=>`<i class="${k<=STEPS.indexOf(i.status)?'on':''}"></i>`).join('')}</div>`:''}
 ${lv&&o.address?`<small>Deliver to: ${esc(o.address)}${o.phone?' · '+esc(o.phone):''}</small>`:''}

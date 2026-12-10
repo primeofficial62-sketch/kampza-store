@@ -464,12 +464,12 @@ nav .on::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-2px;w
 
 /* KAMPZA app launch animation — clean white brand screen */
 /* White KAMPZA app-entry splash with the full animated brand reveal. */
-#kz-app-intro{position:fixed;z-index:99999;inset:0;background:#fff!important;color:#171717;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:1;visibility:visible;animation:kzIntroOut .7s ease 4.8s forwards;pointer-events:none}
+#kz-app-intro{position:fixed;z-index:99999;inset:0;background:#fff!important;color:#171717;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:1;visibility:visible;animation:kzIntroOut .6s ease 3.2s forwards;pointer-events:none}
 #kz-app-intro .kz-brandmark{width:clamp(160px,44vw,200px);height:clamp(160px,44vw,200px);position:relative;display:grid;place-items:center;background:#fff}
-#kz-app-intro .kz-brandmark img{width:clamp(104px,30vw,138px);height:clamp(104px,30vw,138px);object-fit:contain;position:relative;z-index:2;background:#fff;border-radius:16px;padding:5px;opacity:0;transform:scale(.12) rotate(-12deg);animation:kzLogoBloom 2.35s cubic-bezier(.16,1,.3,1) .35s forwards}
+#kz-app-intro .kz-brandmark img{width:clamp(104px,30vw,138px);height:clamp(104px,30vw,138px);object-fit:contain;position:relative;z-index:2;background:#fff;border-radius:16px;padding:5px;opacity:0;transform:scale(.12) rotate(-12deg);animation:kzLogoBloom 2.35s cubic-bezier(.16,1,.3,1) 0s forwards}
 #kz-app-intro .kz-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-#kz-app-intro .kz-ring circle{fill:none;stroke:#ff7628;stroke-width:2.8;stroke-linecap:round;stroke-dasharray:565;stroke-dashoffset:565;filter:drop-shadow(0 0 8px #ff762899);animation:kzRingDraw 3.1s cubic-bezier(.4,0,.2,1) .2s forwards}
-#kz-app-intro .kz-brandname{margin-top:25px;font:850 15px/1 Inter,system-ui,sans-serif;letter-spacing:.38em;color:#171717;opacity:0;transform:translateY(12px);animation:kzNameIn .9s ease 2.35s forwards}
+#kz-app-intro .kz-ring circle{fill:none;stroke:#ff7628;stroke-width:2.8;stroke-linecap:round;stroke-dasharray:565;stroke-dashoffset:565;filter:drop-shadow(0 0 8px #ff762899);animation:kzRingDraw 3.1s cubic-bezier(.4,0,.2,1) 0s forwards}
+#kz-app-intro .kz-brandname{margin-top:25px;font:850 15px/1 Inter,system-ui,sans-serif;letter-spacing:.38em;color:#171717;opacity:0;transform:translateY(12px);animation:kzNameIn .9s ease 1.5s forwards}
 #kz-app-intro .kz-brandname span{color:#ff7628}
 @keyframes kzIntroOut{to{opacity:0;visibility:hidden}}
 @keyframes kzLogoBloom{0%{opacity:0;transform:scale(.12) rotate(-12deg)}58%{opacity:1;transform:scale(1.12) rotate(3deg)}78%{transform:scale(.96) rotate(0)}100%{opacity:1;transform:scale(1) rotate(0)}}
@@ -479,7 +479,7 @@ nav .on::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-2px;w
 @keyframes kzLogoBloom{0%{opacity:0;transform:scale(.18)}62%{opacity:1;transform:scale(1.1)}82%{transform:scale(.97)}100%{opacity:1;transform:scale(1)}}
 @keyframes kzNameIn{to{opacity:1;transform:translateY(0)}}
 @keyframes kzIntroOut{to{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){#kz-app-intro{animation:kzIntroOut .45s ease 2.8s forwards}#kz-app-intro .kz-brandmark img{animation:kzLogoBloom 1.2s ease .2s both}#kz-app-intro .kz-ring circle{animation:kzRingDraw 1.8s ease .1s both}#kz-app-intro .kz-brandname{animation:kzNameIn .5s ease 1.1s both}}
+@media(prefers-reduced-motion:reduce){#kz-app-intro{animation:kzIntroOut .4s ease 2.4s forwards}#kz-app-intro .kz-brandmark img{animation:kzLogoBloom 1.2s ease 0s both}#kz-app-intro .kz-ring circle{animation:kzRingDraw 1.8s ease 0s both}#kz-app-intro .kz-brandname{animation:kzNameIn .5s ease .8s both}}
 
 </style>
 
@@ -589,6 +589,7 @@ document.addEventListener('change',async e=>{
 </script>
 </head>
 <body>
+<div id="kz-app-intro" aria-hidden="true"><div class="kz-brandmark"><svg class="kz-ring" viewBox="0 0 180 180"><circle cx="90" cy="90" r="88"/></svg><img src="kampza-logo-2.png" alt=""></div><div class="kz-brandname">KAMPZA <span>STORE</span></div></div>
 
 <header><div class="wrap">
  <div class="hrow">

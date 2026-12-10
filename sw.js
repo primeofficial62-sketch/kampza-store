@@ -1,5 +1,5 @@
 /* KAMPZA static asset cache: instant repeat visits, background refresh. */
-const CACHE='kampza-static-v3';
+const CACHE='kampza-static-v4';
 const STATIC_ASSET=/\.(?:css|js|png|jpe?g|webp|svg|woff2?|webmanifest|json)$/i;
 
 self.addEventListener('install',event=>{

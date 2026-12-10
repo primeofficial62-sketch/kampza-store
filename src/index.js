@@ -124,7 +124,7 @@ async function publicProductImage(request, env) {
 const ADMIN_TABLES = new Set(["orders","order_items","products","vendors","wallets","wallet_tx","payouts","quotes","reviews","product_ratings","addresses","conversations","messages","promotions","settings","order_events","admin_audit_log"]);
 const ADMIN_RPCS = new Set(["admin_worker_users","admin_worker_list_staff","admin_worker_set_role","admin_worker_adjust_wallet","admin_worker_mark_payout_paid","admin_worker_approve_vendor","admin_clear_orders","admin_set_deletion_request_status","log_admin"]);
 const enc = value => new TextEncoder().encode(value);
-const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 async function hmac(secret, value) {
   const key = await crypto.subtle.importKey("raw", enc(secret), {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
   return b64(await crypto.subtle.sign("HMAC", key, enc(value)));
@@ -134,7 +134,7 @@ async function adminToken(env) {
   return token;
 }
 async function validAdmin(request, env) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i,"") || request.headers.get("cookie")?.split(";").map(x=>x.trim()).find(x=>x.startsWith("kampza_admin="))?.slice(13);
+  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i,"") || request.headers.get("cookie")?.split(";").map(x=>x.trim()).find(x=>x.startsWith("kampza_admin="))?.slice(13);
   if (!token || !env.KAMPZA_ADMIN_SESSION_SECRET) return false;
   const parts=token.split(".");
   if(parts.length!==2)return false;

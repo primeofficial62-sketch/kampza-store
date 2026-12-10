@@ -328,12 +328,22 @@ async function loadChats(){
  const rows=(data||[]).filter(x=>x.as_vendor);
  el.innerHTML=rows.length?rows.map(x=>'<button class="line" style="width:100%;text-align:left" data-vchat="'+esc(x.conv_id)+'" data-vname="'+esc(x.other_name||'Customer')+'"><span class="av" style="width:44px;height:44px;font-size:18px">'+esc((x.other_name||'C')[0].toUpperCase())+'</span><span class="mid"><b>'+esc(x.other_name||'Customer')+'</b><small>'+esc(x.last_text||'No messages yet')+'</small></span>'+(x.unread?'<span class="badge">'+x.unread+'</span>':'')+'</button>').join(''):empty('💬','Customer conversations will appear here when buyers message your store.');
 }
+async function vendorChatFileUrl(key){
+ if(!String(key||'').startsWith('chat-files/')){
+  const{data,error}=await sb.storage.from('chat-files').createSignedUrl(key,3600);
+  if(error||!data?.signedUrl)throw new Error('Could not load this older attachment.');
+  return data.signedUrl;
+ }
+ const{data:{session}}=await sb.auth.getSession();if(!session?.access_token)throw new Error('Please sign in again.');
+ const r=await fetch('/api/b2-download?key='+encodeURIComponent(key),{headers:{Authorization:'Bearer '+session.access_token}});
+ const j=await r.json().catch(()=>({}));if(!r.ok||!j.url)throw new Error(j.error||'Could not load this attachment.');return j.url;
+}
 function appendVendorMessage(m){
  if(!m||CHAT_SEEN.has(m.id))return;CHAT_SEEN.add(m.id);const box=$('#vchatbody');if(!box)return;
  const d=document.createElement('div');d.className='bub '+(m.sender_id===UID?'me':'bot');
  if(m.order_code){const s=document.createElement('small');s.textContent='Order '+m.order_code;s.style.cssText='display:block;opacity:.8';d.appendChild(s)}
  if(m.body){const t=document.createElement('div');t.textContent=m.body;d.appendChild(t)}
- if(m.image_path){const t=document.createElement('small');t.textContent='Photo attachment. Open the conversation in the store messaging view to view this image.';d.appendChild(t)}
+ if(m.image_path){const im=document.createElement('img');im.alt='Customer attachment';im.style.cssText='display:block;max-width:220px;max-height:220px;object-fit:contain;border-radius:10px;margin:6px 0';d.appendChild(im);vendorChatFileUrl(m.image_path).then(url=>{im.src=url}).catch(()=>{im.alt='Attachment unavailable'})}
  box.appendChild(d);box.scrollTop=box.scrollHeight;
 }
 async function openVendorChat(id,name){

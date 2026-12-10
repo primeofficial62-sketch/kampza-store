@@ -482,7 +482,7 @@ nav .on::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-2px;w
 @media(prefers-reduced-motion:reduce){#kz-app-intro{animation:kzIntroOut .45s ease 2.8s forwards}#kz-app-intro .kz-brandmark img{animation:kzLogoBloom 1.2s ease .2s both}#kz-app-intro .kz-ring circle{animation:kzRingDraw 1.8s ease .1s both}#kz-app-intro .kz-brandname{animation:kzNameIn .5s ease 1.1s both}}
 
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 (function(){
 const K=window.KX=window.KX||{};K.hooks=K.hooks||{};
@@ -589,7 +589,7 @@ document.addEventListener('change',async e=>{
 </script>
 </head>
 <body>
-<div id="kz-app-intro" aria-hidden="true"><div class="kz-brandmark"><svg class="kz-ring" viewBox="0 0 180 180"><circle cx="90" cy="90" r="88"/></svg><img src="kampza-logo-2.png" alt=""></div><div class="kz-brandname">KAMPZA <span>STORE</span></div></div>
+
 <header><div class="wrap">
  <div class="hrow">
   <button class="logo" data-go="home" aria-label="KAMPZA home"><img src="kampza-logo-2.png" alt="KAMPZA" onerror="this.style.display='none'"></button>
@@ -1113,7 +1113,7 @@ function start(){
 function stop(){clearInterval(timer);timer=null}
 
 /* ================= AUTH + NOTIFICATIONS + EMAIL ================= */
-const sb=(window.supabase&&!SUPABASE_URL.startsWith('YOUR_'))?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}}):null;
+let sb=null;async function initSupabase(){if(sb)return sb;if(!window.supabase){await new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';tag.async=true;tag.onload=resolve;tag.onerror=()=>reject(new Error('The sign-in service could not be loaded. Check your connection and reload.'));document.head.appendChild(tag);setTimeout(()=>reject(new Error('The sign-in service is taking too long to respond. Check your connection and reload.')),8000)})}if(!window.supabase)throw new Error('The sign-in service is unavailable. Please reload.');sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});return sb}
 function badges(){const n=S.notifs.filter(x=>!x.r).length,b=$('#bb');if(b){b.hidden=!n;b.textContent=n>9?'9+':n}}
 function notif(t,m,c){S.notifs.unshift({t,m,c:c||'',at:Date.now(),r:0});S.notifs=S.notifs.slice(0,50);store();badges();
  try{if('Notification' in window&&Notification.permission==='granted')new Notification(t,{body:m})}catch{}}
@@ -1181,6 +1181,7 @@ async function signOut(){
  try{await sb?.auth.signOut()}catch{}
  toLogin()}
 async function boot(){
+ await initSupabase();
  if(!sb){showPage();nav();$('#app').innerHTML=empty('🔑','Add your Supabase URL and anon key in the CONFIG line to enable sign-in.');return}
  const ses=await session();
  if(!ses){if(!navigator.onLine){showPage();nav();$('#app').innerHTML=empty('📡','You are offline. Reconnect and reload.');return}toLogin();return}

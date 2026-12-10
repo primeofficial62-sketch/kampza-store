@@ -1058,7 +1058,8 @@ document.addEventListener('click',async e=>{
   $('#np').value=$('#cp').value='';toast('Password updated');return}
  if(g('[data-del]')){
   if(v('dc')!=='DELETE'){toast('Type DELETE to confirm');return}
-  const{error}=await sb.rpc('delete_my_account');if(error){toast('Could not delete your account. Contact support.');return}
+  const{data,error}=await sb.rpc('delete_my_account');if(error){toast('Could not submit your deletion request. Contact support.');return}
+  alert(data?.message||'Your deletion request has been recorded. Your sign-in identity remains until the separate authentication migration is completed.');
   try{localStorage.removeItem('kz_n_'+U.id)}catch{}OUT=true;await sb.auth.signOut()}
 });
 document.addEventListener('change',async e=>{

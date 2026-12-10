@@ -37,7 +37,7 @@ begin
   if not found then raise exception 'UNAVAILABLE'; end if; if p.vendor_id=uid then raise exception 'You cannot buy your own product'; end if; if p.stock<q then raise exception 'OUT_OF_STOCK: %',p.name; end if;
   chosen:=coalesce(x->'variant','{}'::jsonb); if jsonb_typeof(chosen)<>'object' then raise exception 'Invalid product options'; end if;
   allowed:=coalesce(p.specs->'__variants','{}'::jsonb);
-  for k,val in select key,value from jsonb_each_text(chosen) loop if not (allowed?k) or not exists(select 1 from jsonb_array_elements_text(allowed->k) z where z=val) then raise exception 'Invalid option for %',p.name; end if; end loop;
+  for k,val in select key,value from jsonb_each_text(chosen) loop if not (allowed?k) or not exists(select 1 from jsonb_array_elements_text(allowed->k) as opt(value) where opt.value=val) then raise exception 'Invalid option for %',p.name; end if; end loop;
   for k in select key from jsonb_each(allowed) loop if not (chosen?k) then raise exception 'Please choose % for %',k,p.name; end if; end loop;
   sub:=sub+(p.price*q); lines:=lines||jsonb_build_array(jsonb_build_object('product_id',p.id,'vendor_id',p.vendor_id,'name',p.name,'price',p.price,'qty',q,'variant',chosen,'payout',round((p.price*q)*(1-comm_pct/100),2)));
  end loop;

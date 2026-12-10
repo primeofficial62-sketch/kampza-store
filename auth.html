@@ -185,7 +185,7 @@ try{var h=location.hash;if(h&&h!=='#signin'&&h!=='#')document.documentElement.cl
 (function(){try{
   var c=JSON.parse(sessionStorage.getItem('kz_ctx')||'{}');if(c.recovered)return;
   var st=localStorage.getItem('kz_rem')==='0'?sessionStorage:localStorage;
-  if(st.getItem('sb-fcgvmxkxwgymgqcbtzjd-auth-token')||/[?&]code=/.test(location.search)||localStorage.getItem('kz_oauth'))document.documentElement.classList.add('chk');
+  if(st.getItem('sb-goclxohjewrafjndtngw-auth-token')||/[?&]code=/.test(location.search)||localStorage.getItem('kz_oauth'))document.documentElement.classList.add('chk');
 }catch(e){}})();
 </script>
 </head>
@@ -357,8 +357,8 @@ try{var h=location.hash;if(h&&h!=='#signin'&&h!=='#')document.documentElement.cl
 (function(){
 /* ================= CONFIG ================= */
 var CFG={
-  URL:'https://fcgvmxkxwgymgqcbtzjd.supabase.co',
-  KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZjZ3ZteGt4d2d5bWdxY2J0empkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwODgyODcsImV4cCI6MjEwODY2NDI4N30.SEROg_J5x2dldpI6buHKYVQbuuyzM4bOJLHPYDWtIbM',
+  URL:'https://goclxohjewrafjndtngw.supabase.co',
+  KEY:'sb_publishable_lvHd373V5zSm6emg-Olzhg_iQ83tTQX',
   HOME:'store.html',                 // buyer homepage
   VENDOR_HOME:'vendor-dashboard.html', // vendor dashboard
   VENDOR_TABLE:'vendors', VENDOR_USER_COL:'user_id', // used to send existing vendors to their dashboard

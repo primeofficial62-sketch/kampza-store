@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.GeolocationPermissions
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
@@ -27,7 +28,11 @@ class MainActivity : Activity() {
         web.settings.databaseEnabled = true
         web.settings.setSupportZoom(false)
         web.webViewClient = WebViewClient()
-        web.webChromeClient = WebChromeClient()
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: GeolocationPermissions.Callback?) {
+                callback?.invoke(origin, true, false)
+            }
+        }
         web.addJavascriptInterface(TrackingBridge(), "AndroidTracking")
         setContentView(web)
         web.loadUrl("https://kampza-store.pages.dev/delivery-dashboard.html")

@@ -611,7 +611,7 @@ document.addEventListener('keydown',e=>{if($('#lock').hidden)return;if(/^[0-9]$/
 (async()=>{try{const {data:{session:cur}}=await sb.auth.getSession();if(cur){session=cur;const {data:ok}=await sb.rpc('is_admin');if(ok){sb.auth.onAuthStateChange((_e,s)=>{if(s)session=s});return unlock()}await sb.auth.signOut()}}catch(e){}document.documentElement.classList.remove('resume')})();
 setTimeout(()=>document.documentElement.classList.remove('resume'),9000);
 
-/* KAMPZA admin: working Promotions page. Load AFTER the main admin script:  <script src="promo-addon.js"></script> */
+/* KAMPZA admin: working Promotions page. Load AFTER the main admin script:  <script src="promo-addon.js"><\/script> */
 views.promotions=async()=>{
  const R=await Promise.all([sb.from('promotions').select('*').order('created_at',{ascending:false}).limit(100),sb.from('products').select('id,name,emoji,price,stock').eq('active',true).order('name').limit(500)]);
  const bad=R.find(x=>x.error);if(bad)return app.innerHTML=err('promotions',bad.error);

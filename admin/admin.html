@@ -319,7 +319,7 @@ const LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAA
 document.querySelectorAll('.logo').forEach(i=>i.src=LOGO);
 ['icon','apple-touch-icon'].forEach(r=>{const l=document.createElement('link');l.rel=r;l.href=LOGO;document.head.appendChild(l)});
 // PIN-only login (unchanged flow): PIN -> admin-pin-login edge function -> verifyOtp -> is_admin(). Session lives in this tab only.
-const sb=supabase.createClient('https://fcgvmxkxwgymgqcbtzjd.supabase.co','sb_publishable_capYRQsCeia4hlfO4Fqdow_kDn2uy5M',{auth:{storage:window.sessionStorage,autoRefreshToken:true,persistSession:true}});
+const sb=supabase.createClient('https://goclxohjewrafjndtngw.supabase.co','sb_publishable_lvHd373V5zSm6emg-Olzhg_iQ83tTQX',{auth:{storage:window.sessionStorage,autoRefreshToken:true,persistSession:true}});
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const naira=n=>'₦'+Number(n||0).toLocaleString('en-NG');

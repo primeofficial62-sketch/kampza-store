@@ -44,5 +44,6 @@ function stopGps(){if(watch!==null){navigator.geolocation.clearWatch(watch);watc
 $('#locate').onclick=()=>{if(!navigator.geolocation){notice('Location is not supported.');return}navigator.geolocation.getCurrentPosition(p=>{$('#gps-status').textContent='GPS permission granted · ±'+Math.round(p.coords.accuracy)+'m';if(map){map.setView([p.coords.latitude,p.coords.longitude],16);if(riderMarker)riderMarker.setLatLng([p.coords.latitude,p.coords.longitude])}},e=>notice(e.message),{enableHighAccuracy:true,timeout:12000})};
 function watchRealtime(){channel=sb.channel('delivery-partner-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'delivery_requests'},()=>refresh()).on('postgres_changes',{event:'*',schema:'public',table:'delivery_assignments',filter:'rider_id=eq.'+user.id},()=>refresh()).subscribe()}
 $('#logout').onclick=async()=>{stopGps();await sb.auth.signOut();location.replace('/auth.html#signin')};
+setInterval(()=>{if(sb&&partner?.online)sb.rpc('set_delivery_partner_online',{p_online:true}).then(({error})=>{if(error)console.warn('Rider presence heartbeat:',error.message)})},60000);
 init().catch(e=>{notice(e.message||'Could not load Delivery Partner dashboard.');console.error(e)});
 </script></body></html>

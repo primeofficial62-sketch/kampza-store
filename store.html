@@ -1412,10 +1412,10 @@ const kzSearch=document.querySelector('#q');if(kzSearch){const dl=document.creat
 /* ================= KAMPZA SEVEN PREMIUM FEATURES =================
    Uses the existing catalogue, orders, vendor chat, notifications and promo feed.
    No fake stock, fake delivery dates, or client-side wallet credits. */
-const KZ7={alerts:[],lastCatalog:0,smart:{term:'',category:'',budget:''}};
+const KZ7={alerts:[],lastCatalog:0,seenIds:[],newArrivals:true,smart:{term:'',category:'',budget:''}};
 const kz7Key=()=>U?'kz7_'+U.id:'kz7_guest';
-function kz7Load(){try{const x=JSON.parse(localStorage.getItem(kz7Key())||'{}');KZ7.alerts=Array.isArray(x.alerts)?x.alerts:[];KZ7.lastCatalog=Number(x.lastCatalog)||0}catch{}}
-function kz7Save(){try{localStorage.setItem(kz7Key(),JSON.stringify({alerts:KZ7.alerts,lastCatalog:KZ7.lastCatalog}))}catch{}}
+function kz7Load(){try{const x=JSON.parse(localStorage.getItem(kz7Key())||'{}');KZ7.alerts=Array.isArray(x.alerts)?x.alerts:[];KZ7.lastCatalog=Number(x.lastCatalog)||0;KZ7.seenIds=Array.isArray(x.seenIds)?x.seenIds:[];KZ7.newArrivals=x.newArrivals!==false}catch{}}
+function kz7Save(){try{localStorage.setItem(kz7Key(),JSON.stringify({alerts:KZ7.alerts,lastCatalog:KZ7.lastCatalog,seenIds:KZ7.seenIds,newArrivals:KZ7.newArrivals}))}catch{}}
 function kz7Alerted(id){return KZ7.alerts.some(x=>x.id===id)}
 function kz7ToggleAlert(id){const p=byId(id);if(!p||p.demo){toast('Alerts are available for live products only');return}
  if(kz7Alerted(id)){KZ7.alerts=KZ7.alerts.filter(x=>x.id!==id);kz7Save();toast('Product alert removed');}
@@ -1427,7 +1427,7 @@ function kz7CheckAlerts(){if(!P.length)return;let changed=false;
   if(a.stock===0&&stock!==null&&stock>0){notif('Back in stock 🎉',p.n+' is available again.',p.id);a.stock=stock;changed=true}
   if(a.stock===null&&stock!==null){a.stock=stock;changed=true}
  }
- if(!KZ7.lastCatalog){KZ7.lastCatalog=Date.now();changed=true}
+ const liveIds=P.filter(p=>!p.demo).map(p=>p.id),known=new Set(KZ7.seenIds);if(KZ7.lastCatalog&&KZ7.newArrivals){const fresh=P.filter(p=>!p.demo&&!known.has(p.id)&&p.t>=KZ7.lastCatalog).slice(0,3);fresh.forEach(p=>notif('New on KAMPZA ✨',p.n+' has just been listed at '+fmt(p.p)+'.',p.id))}if(liveIds.length){KZ7.seenIds=liveIds;KZ7.lastCatalog=Date.now();changed=true}
  if(changed)kz7Save()}
 const kz7OldLoadCatalog=loadCatalog;
 loadCatalog=async function(){await kz7OldLoadCatalog();kz7CheckAlerts()};
@@ -1457,12 +1457,13 @@ prodView=function(id){let h=kz7OldProdView(id);return h.replace('<h2 class="sh2"
 const kz7OldTrackView=trackView;
 trackView=function(){const h=kz7OldTrackView();return h.replace('<h2 class="sh2">Progress</h2>','<div class="kz7-row" style="margin-top:14px"><h2 class="sh2">Progress</h2><button class="rm" data-track-refresh>Refresh status</button></div>')};
 const kz7OldPrefsView=prefsView;
-prefsView=function(){return kz7OldPrefsView()+'<div class="kz7-card"><b>Product alerts</b><p class="kz7-muted">Price drop and restock alerts are checked when you open KAMPZA.</p><button class="btn full ghost" data-pg="alerts">Manage product alerts ('+KZ7.alerts.length+')</button><button class="btn full" data-enable-notifications>Enable browser notifications</button></div>'};
+prefsView=function(){return kz7OldPrefsView()+'<label class="set"><div><b>New product alerts</b><small>Notify when new live products are listed</small></div><span class="sw"><input type="checkbox" data-kz7-new-arrivals '+(KZ7.newArrivals?'checked':'')+'><s></s></span></label><div class="kz7-card"><b>Product alerts</b><p class="kz7-muted">Price drop and restock alerts are checked when you open KAMPZA.</p><button class="btn full ghost" data-pg="alerts">Manage product alerts ('+KZ7.alerts.length+')</button><button class="btn full" data-enable-notifications>Enable browser notifications</button></div>'};
 const kz7OldHome=home;
 home=function(){return kz7OldHome()+'<section class="kz7-banner"><span style="font-size:11px;letter-spacing:1.5px;color:#ffd4bb">SHOP WITH A LITTLE HELP</span><h2>Find exactly what you need.</h2><p>Tell KAMPZA your budget and what you are looking for. We will find matching live listings.</p><button class="btn" data-pg="smartshop">Try Smart Shopping →</button></section>'+(PROMO.filter(x=>x.end>Date.now()).length?'<div class="sh"><h2>Limited-time offers</h2><a data-list="flash">Explore deals →</a></div><div class="kz7-deal">'+PROMO.filter(x=>x.end>Date.now()).slice(0,3).map(x=>{const p=byId(x.pid);return p?'<div class="kz7-row"><span>'+esc(p.n)+'</span><b>'+x.pct+'% OFF</b></div><div class="kz7-muted">Now '+fmt(x.price)+' · Was '+fmt(x.old)+' · <span class="kz7-deal-timer" data-deal-end="'+x.end+'"></span></div>':''}).join('')+'</div>':'')};
 const kz7OldAccountView=accountView;
 accountView=function(){return kz7OldAccountView().replace('<button class="li dng"','<div class="box" style="margin:10px 0"><button class="li" data-pg="smartshop"><span class="ic">✦</span><span><b>Smart Shopping</b><small>Find products by need and budget</small></span><span class="cv">›</span></button><button class="li" data-pg="rewards"><span class="ic">★</span><span><b>KAMPZA Rewards</b><small>Shopping milestones and progress</small></span><span class="cv">›</span></button><button class="li" data-pg="alerts"><span class="ic">♧</span><span><b>Price &amp; Stock Alerts</b><small>'+KZ7.alerts.length+' saved alerts</small></span><span class="cv">›</span></button></div><button class="li dng"')};
 PG.smartshop=kz7SmartView;PG.rewards=kz7RewardsView;PG.alerts=kz7AlertsView;
+document.addEventListener('change',e=>{if(e.target.matches('[data-kz7-new-arrivals]')){KZ7.newArrivals=e.target.checked;kz7Save();toast('New product alerts '+(KZ7.newArrivals?'enabled':'disabled'))}});
 document.addEventListener('click',async e=>{const g=q=>e.target.closest(q);let x;
  if(x=g('[data-smart-run]')){KZ7.smart={term:$('#kz7-term')?.value.trim()||'',category:$('#kz7-cat')?.value||'',budget:$('#kz7-budget')?.value||''};const el=$('#kz7-smart-results');if(el)el.innerHTML=kz7SmartResults();return}
  if(x=g('[data-price-alert]')){kz7ToggleAlert(x.dataset.priceAlert);return}

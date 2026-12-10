@@ -1,12 +1,14 @@
 {
-  "name": "KAMPZA",
+  "id": "/",
+  "name": "KAMPZA Store",
   "short_name": "KAMPZA",
-  "description": "Find It. Get It. Love It.",
+  "description": "Discover more. Shop smarter. Live better with KAMPZA.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F4F4F4",
-  "theme_color": "#FF7628",
+  "orientation": "portrait-primary",
+  "background_color": "#0e0e0f",
+  "theme_color": "#0e0e0f",
   "icons": [
     {
       "src": "/icon-192-1.png",
@@ -19,6 +21,18 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/icon-192-1.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512-1.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

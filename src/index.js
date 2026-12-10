@@ -120,6 +120,66 @@ async function publicProductImage(request, env) {
   return Response.redirect(url, 302);
 }
 
+
+const ADMIN_TABLES = new Set(["orders","order_items","products","vendors","wallets","wallet_tx","payouts","quotes","reviews","product_ratings","addresses","conversations","messages","promotions","settings","order_events","admin_audit_log"]);
+const ADMIN_RPCS = new Set(["admin_users","admin_list_staff","admin_adjust_wallet","mark_payout_paid","approve_vendor","admin_clear_orders","admin_set_deletion_request_status","log_admin"]);
+const enc = value => new TextEncoder().encode(value);
+const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+async function hmac(secret, value) {
+  const key = await crypto.subtle.importKey("raw", enc(secret), {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
+  return b64(await crypto.subtle.sign("HMAC", key, enc(value)));
+}
+async function adminToken(env) {
+  const token = (await crypto.subtle.digest("SHA-256", enc((new URLSearchParams()).toString()+crypto.randomUUID()))).slice(0,8);
+  return token;
+}
+async function validAdmin(request, env) {
+  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i,"") || request.headers.get("cookie")?.split(";").map(x=>x.trim()).find(x=>x.startsWith("kampza_admin="))?.slice(13);
+  if (!token || !env.KAMPZA_ADMIN_SESSION_SECRET) return false;
+  const parts=token.split(".");
+  if(parts.length!==2)return false;
+  const [payload,sig]=parts;
+  let raw; try{raw=atob(payload.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((payload.length+3)%4));}catch{return false}
+  let data;try{data=JSON.parse(raw)}catch{return false}
+  if(!data.exp || data.exp<Date.now() || data.role!=="owner")return false;
+  const expected=await hmac(env.KAMPZA_ADMIN_SESSION_SECRET,payload);
+  return expected===sig;
+}
+async function adminLogin(request,env){
+  if(request.method!=="POST")return fail("POST only",405);
+  if(!env.KAMPZA_ADMIN_PIN || !env.KAMPZA_ADMIN_SESSION_SECRET)return fail("Admin access is not configured on this Worker.",503);
+  let body;try{body=await request.json()}catch{return fail("Invalid request.",400)}
+  const pin=String(body?.pin||"");
+  if(pin.length!==4 || pin!==env.KAMPZA_ADMIN_PIN)return fail("Incorrect PIN.",401);
+  const payload=b64(enc(JSON.stringify({role:"owner",exp:Date.now()+8*60*60*1000,nonce:crypto.randomUUID()})));
+  const token=payload+"."+await hmac(env.KAMPZA_ADMIN_SESSION_SECRET,payload);
+  return json({ok:true,expiresIn:28800},{status:200,headers:{"set-cookie":`kampza_admin=${token}; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=28800`}});
+}
+async function adminLogout(request){
+  return json({ok:true},{headers:{"set-cookie":"kampza_admin=; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=0"}});
+}
+async function adminApi(request,env){
+  if(request.method==="POST" && new URL(request.url).pathname==="/api/admin/logout")return adminLogout(request);
+  if(!await validAdmin(request,env))return fail("Admin session expired. Sign in again.",401);
+  if(!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY)return fail("Admin database connection is not configured.",503);
+  const url=new URL(request.url),path=url.pathname.replace("/api/admin/","");
+  const headers={apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,"content-type":"application/json"};
+  if(path==="rpc"){
+    if(request.method!=="POST")return fail("POST only",405);
+    let body;try{body=await request.json()}catch{return fail("Invalid request.",400)}
+    const name=String(body?.name||"");if(!ADMIN_RPCS.has(name))return fail("This admin operation is not enabled.",403);
+    const response=await fetch(env.SUPABASE_URL+"/rest/v1/rpc/"+name,{method:"POST",headers,body:JSON.stringify(body.args||{})});
+    return new Response(await response.text(),{status:response.status,headers:{"content-type":"application/json","cache-control":"no-store"}});
+  }
+  const table=path.split("/")[0];if(!ADMIN_TABLES.has(table))return fail("Table access is not enabled.",403);
+  const rest=new URL(env.SUPABASE_URL+"/rest/v1/"+table);
+  for(const [k,v] of url.searchParams)rest.searchParams.set(k,v);
+  const method=request.method;if(!["GET","POST","PATCH","DELETE"].includes(method))return fail("Method not allowed.",405);
+  const body=method==="GET"?undefined:await request.text();
+  const response=await fetch(rest,{method,headers:{...headers,prefer:method==="GET"?"count=exact": "return=representation"},body});
+  return new Response(await response.text(),{status:response.status,headers:{"content-type":"application/json","cache-control":"no-store","content-range":response.headers.get("content-range")||""}});
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);

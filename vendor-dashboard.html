@@ -436,7 +436,7 @@ document.addEventListener('click',async e=>{
   if(!confirm('Delete "'+p.name+'" permanently?'))return;
   const{error}=await sb.from('products').delete().eq('id',p.id).eq('vendor_id',UID);
   if(error){toast('This product has orders, so hide it instead.');return}toast('Product deleted');await refresh();return}
-const setItem=async(x,id,st,okMsg)=>{x.disabled=true;const{error}=await sb.rpc('vendor_set_item',{p_item:id,p_status:st});if(error){toast(error.message);x.disabled=false;return false}toast(okMsg);await refresh();return true};
+const setItem=async(x,id,st,okMsg)=>{x.disabled=true;const{error}=await sb.rpc('vendor_set_item',{p_item:id,p_status:st});if(error){toast(error.message);x.disabled=false;return false}const it=ITEMS.find(z=>z.id===id),ord=it?ORD[it.order_id]:null;if(ord?.code){try{await sb.functions.invoke('send-push',{body:{orderCode:ord.code,event:'Order update',message:'Your order '+ord.code+' is now '+st+'.'}})}catch(e){console.warn('Push notification could not be sent',e)}}toast(okMsg);await refresh();return true};
  if(x=g(e,'[data-accept]')){
   const[id,oid]=x.dataset.accept.split('|'),od=ORD[oid]||{},it=ITEMS.find(k=>k.id===id)||{},needPay=od.pay_method==='transfer'&&it.pay_status!=='confirmed';
   if(!confirm(needPay?'Accept this order and confirm that you received the buyer’s payment?':'Accept this order?'))return;

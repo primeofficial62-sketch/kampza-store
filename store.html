@@ -279,11 +279,11 @@ body.inchat .chat{min-height:calc(100dvh - 300px)}
 
 /* header */
 header{padding:10px 0 8px}
-.hrow{gap:10px}
+.hrow{gap:10px;position:relative}
 .logo{order:1;display:flex;align-items:center;gap:7px;padding:4px 0 4px 8px;flex:none;white-space:nowrap}
 .logo img{width:36px;height:36px;object-fit:contain;border-radius:0;background:transparent;padding:0}
 .logo span{font:700 16px/1 Sora,sans-serif;letter-spacing:-.04em;color:var(--c)}
-.loc{order:2;display:flex;align-items:center;justify-content:center;gap:7px;margin:0 auto;padding:8px 14px;border-radius:999px;background:var(--g);border:1px solid var(--b);font:700 12px Sora,sans-serif;letter-spacing:.12em;color:var(--c);white-space:nowrap}
+.loc{order:2;position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:7px;margin:0;padding:8px 14px;border-radius:999px;background:var(--g);border:1px solid var(--b);font:700 12px Sora,sans-serif;letter-spacing:.12em;color:var(--c);white-space:nowrap}
 .loc i{width:7px;height:7px;border-radius:50%;background:var(--o);box-shadow:0 0 0 4px #ff76281c;flex:none}
 .loc span{white-space:nowrap}
 .bell{order:3;width:44px;height:44px;flex:none}
@@ -302,6 +302,8 @@ header{padding:10px 0 8px}
 .sl .t{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#ffb17e}
 .sl h2{font-size:clamp(19px,5.3vw,26px);line-height:1.16;max-width:66%;text-wrap:balance}
 .sl .em{display:none}
+.pr-sl .em{display:block;right:0;top:0;bottom:0;width:43%;height:100%;transform:none;font-size:0;filter:none;overflow:hidden;mask-image:linear-gradient(90deg,transparent 0%,#000 28%)}
+.pr-sl .em img{width:100%;height:100%;object-fit:cover;opacity:.78}
 .sl .btn{border-radius:999px;padding:10px 18px;margin-top:8px}
 .dots{right:0;bottom:9px}
 .pr-sl{padding-bottom:30px}
@@ -665,7 +667,7 @@ function home(){
  +(!LOADED?`<div class="sh"><h2>Loading products…</h2></div>${skel(4)}`
  :!P.length?empty('🛍️','No products yet. Our vendors are getting set up. Check back soon.')
  :(fl.length?`<div class="sh"><h2>Flash Deals</h2><a data-list="flash">View All →</a></div><div class="grid">${fl.map(p=>card(p)).join('')}</div>`:'')
- +(rc.length?`<div class="sh"><h2>${fl.length?'Recommended For You':'Latest Products'}</h2><a data-list="rec">View All →</a></div><div class="row">${rc.map(p=>card(p)).join('')}</div>`:''))}
+ +(rc.length?`<div class="sh"><h2>${fl.length?'Recommended For You':'Latest Products'}</h2><a data-list="rec">View All →</a></div><div class="grid">${rc.map(p=>card(p)).join('')}</div>`:''))}
 function listView(title,items){
  const it=(INSTOCK?items.filter(p=>p.st!==0):items.slice()).sort({low:(a,b)=>a.p-b.p,high:(a,b)=>b.p-a.p,top:(a,b)=>b.r-a.r,new:(a,b)=>b.t-a.t}[SORT]);
  return `<div class="top"><h1>${title}</h1>${q?'':'<button class="btn ghost" data-back>← Back</button>'}</div><div class="bar"><select id="sort" aria-label="Sort products">${[['new','Newest'],['low','Price: low to high'],['high','Price: high to low'],['top','Top rated']].map(o=>`<option value="${o[0]}" ${SORT===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><label class="chk"><input type="checkbox" id="stk" ${INSTOCK?'checked':''}>In stock only</label><small>${it.length} items</small></div>${it.length?`<div class="grid">${it.map(p=>card(p)).join('')}</div>`:empty('🔎',q?'No products match your search.':LOADED?'No products here yet. Check back soon.':'Loading…')}`}

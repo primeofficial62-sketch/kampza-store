@@ -687,7 +687,7 @@ const SLIDES=[
  ['FRESH SPACE','Bring a little calm into your space.','🪴','#d96a28','https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85'],
 ];
 const CATS=[['Electronics','💻','💻📱🎧'],['Fashion','👕','👕👟👜'],['Home & Living','🏠','🛋️🪴💡'],['Beauty','💄','💄🧴🪞'],['Appliances','🧺','🍳🥤🔌'],['Groceries','🛒','🥦🍅🫒'],['Sports & Outdoors','⚽','⚽👟🏋️'],['Books & Stationery','📚','📚✏️🎒']];
-let AV=[],P=[],FLASH=[],FEE=500,LOADED=false,SORT='new',INSTOCK=false,ADDR=[],LASTSIG='',PLACING=false;
+let AV=[],P=[],FLASH=[],BEST=[],VSPOT=[],FEE=500,LOADED=false,SORT='new',INSTOCK=false,ADDR=[],LASTSIG='',PLACING=false;
 let CKEY=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
 const STEPS=['processing','packed','shipped','delivered'],cap=t=>t?t[0].toUpperCase()+t.slice(1):'';
 /* a customer can cancel only while every live item is still Processing (the database enforces this too) */
@@ -699,7 +699,7 @@ const byId=id=>P.find(x=>x.id===id);
 const mine=p=>!!(U&&p&&p.v&&p.v===U.id);
 const flash=()=>FLASH.map(byId).filter(Boolean);
 const recs=()=>P.filter(x=>!FLASH.includes(x.id));
-const mapP=(r,rt)=>{const im=Array.isArray(r.images)?r.images:[];return{id:r.id,n:r.name,e:r.emoji||'🛍️',p:r.price,o:r.old_price,c:r.category||'General',d:r.description||'',b:r.brand,s:r.specs||{},v:r.vendor_id,img:im[0]||'',imgs:im,st:r.stock,r:Number(rt?.avg)||0,rn:rt?.n||0,t:Date.parse(r.created_at)||0}};
+const mapP=(r,rt)=>{const im=Array.isArray(r.images)?r.images:[];return{id:r.id,n:r.name,e:r.emoji||'🛍️',p:r.price,o:r.old_price,c:r.category||'General',d:r.description||'',b:r.brand,s:r.specs||{},variants:r.specs?.__variants||{},v:r.vendor_id,img:im[0]||'',imgs:im,st:r.stock,r:Number(rt?.avg)||0,rn:rt?.n||0,t:Date.parse(r.created_at)||0}};
 /* Clearly labelled visual demo inventory. These are never written to the database or purchasable. */
 const DEMO_PRODUCTS=[
  {id:'demo-kz-01',name:'Studio Wireless Headphones',emoji:'🎧',price:28500,category:'Electronics',brand:'KAMPZA Demo',description:'Demo listing showcasing premium wireless audio. Sample item only; not available for purchase.',stock:8,images:['https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80']},
@@ -720,13 +720,13 @@ const DEMO_PRODUCTS=[
 async function loadCatalog(){
  P=DEMO_PRODUCTS.slice();
  if(sb)try{
-  const[a,c,pm]=await Promise.all([sb.from('products').select('id,name,emoji,price,old_price,category,description,brand,specs,vendor_id,images,stock,created_at').eq('active',true).order('created_at',{ascending:false}),sb.from('settings').select('delivery_fee').maybeSingle(),sb.rpc('active_promos')]);
+  const[a,c,pm,bs,vs]=await Promise.all([sb.from('products').select('id,name,emoji,price,old_price,category,description,brand,specs,vendor_id,images,stock,created_at').eq('active',true).order('created_at',{ascending:false}),sb.from('settings').select('delivery_fee').maybeSingle(),sb.rpc('active_promos'),sb.rpc('homepage_best_sellers'),sb.from('vendors').select('user_id,business_name,category,location').eq('status','approved').limit(12)]);
   if(a.error)throw a.error;
   P=a.data.map(r=>mapP(r,null)).concat(DEMO_PRODUCTS);
   {const ids=P.filter(p=>!p.demo).map(p=>p.id);const{data:ratings}=await sb.from('product_ratings').select('product_id,avg,n').in('product_id',ids);const rt=Object.fromEntries((ratings||[]).map(x=>[x.product_id,x]));P.forEach(p=>{if(!p.demo){p.r=Number(rt[p.id]?.avg)||0;p.rn=rt[p.id]?.n||0}})}
   KX.promos(P,pm.data);setPromos(pm.data);if(c.data)FEE=c.data.delivery_fee;
   try{const r=await sb.rpc('approved_vendor_ids');AV=Array.isArray(r.data)?r.data:[]}catch{}
-  FLASH=P.filter(x=>x.o>x.p).sort((x,y)=>y.o/y.p-x.o/x.p).slice(0,6).map(x=>x.id);
+  FLASH=P.filter(x=>x.o>x.p).sort((x,y)=>y.o/y.p-x.o/x.p).slice(0,6).map(x=>x.id);BEST=Array.isArray(bs.data)?bs.data.map(x=>x.product_id):[];VSPOT=Array.isArray(vs.data)?vs.data:[];
   for(const id of Object.keys(S.cart))if(!byId(id)||mine(byId(id))||byId(id).demo)delete S.cart[id];store();nav();
  }catch(err){console.error(err);toast('Could not load products. Check your connection.')}
  LOADED=true;view()}
@@ -796,7 +796,7 @@ const NAV=[['home','Home'],['cats','Categories'],['wish','Wishlist'],['cart','Ca
 
 /* ================= STATE ================= */
 let U=null,TOKEN='',tab='home',sub=null,pg=null,prod=null,q='',OUT=false;
-const DEF=()=>({notifs:[],prefs:{email:true,daily:true},cart:{},wish:[],day:'',orders:[],quotes:[],wallet:{bal:0,tx:[]}});
+const DEF=()=>({notifs:[],prefs:{email:true,daily:true,push:false},cart:{},cartVariants:{},wish:[],day:'',orders:[],quotes:[],wallet:{bal:0,tx:[]}});
 let S=DEF();
 let VS=null;
 async function loadVendor(){if(!sb||!U)return;try{const{data,error}=await sb.from('vendors').select('status').eq('user_id',U.id).maybeSingle();if(error)return;VS=data?data.status:'none';if(tab==='account'&&!pg&&!sub)view()}catch{}}
@@ -825,13 +825,13 @@ const area=(id,l,val='',ph='')=>`<div class="fld"><label for="${id}">${l}</label
 
 const skel=n=>`<div class="grid">${Array(n).fill('<div class="sk"></div>').join('')}</div>`;
 function home(){
- const fl=flash(),rc=recs(),SL=heroSlides();N=SL.length;
+ const fl=flash(),rc=recs(),SL=heroSlides(),wishCats=[...new Set(P.filter(p=>S.wish.includes(p.id)).map(p=>p.c))],topPicks=P.filter(p=>!p.demo&&p.st!==0).sort((a,b)=>(wishCats.includes(b.c)?2:0)+(b.r||0)*.15-(wishCats.includes(a.c)?2:0)-(a.r||0)*.15).slice(0,6),bestSellers=BEST.map(id=>byId(id)).filter(Boolean).slice(0,6),newArrivals=P.filter(p=>!p.demo).sort((a,b)=>b.t-a.t).slice(0,6),spotlights=VSPOT.slice(0,6);N=SL.length;
  return `<div class="hero" id="hero" aria-roledescription="carousel" aria-label="Campaigns"><div class="track" id="track">${SL.join('')}</div></div>
 <div class="cats">${CATS.map(c=>`<button class="cat" data-cat="${esc(c[0])}"><i><svg viewBox="0 0 24 24">${CI[c[0]]||''}</svg></i><span>${esc(c[0])}</span></button>`).join('')}</div>`
  +(!LOADED?`<div class="sh"><h2>Loading products…</h2></div>${skel(4)}`
  :!P.length?empty('🛍️','No products yet. Our vendors are getting set up. Check back soon.')
  :(fl.length?`<div class="sh"><h2>Flash Deals</h2><a data-list="flash">View All →</a></div><div class="grid">${fl.map(p=>card(p)).join('')}</div>`:'')
- +(rc.length?`<div class="sh"><h2>${fl.length?'Recommended For You':'Latest Products'}</h2><a data-list="rec">View All →</a></div><div class="grid">${rc.map(p=>card(p)).join('')}</div>`:''))}
+ +(topPicks.length?`<div class="sh"><h2>Top Picks for You</h2></div><div class="grid">${topPicks.map(p=>card(p)).join('')}</div>`:'')+(bestSellers.length?`<div class="sh"><h2>Best Sellers</h2></div><div class="grid">${bestSellers.map(p=>card(p)).join('')}</div>`:'')+(newArrivals.length?`<div class="sh"><h2>New Arrivals</h2></div><div class="grid">${newArrivals.map(p=>card(p)).join('')}</div>`:'')+(spotlights.length?`<div class="sh"><h2>Vendor Spotlight</h2></div><div class="grid">${spotlights.map(z=>`<article class="card"><div class="pimg">🏪</div><h3>${esc(z.business_name||'KAMPZA Seller')}</h3><div class="meta"><span class="vb">✓ Verified seller</span></div><small>${esc(z.category||'Marketplace vendor')} · ${esc(z.location||'')}</small></article>`).join('')}</div>`:''))}
 function listView(title,items){
  const it=(INSTOCK?items.filter(p=>p.st!==0):items.slice()).sort({low:(a,b)=>a.p-b.p,high:(a,b)=>b.p-a.p,top:(a,b)=>b.r-a.r,new:(a,b)=>b.t-a.t}[SORT]);
  return `<div class="top"><h1>${title}</h1>${q?'':'<button class="btn ghost" data-back>← Back</button>'}</div><div class="bar"><select id="sort" aria-label="Sort products">${[['new','Newest'],['low','Price: low to high'],['high','Price: high to low'],['top','Top rated']].map(o=>`<option value="${o[0]}" ${SORT===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><label class="chk"><input type="checkbox" id="stk" ${INSTOCK?'checked':''}>In stock only</label><small>${it.length} items</small></div>${it.length?`<div class="grid">${it.map(p=>card(p)).join('')}</div>`:empty('🔎',q?'No products match your search.':LOADED?'No products here yet. Check back soon.':'Loading…')}`}
@@ -840,12 +840,12 @@ function wishView(){const it=S.wish.map(byId).filter(Boolean);return `<div class
 function cartView(){
  const ids=Object.keys(S.cart).filter(id=>byId(id)&&!byId(id).demo);
  if(!ids.length)return `<div class="top"><h1>Cart</h1></div>${empty('🛒','Your cart is empty.',shop)}`;
- return `<div class="top"><h1>Cart (${cartCount()})</h1></div><div class="cartw"><div>${ids.map(id=>{const p=byId(id),n=S.cart[id];return `<div class="line"><div class="pimg" data-open="${id}">${thumb(p)}</div><div class="mid"><b data-open="${id}">${esc(p.n)}</b><span>${fmt(p.p)}</span>${p.st>0&&p.st<=5?`<small>Only ${p.st} left</small>`:''}<div style="display:flex;align-items:center;gap:8px"><span class="qty"><button data-qty="${id}" data-d="-1" aria-label="Decrease">−</button><span>${n}</span><button data-qty="${id}" data-d="1" aria-label="Increase">+</button></span><button class="rm" data-rm="${id}">Remove</button></div></div></div>`}).join('')}</div><div class="sum"><div><span>Subtotal</span><span>${fmt(cartTotal())}</span></div><small>Delivery (${fmt(FEE)}) is added at checkout.</small><button class="btn" data-pg="checkout">Checkout</button></div></div>`}
+ return `<div class="top"><h1>Cart (${cartCount()})</h1></div><div class="cartw"><div>${ids.map(id=>{const p=byId(id),n=S.cart[id];return `<div class="line"><div class="pimg" data-open="${id}">${thumb(p)}</div><div class="mid"><b data-open="${id}">${esc(p.n)}</b><span>${fmt(p.p)}</span>${Object.entries(S.cartVariants?.[id]||{}).map(([k,z])=>`<small>${esc(k)}: ${esc(z)}</small>`).join('')}${p.st>0&&p.st<=5?`<small>Only ${p.st} left</small>`:''}<div style="display:flex;align-items:center;gap:8px"><span class="qty"><button data-qty="${id}" data-d="-1" aria-label="Decrease">−</button><span>${n}</span><button data-qty="${id}" data-d="1" aria-label="Increase">+</button></span><button class="rm" data-rm="${id}">Remove</button></div></div></div>`}).join('')}</div><div class="sum"><div><span>Subtotal</span><span>${fmt(cartTotal())}</span></div><small>Delivery (${fmt(FEE)}) is added at checkout.</small><button class="btn" data-pg="checkout">Checkout</button></div></div>`}
 function notifsView(){return `<div class="top"><h1>Notifications</h1><button class="btn ghost" data-read>Mark all as read</button></div>${S.notifs.length?S.notifs.map((n,k)=>`<button class="nt ${n.r?'':'un'}" data-nt="${k}"><b>${esc(n.t)}</b><div class="pv">${esc(n.m)}</div><small>${new Date(n.at).toLocaleString()} · <span class="more">Open ›</span></small></button>`).join(''):empty('🔔','No notifications yet.')}`}
 
 function prodView(id){
  const p=byId(id),d=p.o&&p.o>p.p?Math.round((1-p.p/p.o)*100):0,imgs=p.imgs||[],out=p.st===0;
- const sp=Array.isArray(p.s)?p.s:Object.entries(p.s||{});
+ const sp=Array.isArray(p.s)?p.s:Object.entries(Object.fromEntries(Object.entries(p.s||{}).filter(([k])=>k!=='__variants'))),variantFields=Object.entries(p.variants||{}).filter(([k,val])=>k&&Array.isArray(val)&&val.length);
  const rows=[...(p.b?[['Brand',p.b]]:[]),['Category',p.c||'General'],...sp,['Availability',out?'Out of stock':'In stock']];
  const rel=P.filter(x=>x.c===p.c&&x.id!==p.id).slice(0,5);
  return `<div class="top"><button class="btn ghost" data-hback>← Back</button><button class="btn ghost" data-share="${p.id}">Share</button></div>
@@ -854,7 +854,7 @@ ${imgs.length>1?`<div class="thumbs">${imgs.map(u=>`<button data-gi="${esc(u)}" 
 <div class="pdr"><h1 class="pd-n">${esc(p.n)}</h1>${p.r?`<div class="stars" style="font-size:14px;margin-top:4px">★ ${p.r} <span style="color:var(--m)">(${p.rn} review${p.rn==1?'':'s'})</span></div>`:''}
 <div class="pd-p"><b>${fmt(p.p)}</b>${d?`<span class="old" style="font-size:14px">${fmt(p.o)}</span><span class="st">Save ${fmt(p.o-p.p)}</span>`:''}</div>
 <div class="tags">${p.demo?'<span class="tag">DEMO · NOT FOR SALE</span>':''}<span class="tag ${out?'no':'ok'}">${out?'Out of stock':(p.st>0&&p.st<=5?'Only '+p.st+' left':'In stock')}</span><span class="tag">${esc(p.c)}</span>${vbadge(p.v)}</div>
-<h2 class="sh2">Description</h2><p class="pdesc">${esc(p.d||'No description has been added for this product yet.')}</p>
+<h2 class="sh2">Description</h2><p class="pdesc">${esc(p.d||'No description has been added for this product yet.')}</p>${variantFields.length?`<h2 class="sh2">Choose your options</h2>${variantFields.map(([k,vals],i)=>`<div class="fld"><label for="variant-${i}">${esc(k)}</label><select id="variant-${i}" data-variant="${esc(p.id)}" data-vname="${esc(k)}"><option value="">Choose ${esc(k)}</option>${vals.map(z=>`<option value="${esc(z)}">${esc(z)}</option>`).join('')}</select></div>`).join('')}`:''}
 <h2 class="sh2">Specifications</h2><div class="box"><table class="spec">${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table></div>
 <h2 class="sh2">Reviews</h2><div id="revs"><small>Loading…</small></div>
 <div class="pbar">${p.demo?'<button class="btn" disabled style="flex:1">Demo item · not for sale</button>':mine(p)?'<button class="btn" disabled style="flex:1">This is your own product</button>':`<button class="btn ghost" data-chatv="${p.v}">💬 Chat</button><button class="btn alt" data-add="${p.id}" ${out?'disabled':''}>Add to cart</button><button class="btn" data-buy="${p.id}" ${out?'disabled':''}>Buy now</button>`}</div></div></div>
@@ -871,7 +871,7 @@ function accountView(){
  <button data-go="wish"><span class="ico">${ic('heart')}</span>Wishlist<small>${S.wish.length} saved</small></button>
  <button data-pg="quotes"><span class="ico">${ic('tag')}</span>My Quotes<small>${S.quotes.length} quotes</small></button></div>
 <h2 class="sh2">Account Settings</h2>
-<div class="box">${row('chats','help','Messages','Chat with vendors, send receipts')}${row('info','user','Personal Information','Name, email, phone number, address')}${row('security','shield','Security','Change password, verification')}${row('prefs','bell','Notifications','Email alerts and daily deals')}${row('terms','doc','Terms &amp; Conditions','Read our terms and policies')}${row('help','help','Help &amp; Support','Get help, contact us, or visit FAQs')}</div>
+<div class="box">${row('chats','help','Messages','Chat with vendors, send receipts')}${row('info','user','Personal Information','Name, email, phone number, address')}${row('security','shield','Security','Change password, verification')}${row('prefs','bell','Notifications','Email alerts and daily deals')}${row('terms','doc','Terms &amp; Conditions','Read our terms and policies')}${row('help','help','WhatsApp Support','Contact KAMPZA support on WhatsApp')}</div>
 <button class="li dng" data-pg="delete"><span class="ic">${ic('trash')}</span><span><b>Delete Account</b><small>Permanently remove your account</small></span><span class="cv">›</span></button>
 <button class="out" data-signout>${ic('out')}Log Out</button>
 <p class="foot">KAMPZA · Find It. Get It. Love It.<br>v${VERSION}</p>`}
@@ -885,10 +885,10 @@ function checkoutView(){
 function quotesView(){return pgHead('My Quotes')+`<p class="sub">Can’t find something? Tell us what you need and we’ll send a price.</p>${fld('qi','What do you need?','','placeholder="e.g. HP laptop, 16GB RAM"')}${fld('qq','Quantity','1','type="number" inputmode="numeric" min="1"')}${fld('qb','Budget (₦, optional)','','type="number" inputmode="numeric"')}${area('qn','Extra details (optional)')}<button class="btn full" data-quote>Request quote</button><h2 class="sh2">Your requests</h2>`+(S.quotes.length?S.quotes.map(x=>`<div class="nt"><div class="oh"><b>${esc(x.id)}</b><span class="st">${esc(x.status)}</span></div><div>${x.qty}× ${esc(x.item)}</div><small>${dt(x.at)}${x.budget?' · Budget '+fmt(x.budget):''}</small></div>`).join(''):'<div class="soon">No quotes yet.</div>')}
 function infoView(){return pgHead('Personal Information')+`${fld('fn','Full name',U.name,'autocomplete="name"')}${fld('em','Email',U.email,'disabled')}${fld('ph','Phone number',U.phone,'type="tel" inputmode="tel" autocomplete="tel"')}${area('ad','Delivery address',U.meta.address||'','Hostel, room, campus')}<button class="btn full" data-saveinfo>Save changes</button>`}
 function securityView(){return pgHead('Security')+`<div class="set"><div><b>Email verification</b><small>${U.verified?'Your email is verified':'Not verified yet'}</small></div>${U.verified?'<span class="badge">✓ Verified</span>':'<button class="btn" data-resend>Resend link</button>'}</div><h2 class="sh2">Change password</h2>${fld('np','New password','','type="password" autocomplete="new-password" placeholder="At least 8 characters"')}${fld('cp','Confirm new password','','type="password" autocomplete="new-password"')}<button class="btn full" data-pw>Update password</button>`}
-function prefsView(){return pgHead('Notifications')+`<label class="set"><div><b>Daily deals email</b><small>One email each morning with today’s Flash Deals</small></div><span class="sw"><input type="checkbox" data-pref="daily" ${S.prefs.daily?'checked':''}><s></s></span></label><label class="set"><div><b>Other email updates</b><small>Welcome and account messages</small></div><span class="sw"><input type="checkbox" data-pref="email" ${S.prefs.email?'checked':''}><s></s></span></label><p style="margin-top:14px"><small>Order emails (placed, payment confirmed, shipped, delivered) are always sent to ${esc(U.email)}.</small></p>`}
+function prefsView(){return pgHead('Notifications')+`<label class="set"><div><b>Push notifications</b><small>Order updates and important alerts on this device</small></div><button class="btn sm" data-push-enable>Enable</button></label><label class="set"><div><b>Daily deals email</b><small>One email each morning with today’s Flash Deals</small></div><span class="sw"><input type="checkbox" data-pref="daily" ${S.prefs.daily?'checked':''}><s></s></span></label><label class="set"><div><b>Other email updates</b><small>Welcome and account messages</small></div><span class="sw"><input type="checkbox" data-pref="email" ${S.prefs.email?'checked':''}><s></s></span></label><p style="margin-top:14px"><small>Order emails (placed, payment confirmed, shipped, delivered) are always sent to ${esc(U.email)}.</small></p>`}
 function termsView(){return pgHead('Terms &amp; Conditions')+`<div class="terms"><h3>1. Using KAMPZA</h3><p>You must provide accurate details and keep your login private. You are responsible for activity on your account.</p><h3>2. Orders and pricing</h3><p>Prices are in Nigerian Naira. We may cancel an order if an item is unavailable or a price was listed in error, and refund any payment made.</p><h3>3. Delivery</h3><p>Delivery times are estimates. Please provide a correct address and phone number.</p><h3>4. Privacy</h3><p>We use your name, email, phone and address only to run your account, process orders and send messages you opted into. You can turn emails off or delete your account at any time.</p><h3>5. Contact</h3><p>Questions? Email ${esc(SUPPORT_EMAIL)}.</p></div>`}
 function deleteView(){return pgHead('Delete Account')+`<div class="warn"><b>This cannot be undone.</b> Your profile, orders, quotes, wishlist and wallet balance will be removed permanently.</div>${fld('dc','Type DELETE to confirm','','autocapitalize="characters" autocomplete="off"')}<button class="btn full danger" data-del>Delete my account</button>`}
-function helpView(){const f=(a,b)=>`<details><summary>${a}</summary><p>${b}</p></details>`;return pgHead('Help &amp; Support')+f('How do I place an order?','Add items to your cart, tap Checkout, enter your phone and address, then choose Bank transfer or Pay on delivery.')+f('Can’t find a product?','Use My Quotes to describe what you need and we’ll reply with a price.')+f('I didn’t get an email','Check spam, then confirm your email address is correct under Personal Information.')+`<a class="btn full" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">Chat on WhatsApp</a><a class="btn full ghost" href="mailto:${SUPPORT_EMAIL}">Email support</a>`}
+function helpView(){const msg=encodeURIComponent('Hello KAMPZA Support, I need help with my account or order.');return pgHead('WhatsApp Support')+`<div class="box"><h2>We’re here to help</h2><p>Contact KAMPZA for order help, payments, delivery, returns, account access and general enquiries.</p><a class="btn full" href="https://wa.me/${WHATSAPP}?text=${msg}" target="_blank" rel="noopener">Open WhatsApp Support</a><small>Support: +234 905 953 8257</small></div><h2 class="sh2">Frequently asked questions</h2><div class="box"><details><summary>How do I place an order?</summary><p>Add items to your cart, choose options, enter delivery details and select a payment method.</p></details><details><summary>How do I track an order?</summary><p>Open Account → My Orders → Track order. WhatsApp us if you need help.</p></details><details><summary>How do I pay by transfer?</summary><p>Open your order payment details, pay each vendor as instructed and submit your receipt.</p></details><details><summary>Can I cancel an order?</summary><p>Cancellation is available while all order items are still processing.</p></details><details><summary>What if an item is damaged or incorrect?</summary><p>Keep the packaging and contact support with your order code and photos.</p></details><details><summary>How do refunds work?</summary><p>Refund requests are reviewed by support. Send your order code and payment evidence.</p></details><details><summary>How do I contact a seller?</summary><p>Use Chat on the product page or the seller contact where available.</p></details></div><a class="btn full ghost" href="mailto:${SUPPORT_EMAIL}">Email support</a>`}t find a product?','Use My Quotes to describe what you need and we’ll reply with a price.')+f('I didn’t get an email','Check spam, then confirm your email address is correct under Personal Information.')+`<a class="btn full" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">Chat on WhatsApp</a><a class="btn full ghost" href="mailto:${SUPPORT_EMAIL}">Email support</a>`}
 const PG={notif:()=>KZR.notifView(),receipt:()=>KZR.receiptView(),pay:()=>KX.payView(),chat:()=>KX.chatView(),chats:()=>KX.chatsView(),track:trackView,orders:ordersView,checkout:checkoutView,quotes:quotesView,info:infoView,security:securityView,prefs:prefsView,terms:termsView,delete:deleteView,help:helpView};
 
 /* ===== GPS + TRACKING ===== */
@@ -1017,14 +1017,15 @@ document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.d
 
 document.addEventListener('click',async e=>{
  const g=s=>e.target.closest(s);let x;
+ if(x=g('[data-push-enable]')){await enableKampzaPush();return}
  if(x=g('[data-w]')){const k=x.dataset.w,on=!S.wish.includes(k);S.wish=on?[...S.wish,k]:S.wish.filter(i=>i!==k);store();
   document.querySelectorAll(`[data-w="${k}"]`).forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   toast(on?'Saved to wishlist':'Removed from wishlist');if(tab==='wish'&&!q.trim()&&!sub)view();return}
- if(x=g('[data-add]')){const id=x.dataset.add,p=byId(id);if(!p)return;if(p.demo){toast('This is a demo listing and cannot be purchased');return}if(mine(p)){toast('You cannot buy your own product');return}if(p.st===0){toast('Out of stock');return}const n=(S.cart[id]||0)+1;if(p.st!=null&&n>p.st){toast('Only '+p.st+' in stock');return}S.cart[id]=n;store();nav();toast('Added to cart ('+n+')');return}
+ if(x=g('[data-add]')){const id=x.dataset.add,p=byId(id);if(!p)return;if(p.demo){toast('This is a demo listing and cannot be purchased');return}if(mine(p)){toast('You cannot buy your own product');return}if(p.st===0){toast('Out of stock');return}const chosen={...(S.cartVariants?.[id]||{})},fields=Object.entries(p.variants||{}).filter(([k,z])=>Array.isArray(z)&&z.length);for(const [k] of fields){const el=document.querySelector(`[data-variant="${id}"][data-vname="${CSS.escape(k)}"]`);if(el){if(!el.value){toast('Choose '+k+' first');el.focus();return}chosen[k]=el.value}}if(fields.length&&Object.keys(chosen).length<fields.length){toast('Choose all product options first');return}S.cartVariants=S.cartVariants||{};S.cartVariants[id]=chosen;const n=(S.cart[id]||0)+1;if(p.st!=null&&n>p.st){toast('Only '+p.st+' in stock');return}S.cart[id]=n;store();nav();toast('Added to cart ('+n+')');return}
  if(x=g('[data-qty]')){const id=x.dataset.qty,n=(S.cart[id]||0)+Number(x.dataset.d);if(n<=0)delete S.cart[id];else S.cart[id]=Math.min(n,99,byId(id)?.st??99);store();nav();view();return}
- if(x=g('[data-rm]')){delete S.cart[x.dataset.rm];store();nav();view();return}
+ if(x=g('[data-rm]')){delete S.cart[x.dataset.rm];delete S.cartVariants[x.dataset.rm];store();nav();view();return}
  if(x=g('[data-gi]')){const m=$('#gmain');if(m)m.src=x.dataset.gi;return}
- if(x=g('[data-buy]')){const id=x.dataset.buy;if(mine(byId(id))){toast('You cannot buy your own product');return}S.cart[id]=S.cart[id]||1;store();tab='cart';pg='checkout';prod=null;sub=null;draw();return}
+ if(x=g('[data-buy]')){const id=x.dataset.buy,p=byId(id);if(mine(p)){toast('You cannot buy your own product');return}const chosen={...(S.cartVariants?.[id]||{})},fields=Object.entries(p?.variants||{}).filter(([k,z])=>Array.isArray(z)&&z.length);for(const [k] of fields){const el=document.querySelector(`[data-variant="${id}"][data-vname="${CSS.escape(k)}"]`);if(el){if(!el.value){toast('Choose '+k+' first');el.focus();return}chosen[k]=el.value}}if(fields.length&&Object.keys(chosen).length<fields.length){toast('Choose all product options first');return}S.cartVariants=S.cartVariants||{};S.cartVariants[id]=chosen;S.cart[id]=S.cart[id]||1;store();tab='cart';pg='checkout';prod=null;sub=null;draw();return}
  if(x=g('[data-open]')){if(!byId(x.dataset.open))return;prod=x.dataset.open;q='';$('#q').value='';draw();return}
  if(x=g('[data-cat]')){tab='home';sub={cat:x.dataset.cat};pg=null;prod=null;q='';$('#q').value='';draw();return}
  if(x=g('[data-list]')){tab='home';sub=x.dataset.list;pg=null;prod=null;q='';$('#q').value='';draw();return}
@@ -1063,7 +1064,7 @@ document.addEventListener('click',async e=>{
   /* vendors can never order their own products: drop them from the cart and stop */
   const own=Object.keys(S.cart).filter(id=>mine(byId(id)));
   if(own.length){own.forEach(id=>delete S.cart[id]);store();nav();toast('You cannot buy your own product. It was removed from your cart.');view();return}
-  const items=Object.keys(S.cart).filter(byId).map(id=>({id,qty:S.cart[id]})),nl=Object.keys(S.cart).filter(byId).map(id=>`• ${S.cart[id]}× ${byId(id).n} — ${fmt(byId(id).p*S.cart[id])}`).join('\n');
+  const items=Object.keys(S.cart).filter(byId).map(id=>({id,qty:S.cart[id],variant:S.cartVariants?.[id]||{}})),nl=Object.keys(S.cart).filter(byId).map(id=>`• ${S.cart[id]}× ${byId(id).n} — ${fmt(byId(id).p*S.cart[id])}`).join('\n');
   PLACING=true;x.disabled=true;x.textContent='Placing order…';
   try{
    const{data,error}=await sb.rpc('place_order',{p_items:items,p_pay:pay,p_phone:ph,p_address:ad,p_key:CKEY});
@@ -1071,7 +1072,7 @@ document.addEventListener('click',async e=>{
    if($('#sv')?.checked&&!ADDR.some(k=>k.hostel===hs&&k.campus===cp))await sb.from('addresses').insert({user_id:U.id,label:'Home',campus:cp,hostel:hs,address:ad,phone:ph,is_default:!ADDR.length,lat:GM==='gps'?GEO?.lat:null,lng:GM==='gps'?GEO?.lng:null,accuracy:GM==='gps'?GEO?.acc:null,source:GM});
    try{await sb.rpc('set_order_location',{p_code:data.code,p_lat:GM==='gps'?GEO?.lat:null,p_lng:GM==='gps'?GEO?.lng:null,p_acc:GM==='gps'?GEO?.acc:null,p_src:GM==='gps'&&GEO?'gps':'manual'})}catch(e){console.error(e)}
    GEO=null;try{sessionStorage.removeItem('kz_gps')}catch{}
-   S.cart={};CKEY=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();U.phone=ph;store();
+   S.cart={};S.cartVariants={};CKEY=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();U.phone=ph;store();
    /* the "order placed" email is sent by the server (database trigger -> order-mail function) */
    notif('Order placed ✅',`Your order ${data.code} has been placed.\n\n${nl}\n\nDelivery: ${fmt(FEE)}\nTotal: ${fmt(data.total)}\n\nDeliver to: ${ad}\n\n`+(pay==='transfer'?'Pay the vendor by bank transfer, then tap “I have paid”. Your order moves forward once the vendor confirms your payment.':'You will pay when your order is delivered.'),data.code);
    await Promise.all([loadServer(),loadCatalog()]);if(pay==='transfer')KX.payCode=data.code;tab='account';pg=pay==='transfer'?'pay':'orders';draw();toast('Order placed. A confirmation email is on its way');
@@ -1136,13 +1137,14 @@ function badges(){const n=S.notifs.filter(x=>!x.r).length,b=$('#bb');if(b){b.hid
 function notif(t,m,c){S.notifs.unshift({t,m,c:c||'',at:Date.now(),r:0});S.notifs=S.notifs.slice(0,50);store();badges();
  try{if('Notification' in window&&Notification.permission==='granted')new Notification(t,{body:m})}catch{}}
 /* The server verifies the Supabase token and uses the VERIFIED email; the browser can never choose a recipient. */
+async async function enableKampzaPush(){try{if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){toast('Push notifications are not supported here');return}const permission=await Notification.requestPermission();if(permission!=='granted'){toast('Allow notifications in Chrome settings');return}const reg=await navigator.serviceWorker.register('/sw.js');const key=window.KAMPZA_VAPID_PUBLIC_KEY;if(!key){toast('Push setup still needs the KAMPZA public notification key');return}const appKey=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));const subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:appKey});const{error}=await sb.from('push_subscriptions').upsert({user_id:U.id,endpoint:subscription.endpoint,subscription:subscription.toJSON(),updated_at:new Date().toISOString()},{onConflict:'user_id,endpoint'});if(error)throw error;S.prefs.push=true;store();toast('Push notifications enabled on this device')}catch(err){console.error(err);toast(err.message||'Could not enable push notifications')}}
 async function mail(type){
  if(!U||!U.verified||!TOKEN)return false;
  try{const j=await callFn(MAIL_FN,{type,token:TOKEN});return !!j.ok}catch{return false}}
 function loadState(){
  const saved=jget('kz_n_'+U.id,null);U.first=!saved;
  S=Object.assign(DEF(),saved||{});
- S.prefs=Object.assign({email:true,daily:true},S.prefs);
+ S.prefs=Object.assign({email:true,daily:true,push:false},S.prefs);S.cartVariants=S.cartVariants||{};
  S.wallet=Object.assign({bal:0,tx:[]},S.wallet);
  if(U.meta.email_daily===false)S.prefs.daily=false;else if(U.meta.email_daily===true)S.prefs.daily=true}
 /* Once-a-day welcome. The database decides (Lagos day, any device): the first open each day

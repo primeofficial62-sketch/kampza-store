@@ -813,7 +813,6 @@ function listItems(){
 
 /* ================= RENDER ================= */
 function nav(){const n=cartCount();
- const lt=$('#loct');if(lt)lt.textContent=((ADDR[0]&&ADDR[0].campus)||'Main Campus').split(',')[0];
  $('#nav').innerHTML=NAV.map(x=>`<button data-t="${x[0]}" class="${x[0]==tab?'on':''}" aria-label="${x[1]}" ${x[0]==tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[x[0]]}</svg>${x[1]}${x[0]=='cart'&&n?`<span class="cb">${n>99?'99+':n}</span>`:''}</button>`).join('')}
  function view(){
  stop();KX.leave(pg);let h;

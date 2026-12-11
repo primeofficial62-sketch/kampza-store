@@ -602,7 +602,7 @@ document.addEventListener('click',async e=>{
   if(error){toast(error.message||'Could not save your PIN.');b.disabled=false;b.textContent='Save PIN & Submit for Activation';return}
   V=await loadVendor()||V;toast('PIN saved. Your wallet is awaiting KAMPZA activation.');enter();return
  }
-  if(g(e,'[data-vendor-exit]')){DASH_UNLOCKED=false;await sb.auth.signOut({scope:'local'});location.replace(STORE_URL);return}
+  if(g(e,'[data-vendor-exit]')){DASH_UNLOCKED=false;location.replace(STORE_URL);return}
  if(g(e,'[data-dash-save]')){
   const pin=val('dash-pin-new'),confirmPin=val('dash-pin-confirm');
   if(!/^\d{4}$/.test(pin)||!/^\d{4}$/.test(confirmPin)){toast('Enter and confirm a four-digit dashboard PIN.');return}
@@ -619,7 +619,7 @@ document.addEventListener('click',async e=>{
   if(error||!ok){toast(error?.message||'Incorrect PIN. Please try again.');b.disabled=false;b.textContent='Unlock Vendor Dashboard';const f=$('#dash-pin-entry');if(f){f.value='';f.focus()}return}
   DASH_UNLOCKED=true;toast('Dashboard unlocked.');enter();return
  }
- if(g(e,'[data-logout]')){closeMenu();await sb.auth.signOut({scope:'local'});location.replace(STORE_URL);return}
+ if(g(e,'[data-logout]')){closeMenu();DASH_UNLOCKED=false;location.replace(STORE_URL);return}
  if(x=g(e,'[data-t]')){if(tab==='messages'&&CHAT_CHANNEL){try{sb.removeChannel(CHAT_CHANNEL)}catch{}CHAT_CHANNEL=null;CHAT_ID=null}tab=x.dataset.t;EDIT=null;closeMenu();draw();return}
  if(x=g(e,'[data-of]')){OF=x.dataset.of;view();return}
  if(x=g(e,'[data-pf]')){PF=x.dataset.pf;view();return}

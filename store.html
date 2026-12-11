@@ -1133,7 +1133,7 @@ document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.d
 document.addEventListener('click',async e=>{
  const g=s=>e.target.closest(s);let x;
  if(x=g('[data-push-enable]')){await enableKampzaPush();return}
- if(x=g('[data-ad-click]')){const id=x.dataset.adClick,url=safeAdUrl(x.dataset.url);recordAdEvent(id,'click');if(url)location.assign(url);return}\n if(x=g('[data-ad-click]')){const id=x.dataset.adClick,url=safeAdUrl(x.dataset.url);recordAdEvent(id,'click');if(url)location.assign(url);return}
+ if(x=g('[data-ad-click]')){const id=x.dataset.adClick,url=safeAdUrl(x.dataset.url);recordAdEvent(id,'click');if(url)location.assign(url);return}
  if(x=g('[data-w]')){const k=x.dataset.w,on=!S.wish.includes(k);S.wish=on?[...S.wish,k]:S.wish.filter(i=>i!==k);store();
   document.querySelectorAll(`[data-w="${k}"]`).forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   toast(on?'Saved to wishlist':'Removed from wishlist');if(tab==='wish'&&!q.trim()&&!sub)view();return}

@@ -150,7 +150,7 @@ const TYPE_CATS={product:['All / Multiple categories','Electronics','Fashion','H
 const IC={chat:'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z',menu:'M4 6h16M4 12h16M4 18h16',close:'M6 6l12 12M18 6L6 18',home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',orders:'M9 4h6v3H9zM7 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M8 12h8M8 16h5',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',wallet:'M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14.5h2',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 17h.01',store:'M4 9l1-5h14l1 5M4 9v11h16V9M4 9a3 3 0 0 0 5.3 1.9A3 3 0 0 0 12 12a3 3 0 0 0 2.7-1.1A3 3 0 0 0 20 9M10 20v-5h4v5',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',plus:'M12 5v14M5 12h14'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 const PAGES={home:['Overview','home'],products:['Products','box'],service_requests:['Service requests','orders'],orders:['Orders','orders'],analytics:['Analytics','chart'],reviews:['Reviews','star'],payouts:['Payouts','wallet'],profile:['Store profile','user'],help:['Help & support','help']};
-let UID=null,UPHONE='',V=null,tab='home',CHAT_ID=null,CHAT_CHANNEL=null,CHAT_SEEN=new Set(),BAL={earned:0,paid:0,pending:0,available:0},PR=[],ITEMS=[],ORD={},PAY=[],REV=[],SERVICE_REQ=[],EDIT=null,OF='open',OQ='',PF='all',PQ='',AR=7,BUSY=false,REFRESHING=false,IMGS=[];
+let UID=null,UPHONE='',V=null,tab='home',CHAT_ID=null,CHAT_CHANNEL=null,CHAT_SEEN=new Set(),DASH_PROGRESS_RESTORED=false,DASH_RESTORE_SCROLL=null,BAL={earned:0,paid:0,pending:0,available:0},PR=[],ITEMS=[],ORD={},PAY=[],REV=[],SERVICE_REQ=[],EDIT=null,OF='open',OQ='',PF='all',PQ='',AR=7,BUSY=false,REFRESHING=false,IMGS=[];
 
 /* ---------- Nigerian banks + automatic account-name verification (same service as signup: resolve-account) ---------- */
 const FALLBACK_BANKS=['9 Payment Service Bank (9PSB)','Access Bank','Citibank Nigeria','Ecobank Nigeria','Fidelity Bank','First Bank of Nigeria','First City Monument Bank (FCMB)','Globus Bank','Guaranty Trust Bank (GTBank)','Heritage Bank','Jaiz Bank','Keystone Bank','Kuda Microfinance Bank','Lotus Bank','Moniepoint MFB','OPay','PalmPay','Parallex Bank','Polaris Bank','Premium Trust Bank','Providus Bank','Stanbic IBTC Bank','Standard Chartered Bank','Sterling Bank','SunTrust Bank','Taj Bank','Titan Trust Bank','Union Bank of Nigeria','United Bank for Africa (UBA)','Unity Bank','VFD Microfinance Bank','Wema Bank','Zenith Bank'];
@@ -258,6 +258,7 @@ function enter(){
  if(V.status==='rejected'){const reason=V.rejection_reason?`<div class="warn bad" style="text-align:left"><b>Reason from KAMPZA</b><p style="margin-top:5px">${esc(V.rejection_reason)}</p></div>`:'<div class="warn" style="text-align:left">No specific reason was added. You can still update your details and resubmit.</div>';gate('Application not approved',`Your application for ${V.business_name} was not approved. Review the feedback below, correct the details, and submit it again.`, 'bad',`${reason}<button class="btn" data-reapply>Update &amp; reapply</button> <a class="btn ghost" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Hello KAMPZA support, I need help with my vendor application.')}">Contact support</a> `);return}
  if(V.status==='suspended'){gate('Account suspended','Your vendor account is temporarily suspended. Your products and vendor tools remain unavailable until the issue is resolved. Contact support for the reason and next steps.','bad',`<a class="btn" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Hello KAMPZA support, please help me resolve my suspended vendor account.')}">Contact support on WhatsApp</a> `);return}
  if(V.status==='approved'&&V.wallet_setup_status==='setup_required'){walletSetupScreen();return}
+ restoreDashProgress();
  document.body.classList.remove('vendor-application','chk');const dashHeader=document.querySelector('header');if(dashHeader){dashHeader.hidden=false;dashHeader.style.removeProperty('display');}const dashDrawer=$('#dr');if(dashDrawer){dashDrawer.hidden=false;dashDrawer.style.removeProperty('display');}$('#mb').hidden=false;draw();refresh();
  if(!window._poll)window._poll=setInterval(()=>{if(!document.hidden&&!EDIT&&V?.status==='approved')refresh()},60000)}
 let DASH_UNLOCKED=false,DASH_PIN_BUSY=false;
@@ -363,7 +364,11 @@ const blocked=i=>{const o=ORD[i.order_id];return o&&o.pay_method!=='cod'&&!o.pai
 const pname=id=>PR.find(p=>p.id===id)?.name||'Product';
 
 /* ---------- views ---------- */
-function draw(){side();$('#hn').textContent=tab==='products'?(V?.vendor_type==='service'?'Service listings':V?.vendor_type==='food'?'Menu & Items':'Products'):tab==='service_requests'?'Service requests':PAGES[tab][0];$('#hs').textContent=V.business_name;view();scrollTo(0,0)}
+const dashProgressKey=()=>UID?'kampza_vendor_progress_'+UID:null;
+function captureDashProgress(){if(!UID||!DASH_UNLOCKED)return;try{const fields=[...document.querySelectorAll('#app input[id],#app textarea[id],#app select[id]')].filter(e=>!['password','file','hidden'].includes(e.type)&&!/(pin|otp|password|account|bank|card|cvv|cvc)/i.test(e.id)).map(e=>({id:e.id,type:e.type,value:e.value,checked:e.type==='checkbox'||e.type==='radio'?e.checked:undefined}));sessionStorage.setItem(dashProgressKey(),JSON.stringify({tab,edit:EDIT,of:OF,oq:OQ,pf:PF,pq:PQ,ar:AR,fields,scroll:scrollY}))}catch{}}
+function restoreDashProgress(){if(!UID||DASH_PROGRESS_RESTORED)return;DASH_PROGRESS_RESTORED=true;try{const p=JSON.parse(sessionStorage.getItem(dashProgressKey())||'null');if(!p)return;if(p.tab&&PAGES[p.tab])tab=p.tab;EDIT=p.edit??null;OF=p.of||OF;OQ=p.oq||'';PF=p.pf||PF;PQ=p.pq||'';AR=p.ar||AR;DASH_RESTORE_SCROLL=Number(p.scroll)||0;window._dashFields=p.fields||[]}catch{}}
+function applyDashFields(){try{for(const f of window._dashFields||[]){const e=document.getElementById(f.id);if(!e||!document.querySelector('#app').contains(e))continue;if(f.type==='checkbox'||f.type==='radio')e.checked=!!f.checked;else if(e.type!=='file'&&e.type!=='password')e.value=f.value??''}window._dashFields=[]}catch{}}
+function draw(){captureDashProgress();side();$('#hn').textContent=tab==='products'?(V?.vendor_type==='service'?'Service listings':V?.vendor_type==='food'?'Menu & Items':'Products'):tab==='service_requests'?'Service requests':PAGES[tab][0];$('#hs').textContent=V.business_name;view();applyDashFields();if(DASH_RESTORE_SCROLL!==null){const y=DASH_RESTORE_SCROLL;DASH_RESTORE_SCROLL=null;requestAnimationFrame(()=>scrollTo(0,y))}else scrollTo(0,0);captureDashProgress()}
 function view(){const f={home:homeV,products:EDIT?formV:prodV,service_requests:serviceRequestsV,orders:ordV,analytics:anaV,reviews:revV,payouts:payV,profile:profV,help:helpV}[tab];$('#app').innerHTML=f();if(tab==='products'&&!EDIT)fillP();if(tab==='orders')fillO();if(tab==='profile')initProf()}
 const empty=(i,m)=>`<div class="soon"><b>${i}</b>${m}</div>`;
 const money=i=>i.price*i.qty;
@@ -576,10 +581,12 @@ async function upload(files){
   }catch(err){toast('Upload failed: '+(err.message||'Please try again'));}}
  const el=$('#imgs');if(el)el.innerHTML=imgHtml()}
 document.addEventListener('change',e=>{
+ if(e.target.closest('#app'))captureDashProgress();
  if(e.target.id==='file'){upload(e.target.files);e.target.value=''}
  if(e.target.id==='store-image-file'){uploadStoreImage(e.target.files?.[0]);e.target.value=''}
  if(e.target.id==='p_b')bverify('p')});
 document.addEventListener('input',e=>{
+ if(e.target.closest('#app'))captureDashProgress();
  if(e.target.id==='pq'){PQ=e.target.value;fillP()}
  if(e.target.id==='oq'){OQ=e.target.value;fillO()}
  if(e.target.id==='p_a'){
@@ -615,7 +622,7 @@ document.addEventListener('click',async e=>{
   if(error){toast(error.message||'Could not save your PIN.');b.disabled=false;b.textContent='Save PIN & Submit for Activation';return}
   V=await loadVendor()||V;toast('PIN saved. Your wallet is awaiting KAMPZA activation.');enter();return
  }
-  if(g(e,'[data-vendor-exit]')){DASH_UNLOCKED=false;location.replace(STORE_URL);return}
+  if(g(e,'[data-vendor-exit]')){DASH_UNLOCKED=false;try{sessionStorage.removeItem(dashProgressKey())}catch{}location.replace(STORE_URL);return}
  if(g(e,'[data-dash-save]')){
   const pin=val('dash-pin-new'),confirmPin=val('dash-pin-confirm');
   if(!/^\d{4}$/.test(pin)||!/^\d{4}$/.test(confirmPin)){toast('Enter and confirm a four-digit dashboard PIN.');return}
@@ -632,7 +639,7 @@ document.addEventListener('click',async e=>{
   if(error||!ok){toast(error?.message||'Incorrect PIN. Please try again.');b.disabled=false;b.textContent='Unlock Vendor Dashboard';const f=$('#dash-pin-entry');if(f){f.value='';f.focus()}return}
   DASH_UNLOCKED=true;toast('Dashboard unlocked.');enter();return
  }
- if(g(e,'[data-logout]')){closeMenu();DASH_UNLOCKED=false;location.replace(STORE_URL);return}
+ if(g(e,'[data-logout]')){closeMenu();DASH_UNLOCKED=false;try{sessionStorage.removeItem(dashProgressKey())}catch{}location.replace(STORE_URL);return}
  if(x=g(e,'[data-t]')){if(tab==='messages'&&CHAT_CHANNEL){try{sb.removeChannel(CHAT_CHANNEL)}catch{}CHAT_CHANNEL=null;CHAT_ID=null}tab=x.dataset.t;EDIT=null;closeMenu();draw();return}
  if(x=g(e,'[data-of]')){OF=x.dataset.of;view();return}
  if(x=g(e,'[data-pf]')){PF=x.dataset.pf;view();return}
@@ -765,3 +772,5 @@ boot();
 </script>
 </body>
 </html>
+
+<script>addEventListener('pagehide',()=>{try{if(UID&&DASH_UNLOCKED)captureDashProgress()}catch{}});</script>

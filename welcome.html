@@ -82,12 +82,12 @@ body{color:#fff}.stage{position:fixed;inset:0;overflow:hidden;background:#111}
     <img class="slide" src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=2000&q=88" alt="">
     <img class="slide" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=2000&q=88" alt="">
     <img class="slide" src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=2000&q=88" alt="">
-    <img class="slide" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=2000&q=88" alt="">
-    <img class="slide" src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=2000&q=88" alt="">
-    <img class="slide" src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=2000&q=88" alt="">
-    <img class="slide" src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=2000&q=88" alt="">
+    <img class="slide" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=2000&q=88" data-eyebrow="RESTAURANTS &amp; HOME COOKS" data-title="Your next meal|is just a few taps away." data-description="Discover local restaurants, homemade meals, grills and delicious food orders." alt="">
+    <img class="slide" src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=2000&q=88" data-eyebrow="SNACKS &amp; BAKERY" data-title="Treat yourself|to something delicious." data-description="Find pastries, small chops, snacks, cakes, drinks and sweet treats." alt="">
+    <img class="slide" src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=2000&q=88" data-eyebrow="SERVICES &amp; PROFESSIONALS" data-title="Get things done|by trusted people." data-description="Find laundry services, cleaners, electricians, plumbers and other local professionals." alt="">
+    <img class="slide" src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=2000&q=88" data-eyebrow="HOME SERVICES" data-title="Help for your home|when you need it." data-description="Connect with professionals for repairs, installations, cleaning, moving and everyday home support." alt="">
     <img class="slide" src="https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=2000&q=88" alt="">
-    <img class="slide" src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=2000&q=88" alt="">
+    <img class="slide" src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=2000&q=88" data-eyebrow="FRESH FOOD &amp; GROCERIES" data-title="Fill your kitchen|with fresh essentials." data-description="Shop foodstuffs, fruits, vegetables and everyday groceries from KAMPZA vendors." alt="">
   </div>
   <section class="copy">
     <div class="eyebrow">Your world. Your marketplace.</div>
@@ -147,6 +147,8 @@ body{color:#fff}.stage{position:fixed;inset:0;overflow:hidden;background:#111}
       if(attempts>=slides.length)return;
       slides[next].classList.add('is-active');
       slides[current].classList.remove('is-active');
+      var active=slides[next],eyebrow=document.querySelector('.eyebrow'),headline=document.querySelector('.copy h1'),description=document.querySelector('.copy p');
+      if(active.dataset.title){var parts=active.dataset.title.split('|');if(eyebrow)eyebrow.textContent=active.dataset.eyebrow||'KAMPZA MARKETPLACE';if(headline)headline.innerHTML=(parts[0]||'Discover more')+'<br><span>'+(parts[1]||'on KAMPZA.')+'</span>';if(description)description.textContent=active.dataset.description||'';}
       current=next;
     },7200);
   }

@@ -659,11 +659,14 @@ async function openChat(vid){
  const qi=document.querySelector('#q');if(qi)qi.value='';
  pg='chat';draw()}
 
+/* ---------- service requests ---------- */
+async function requestService(productId){const p=byId(productId);if(!p||!isServiceListing(p))return;if(!U){toast('Please sign in to request a service.');location.href='auth.html';return}const locationText=prompt('Where do you need this service? Include your area or full address.');if(!locationText||locationText.trim().length<4)return;const phone=prompt('What phone number should the provider contact?',U.phone||'');if(!phone||phone.replace(/\\D/g,'').length<10)return;const details=prompt('Describe what you need and any important details.');if(!details||details.trim().length<5)return;const preferred=prompt('Preferred date/time (optional). Example: 15 Dec, 10am','');const budgetText=prompt('Your budget in ₦ (optional). Leave blank if flexible.','');const budget=budgetText&&Number(budgetText)>0?Number(budgetText):null;toast('Sending your service request…');const{error}=await sb.rpc('create_service_request',{p_product_id:productId,p_location:locationText.trim(),p_phone:phone.trim(),p_details:details.trim(),p_preferred_at:preferred?.trim()||null,p_budget:budget});if(error){toast(error.message||'Could not send your request.');return}toast('Service request sent to '+(p.n||'the provider')+'.')}
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
  const g=s=>e.target.closest(s);let x;
  if(x=g('[data-kz-wallet-action]')){const p=walletActions[x.dataset.kzWalletAction];if(!p)return;const m=document.getElementById('kz-wallet-modal');document.getElementById('kz-wallet-modal-title').textContent=p[0];document.getElementById('kz-wallet-modal-copy').textContent=p[1];m?.classList.add('open');return}
  if(x=g('[data-kz-wallet-close]')){document.getElementById('kz-wallet-modal')?.classList.remove('open');return}
+ if(x=g('[data-service-request]')){await requestService(x.dataset.serviceRequest);return}
  if(x=g('[data-chatv]')){openChat(x.dataset.chatv);return}
  if(x=g('[data-chat]')){K.conv=x.dataset.chat;K.name=x.dataset.nm||'';pg='chat';draw();return}
  if(x=g('[data-copy]')){try{await navigator.clipboard.writeText(x.dataset.copy);toast('Account number copied')}catch{toast(x.dataset.copy)}return}
@@ -778,6 +781,8 @@ const byId=id=>P.find(x=>x.id===id);
 const mine=p=>!!(U&&p&&p.v&&p.v===U.id);
 const flash=()=>FLASH.map(byId).filter(Boolean);
 const recs=()=>P.filter(x=>!FLASH.includes(x.id));
+const SERVICE_CATS=["Services & Professionals","Laundry & Dry Cleaning","Electrical Services","Plumbing","Cleaning & Home Care","Repairs & Installation","Beauty & Personal Care","Automotive Services","Tutoring & Education","Events & Photography","Moving & Errands"];
+const isServiceListing=p=>!!p&&SERVICE_CATS.includes(p.c);
 const mapP=(r,rt)=>{const im=Array.isArray(r.images)?r.images:[];return{id:r.id,n:r.name,e:r.emoji||'🛍️',p:r.price,o:r.old_price,c:r.category||'General',d:r.description||'',b:r.brand,s:r.specs||{},variants:r.specs?.__variants||{},v:r.vendor_id,img:im[0]||'',imgs:im,st:r.stock,r:Number(rt?.avg)||0,rn:rt?.n||0,t:Date.parse(r.created_at)||0}};
 /* Clearly labelled visual demo inventory. These are never written to the database or purchasable. */
 const DEMO_PRODUCTS=[
@@ -938,7 +943,7 @@ ${imgs.length>1?`<div class="thumbs">${imgs.map(u=>`<button data-gi="${esc(u)}" 
 <h2 class="sh2">Description</h2><p class="pdesc">${esc(p.d||'No description has been added for this product yet.')}</p>${variantFields.length?`<h2 class="sh2">Choose your options</h2>${variantFields.map(([k,vals],i)=>`<div class="fld"><label for="variant-${i}">${esc(k)}</label><select id="variant-${i}" data-variant="${esc(p.id)}" data-vname="${esc(k)}"><option value="">Choose ${esc(k)}</option>${vals.map(z=>`<option value="${esc(z)}">${esc(z)}</option>`).join('')}</select></div>`).join('')}`:''}
 <h2 class="sh2">Specifications</h2><div class="box"><table class="spec">${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table></div>
 <h2 class="sh2">Reviews</h2><div id="revs"><small>Loading…</small></div>
-<div class="pbar">${p.demo?'<button class="btn" disabled style="flex:1">Demo item · not for sale</button>':mine(p)?'<button class="btn" disabled style="flex:1">This is your own product</button>':`<button class="btn ghost" data-chatv="${p.v}">💬 Chat</button><button class="btn alt" data-add="${p.id}" ${out?'disabled':''}>Add to cart</button><button class="btn" data-buy="${p.id}" ${out?'disabled':''}>Buy now</button>`}</div></div></div>
+<div class="pbar">${p.demo?'<button class="btn" disabled style="flex:1">Demo item · not for sale</button>':mine(p)?'<button class="btn" disabled style="flex:1">Your listing</button>':isServiceListing(p)?`<button class="btn ghost" data-chatv="${p.v}">💬 Ask provider</button><button class="btn" data-service-request="${p.id}">Request this service</button>`:`<button class="btn ghost" data-chatv="${p.v}">💬 Chat</button><button class="btn alt" data-add="${p.id}" ${out?'disabled':''}>Add to cart</button><button class="btn" data-buy="${p.id}" ${out?'disabled':''}>Buy now</button>`}</div></div></div>
 ${rel.length?`<div class="sh"><h2>More in ${esc(p.c)}</h2></div><div class="grid">${rel.map(x=>card(x)).join('')}</div>`:''}`}
 /* ---- account ---- */
 function accountView(){

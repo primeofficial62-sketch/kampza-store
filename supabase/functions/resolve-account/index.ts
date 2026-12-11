@@ -51,7 +51,7 @@ Deno.serve(async (req: Request) => {
 
     if (body?.save === true) {
       const lookup = await fetch(
-        base + "/rest/v1/vendors?user_id=eq." + encodeURIComponent(user.id) + "&select=id,bank_name,account_number,business_name,account_name,bank_code,paystack_subaccount_code",
+        base + "/rest/v1/vendors?user_id=eq." + encodeURIComponent(user.id) + "&select=id,bank_name,account_number,business_name,account_name,phone,bank_code,paystack_subaccount_code,paystack_subaccount_id",
         { headers: { apikey: service, Authorization: "Bearer " + service } },
       );
       if (!lookup.ok) return reply({ error: "vendor_lookup_failed" }, 500);
@@ -71,8 +71,8 @@ Deno.serve(async (req: Request) => {
       const result = await check.json().catch(() => ({}));
       if (!check.ok || !result.status || !result.data?.account_name) return reply({ error: "not_found" }, 422);
       let subaccountCode = vendor.paystack_subaccount_code || null;
-      let subaccountId: number | null = null;
-      if (!subaccountCode || vendor.bank_code !== bank.code) {
+      let subaccountId: number | null = Number(vendor.paystack_subaccount_id) || null;
+      if (!subaccountCode || vendor.bank_code !== bank.code || String(vendor.account_number || '') !== account) {
         const created = await fetch("https://api.paystack.co/subaccount", {
           method: "POST",
           headers: { Authorization: "Bearer " + secret(), "Content-Type": "application/json" },

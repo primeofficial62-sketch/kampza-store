@@ -570,7 +570,7 @@ details:last-child{border-bottom:0}
 details summary{font-size:13px;font-weight:650;cursor:pointer}
 details p{font-size:12px;color:var(--m);line-height:1.6;margin:10px 0 0}
 @media(max-width:380px){.kz-order-overview{gap:6px}.kz-order-overview>div{padding:10px 8px}.kz-order-overview b{font-size:19px}.kz-order-overview small{font-size:8px}}
-.tip-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 12px}.tip-options .opt{border:1px solid var(--b);border-radius:11px;padding:9px 10px;margin:0}.tip-options .opt:has(input:checked){border-color:var(--o);background:#ff76280c}@media(max-width:420px){.tip-options{grid-template-columns:repeat(2,minmax(0,1fr))}}.rider-live-dot{width:22px;height:22px;border-radius:50%;background:#FF7628;border:3px solid #fff;box-shadow:0 0 0 0 #ff762899;animation:kzRiderPulse 1.7s infinite}@keyframes kzRiderPulse{70%{box-shadow:0 0 0 14px #ff762800}100%{box-shadow:0 0 0 0 #ff762800}}.kz-wallet-open{display:block;text-align:right;color:var(--o);font-size:12px;font-weight:800;text-decoration:none;margin:-4px 4px 12px}</style>
+.tip-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 12px}.tip-options .opt{border:1px solid var(--b);border-radius:11px;padding:9px 10px;margin:0}.tip-options .opt:has(input:checked){border-color:var(--o);background:#ff76280c}@media(max-width:420px){.tip-options{grid-template-columns:repeat(2,minmax(0,1fr))}}.rider-live-dot{width:22px;height:22px;border-radius:50%;background:#FF7628;border:3px solid #fff;box-shadow:0 0 0 0 #ff762899;animation:kzRiderPulse 1.7s infinite}@keyframes kzRiderPulse{70%{box-shadow:0 0 0 14px #ff762800}100%{box-shadow:0 0 0 0 #ff762800}}.kz-wallet-open{display:flex;align-items:center;justify-content:center;min-height:46px;width:100%;padding:12px 16px;margin:0 0 14px;border-radius:13px;background:#252525;color:#fff;font-size:13px;font-weight:800;text-decoration:none;text-align:center;box-shadow:0 5px 14px #00000018}.kz-wallet-open:active,.kz-opportunity-button:active{transform:scale(.985)}.kz-opportunity-button{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:8px 12px;border-radius:9px;background:#252525;color:#fff!important;font-size:10px;font-weight:800;line-height:1.2;text-decoration:none;white-space:normal}</style>
 
 <script>
 (function(){
@@ -1708,9 +1708,9 @@ accountView=function(){
   <button data-pg="quotes"><strong>${S.quotes.length}</strong><span>My quotes</span><small>Requests</small></button>
  </div>
  <section class="kz-wallet-strip"><span class="kz-wallet-icon">₦</span><span><small>Available wallet balance</small><b>${fmt(Number(S.wallet?.bal||0))}</b><small>Refunds and wallet credits</small></span></section>
- <a href="/wallet.html" class="kz-wallet-open">Open KAMPZA Wallet →</a>
- <div class="kz-account-opportunities"><a class="vend kz-vendor-card" href="vendor-dashboard.html"><span><b>${vm[0]}</b><small>${vm[1]}</small></span><span class="vgo">${vm[2]} →</span></a>
- <a class="vend kz-vendor-card" href="/delivery-apply.html"><span><b>Become a Delivery Partner</b><small>Deliver orders, track trips and earn on KAMPZA</small></span><span class="vgo">Apply now →</span></a></div>
+ <a href="/wallet.html" class="kz-wallet-open">Open KAMPZA Wallet <span aria-hidden="true">→</span></a>
+ <div class="kz-account-opportunities"><a class="vend kz-vendor-card" href="vendor-dashboard.html"><span><b>${vm[0]}</b><small>${vm[1]}</small></span><span class="vgo kz-opportunity-button">${vm[2]} →</span></a>
+ <a class="vend kz-vendor-card" href="/delivery-apply.html"><span><b>Become a Delivery Partner</b><small>Deliver orders, track trips and earn on KAMPZA</small></span><span class="vgo kz-opportunity-button">Apply now →</span></a></div>
  <div class="kz-account-section"><div class="kz-section-head"><span class="kz-eyebrow">SHOPPING</span><h2>Your activity</h2></div><div class="box kz-account-list">
   ${row('orders','doc','My Orders','Track deliveries, payments and order history')}
   ${row('chats','help','Messages','Chat with vendors and follow up on purchases')}

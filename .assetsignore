@@ -11,3 +11,5 @@ api/
 /package-lock.json
 /vercel.json
 /wrangler.toml
+
+.github/

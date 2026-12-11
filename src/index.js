@@ -121,7 +121,7 @@ async function publicProductImage(request, env) {
 }
 
 
-const ADMIN_TABLES = new Set(["orders","order_items","products","vendors","wallets","wallet_tx","payouts","quotes","reviews","product_ratings","addresses","conversations","messages","promotions","settings","order_events","admin_audit_log","push_subscriptions","delivery_partners","delivery_requests","delivery_assignments","delivery_locations","delivery_events","delivery_ratings","service_requests"]);
+const ADMIN_TABLES = new Set(["orders","order_items","products","vendors","wallets","wallet_tx","payouts","quotes","reviews","product_ratings","addresses","conversations","messages","promotions","settings","order_events","admin_audit_log","push_subscriptions","delivery_partners","delivery_requests","delivery_assignments","delivery_locations","delivery_events","delivery_ratings","service_requests","advertising_campaigns","advertising_events","paystack_payments"]);
 const ADMIN_RPCS = new Set(["admin_worker_users","admin_worker_vendor_directory","admin_worker_list_staff","admin_worker_set_role","admin_worker_adjust_wallet","admin_worker_mark_payout_paid","admin_worker_approve_vendor","admin_worker_overview","admin_worker_deletion_requests","admin_worker_set_deletion_status","admin_clear_orders","admin_set_deletion_request_status","log_admin"]);
 const enc = value => new TextEncoder().encode(value);
 const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");

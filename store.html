@@ -1111,12 +1111,17 @@ function nav(){const n=cartCount();
  else if(sub&&tab==='home'){const[t,it]=listItems();h=listView(t,it)}
  else h=tab==='home'?home():tab==='cats'?catsView():tab==='wish'?wishView():tab==='cart'?cartView():tab==='account'?accountView():notifsView();
  $('#app').innerHTML=h;
+ restoreStoreDraft();
  document.body.classList.toggle('inchat',pg==='chat'&&!q.trim());
  if(prod&&byId(prod)&&!byId(prod).demo&&!q.trim()&&!pg)loadReviews(prod);
  if(pg==='checkout'&&!q.trim()){gpsInit();addrMode()}else if(pg==='track'&&!q.trim())trackLoad();else if(!q.trim()&&KX.hooks[pg])KX.hooks[pg]();
  if(tab==='home'&&!sub&&!pg&&!prod&&!q.trim())start()}
-const snap=()=>({tab,sub,pg,prod,tc:TC});
-function draw(h=true){nav();view();scrollTo(0,0);try{U&&localStorage.setItem('kz_nav_'+U.id,JSON.stringify(snap()))}catch{}if(h){const t=snap();if(JSON.stringify(history.state)!==JSON.stringify(t))history.pushState(t,'')}}
+const snap=()=>({tab,sub,pg,prod,tc:TC,q});
+const storeDraftKey=()=>U?'kz_progress_'+U.id+'_'+[tab,sub||'',pg||'',prod||''].join('_'):null;
+function captureStoreDraft(){const key=storeDraftKey();if(!key)return;try{const fields=[...document.querySelectorAll('#app input[id],#app textarea[id],#app select[id]')].filter(e=>!['password','file','hidden'].includes(e.type)&&!/(pin|otp|password|card|cvv|cvc)/i.test(e.id)).map(e=>({id:e.id,type:e.type,value:e.value,checked:e.type==='checkbox'||e.type==='radio'?e.checked:undefined}));sessionStorage.setItem(key,JSON.stringify(fields))}catch{}}
+function restoreStoreDraft(){const key=storeDraftKey();if(!key)return;try{const fields=JSON.parse(sessionStorage.getItem(key)||'[]');for(const f of fields){const e=document.getElementById(f.id);if(!e||!document.querySelector('#app').contains(e))continue;if(f.type==='checkbox'||f.type==='radio')e.checked=!!f.checked;else if(e.type!=='file'&&e.type!=='password')e.value=f.value??''}}catch{}}
+let STORE_RESTORE_SCROLL=null;
+function draw(h=true){captureStoreDraft();nav();view();if(STORE_RESTORE_SCROLL!==null){const y=STORE_RESTORE_SCROLL;STORE_RESTORE_SCROLL=null;requestAnimationFrame(()=>scrollTo(0,y))}else scrollTo(0,0);try{if(U){localStorage.setItem('kz_nav_'+U.id,JSON.stringify(snap()));sessionStorage.setItem('kz_last_nav_'+U.id,JSON.stringify(snap()))}}catch{}if(h){const t=snap();if(JSON.stringify(history.state)!==JSON.stringify(t))history.pushState(t,'')}}
 function go2(t,s=null){tab=t;sub=s;pg=null;prod=null;q='';$('#q').value='';draw()}
 
 /* ================= EVENTS ================= */
@@ -1128,7 +1133,10 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){$('#mic').hidden=false;$('#mic').onclick=()=>{const r=new SR();r.lang='en-NG';r.onresult=e=>{const t=e.results[0][0].transcript;$('#q').value=t;q=t;view()};try{r.start();toast('Listening…')}catch{}}}
 $('#sf').onsubmit=e=>{e.preventDefault();$('#q').blur()};
 let searchTimer=null;
-$('#q').addEventListener('input',e=>{q=e.target.value;clearTimeout(searchTimer);searchTimer=setTimeout(()=>{view();if(!q.trim())nav()},110)});
+$('#q').addEventListener('input',e=>{q=e.target.value;try{if(U)sessionStorage.setItem('kz_last_nav_'+U.id,JSON.stringify(snap()))}catch{}clearTimeout(searchTimer);searchTimer=setTimeout(()=>{view();if(!q.trim())nav()},110)});
+document.addEventListener('input',e=>{if(e.target.closest('#app'))captureStoreDraft()});
+document.addEventListener('change',e=>{if(e.target.closest('#app'))captureStoreDraft()});
+addEventListener('pagehide',()=>{try{if(U){captureStoreDraft();sessionStorage.setItem('kz_scroll_'+U.id,String(scrollY));sessionStorage.setItem('kz_last_nav_'+U.id,JSON.stringify(snap()))}}catch{}});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(searchTimer);view();$('#q').blur()}});
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.e){i.replaceWith(Object.assign(document.createElement('span'),{textContent:i.dataset.e}))}},true);
 
@@ -1346,7 +1354,8 @@ async function boot(){
  U={id:u.id,email:u.email,verified:!!u.email_confirmed_at,
   name:md.full_name||md.name||(u.email||'').split('@')[0],
   phone:u.phone||md.phone||'',avatar:md.avatar_url||md.picture||'',meta:md};
- loadState();try{const nv=jget('kz_nav_'+U.id,null);if(nv){tab=nv.tab||'home';sub=nv.sub||null;pg=(nv.pg==='pay'||nv.pg==='chat'||nv.pg==='notif')?null:(nv.pg||null);prod=nv.prod||null;TC=nv.tc||null}}catch{}try{if(new URLSearchParams(location.search).get('msgs')){tab='account';pg='chats';prod=null;sub=null}}catch{}history.replaceState({root:1},'');showPage();draw();await Promise.all([loadCatalog(),loadServer(),loadVendor()]);live();msgWatch()}
+ loadState();try{const nv=jget('kz_nav_'+U.id,null);if(nv){tab=nv.tab||'home';sub=nv.sub||null;pg=(nv.pg==='pay'||nv.pg==='chat'||nv.pg==='notif')?null:(nv.pg||null);prod=nv.prod||null;TC=nv.tc||null;q=nv.q||''}}catch{}
+try{const pv=JSON.parse(sessionStorage.getItem('kz_last_nav_'+U.id)||'null');if(pv){tab=pv.tab||tab;sub=pv.sub??sub;pg=pv.pg??pg;prod=pv.prod??prod;TC=pv.tc??TC;q=pv.q??q}if(q)$('#q').value=q;const sy=sessionStorage.getItem('kz_scroll_'+U.id);if(sy!==null)STORE_RESTORE_SCROLL=Number(sy)||0}catch{}try{if(new URLSearchParams(location.search).get('msgs')){tab='account';pg='chats';prod=null;sub=null}}catch{}history.replaceState({root:1},'');showPage();draw();await Promise.all([loadCatalog(),loadServer(),loadVendor()]);live();msgWatch()}
  live();msgWatch();welcome()
 /* Only an explicit in-app Log Out redirects away. Token/network events never force a logout screen. */
 sb?.auth.onAuthStateChange((ev,ses)=>{if(ses?.access_token)TOKEN=ses.access_token;

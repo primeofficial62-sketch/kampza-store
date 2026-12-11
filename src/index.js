@@ -57,13 +57,13 @@ async function uploadUrl(request, env) {
   }
 
   let prefix;
-  if (purpose === "product") {
+  if (purpose === "product" || purpose === "store-profile") {
     const vendors = await userRows(env,
       `vendors?user_id=eq.${encodeURIComponent(auth.user.id)}&status=eq.approved&select=user_id&limit=1`, auth.token);
     if (!Array.isArray(vendors) || vendors.length === 0) {
-      return fail("Only approved vendors can upload product images.", 403);
+      return fail("Only approved vendors can upload images.", 403);
     }
-    prefix = `products/${auth.user.id}/`;
+    prefix = purpose === "store-profile" ? `store-profiles/${auth.user.id}/` : `products/${auth.user.id}/`;
   } else if (purpose === "chat") {
     if (typeof conversationId !== "string" || !conversationId || conversationId.length > 100) {
       return fail("Invalid conversation.", 400);
@@ -111,7 +111,7 @@ async function downloadUrl(request, env) {
 async function publicProductImage(request, env) {
   if (request.method !== "GET") return fail("GET only", 405);
   const key = new URL(request.url).searchParams.get("key") || "";
-  if (!key.startsWith("products/") || key.includes("..") || key.length > 500) {
+  if ((!key.startsWith("products/") && !key.startsWith("store-profiles/")) || key.includes("..") || key.length > 500) {
     return fail("Not found.", 404);
   }
   const { bucket, client } = b2Client(env);

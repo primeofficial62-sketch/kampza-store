@@ -758,10 +758,14 @@ const SLIDES=[
  ['BEAUTY EDIT','Your routine, elevated with fresh finds.','✨','#f08a45','https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1400&q=85'],
  ['WORK & STUDY','Make every focused moment count.','💻','#e87935','https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1400&q=85'],
  ['KITCHEN FAVOURITES','Smart essentials for everyday moments.','🍽️','#b94f1d','https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1400&q=85'],
+ ['FRESH GROCERIES','Fresh foodstuffs and everyday essentials, delivered.','🥬','#4b8b45','https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1400&q=85'],
+ ['ORDER YOUR FAVOURITE MEALS','Discover restaurants, homemade meals and delicious food.','🍲','#bd5426','https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1400&q=85'],
+ ['SNACKS & SWEET TREATS','Small chops, bakery treats, snacks and refreshing drinks.','🍩','#d66b28','https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=1400&q=85'],
+ ['BOOK A TRUSTED PROFESSIONAL','Find laundry, repairs, cleaning and local experts.','🧰','#d66b28','https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1400&q=85'],
  ['CARRY IT WELL','Bags and accessories for wherever life goes.','👜','#f07831','https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1400&q=85'],
  ['FRESH SPACE','Bring a little calm into your space.','🪴','#d96a28','https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85'],
 ];
-const CATS=[['Electronics','💻','💻📱🎧'],['Fashion','👕','👕👟👜'],['Home & Living','🏠','🛋️🪴💡'],['Beauty','💄','💄🧴🪞'],['Appliances','🧺','🍳🥤🔌'],['Groceries','🛒','🥦🍅🫒'],['Sports & Outdoors','⚽','⚽👟🏋️'],['Books & Stationery','📚','📚✏️🎒']];
+const CATS=[['Electronics','💻','💻📱🎧'],['Fashion','👕','👕👟👜'],['Home & Living','🏠','🛋️🪴💡'],['Beauty','💄','💄🧴🪞'],['Appliances','🧺','🍳🥤🔌'],['Groceries & Foodstuffs','🛒','🥦🍅🫒'],['Cooked Food & Restaurants','🍲','🍛🍔🍕'],['Snacks & Drinks','🍿','🍩🥤🍫'],['Sports & Outdoors','⚽','⚽👟🏋️'],['Books & Stationery','📚','📚✏️🎒'],['Automotive','🚗','🚘🔧🛞'],['Pets & Animal Supplies','🐾','🐶🐱🦴'],['Services & Professionals','🧰','🧺🔌🧹']];
 let AV=[],P=[],FLASH=[],BEST=[],VSPOT=[],FEE=500,LOADED=false,SORT='new',INSTOCK=false,ADDR=[],LASTSIG='',PLACING=false;
 let CKEY=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
 const STEPS=['processing','packed','shipped','delivered'],cap=t=>t?t[0].toUpperCase()+t.slice(1):'';
@@ -904,7 +908,7 @@ const skel=n=>`<div class="grid">${Array(n).fill('<div class="sk"></div>').join(
 function home(){
  const fl=flash(),rc=recs(),SL=heroSlides(),wishCats=[...new Set(P.filter(p=>S.wish.includes(p.id)).map(p=>p.c))],topPicks=P.filter(p=>!p.demo&&p.st!==0).sort((a,b)=>(wishCats.includes(b.c)?2:0)+(b.r||0)*.15-(wishCats.includes(a.c)?2:0)-(a.r||0)*.15).slice(0,6),bestSellers=BEST.map(id=>byId(id)).filter(Boolean).slice(0,6),newArrivals=P.filter(p=>!p.demo).sort((a,b)=>b.t-a.t).slice(0,6),spotlights=VSPOT.slice(0,6);N=SL.length;
  return `<div class="hero" id="hero" aria-roledescription="carousel" aria-label="Campaigns"><div class="track" id="track">${SL.join('')}</div></div>
-<div class="cats">${CATS.map(c=>`<button class="cat" data-cat="${esc(c[0])}"><i><svg viewBox="0 0 24 24">${CI[c[0]]||''}</svg></i><span>${esc(c[0])}</span></button>`).join('')}</div>`
+<div class="cats">${CATS.map(c=>`<button class="cat" data-cat="${esc(c[0])}"><i aria-hidden="true">${c[1]}</i><span>${esc(c[0])}</span></button>`).join('')}</div>`
  +(!LOADED?`<div class="sh"><h2>Loading products…</h2></div>${skel(4)}`
  :!P.length?empty('🛍️','No products yet. Our vendors are getting set up. Check back soon.')
  :(fl.length?`<div class="sh"><h2>Flash Deals</h2><a data-list="flash">View All →</a></div><div class="grid">${fl.map(p=>card(p)).join('')}</div>`:'')
@@ -912,7 +916,7 @@ function home(){
 function listView(title,items){
  const it=(INSTOCK?items.filter(p=>p.st!==0):items.slice()).sort({low:(a,b)=>a.p-b.p,high:(a,b)=>b.p-a.p,top:(a,b)=>b.r-a.r,new:(a,b)=>b.t-a.t}[SORT]);
  return `<div class="top"><h1>${title}</h1>${q?'':'<button class="btn ghost" data-back>← Back</button>'}</div><div class="bar"><select id="sort" aria-label="Sort products">${[['new','Newest'],['low','Price: low to high'],['high','Price: high to low'],['top','Top rated']].map(o=>`<option value="${o[0]}" ${SORT===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><label class="chk"><input type="checkbox" id="stk" ${INSTOCK?'checked':''}>In stock only</label><small>${it.length} items</small></div>${it.length?`<div class="grid">${it.map(p=>card(p)).join('')}</div>`:empty('🔎',q?'No products match your search.':LOADED?'No products here yet. Check back soon.':'Loading…')}`}
- function catsView(){return `<div class="top"><h1>Categories</h1></div><p class="sub">Explore our wide range of products</p><div class="cgrid">${CATS.map(c=>{const n=P.filter(p=>p.c===c[0]).length;return `<button class="ccard" data-cat="${esc(c[0])}"><div class="im" aria-hidden="true">${c[2]}</div><div class="ft"><span><b>${esc(c[0])}</b>${n?`<small class="cnt">${n.toLocaleString()} item${n==1?'':'s'}</small>`:'<small>Explore</small>'}</span><span class="cv">›</span></div></button>`}).join('')}</div>`}
+ function catsView(){return `<div class="top"><h1>Categories</h1></div><p class="sub">Shop products, discover food and groceries, or find a professional service.</p><div class="cgrid">${CATS.map(c=>{const n=P.filter(p=>p.c===c[0]).length;return `<button class="ccard" data-cat="${esc(c[0])}"><div class="im" aria-hidden="true">${c[2]}</div><div class="ft"><span><b>${esc(c[0])}</b>${n?`<small class="cnt">${n.toLocaleString()} item${n==1?'':'s'}</small>`:'<small>Explore</small>'}</span><span class="cv">›</span></div></button>`}).join('')}</div>`}
 function wishView(){const it=S.wish.map(byId).filter(Boolean);return `<div class="top"><h1>Wishlist</h1></div>${it.length?`<div class="grid">${it.map(p=>card(p)).join('')}</div>`:empty('🤍','Tap the heart on any product to save it here.')}`}
 function cartView(){
  const ids=Object.keys(S.cart).filter(id=>byId(id)&&!byId(id).demo);

@@ -45,7 +45,7 @@ returns void language plpgsql security definer set search_path=pg_catalog,public
 begin
  if auth.uid() is null then raise exception 'Authentication required'; end if;
  if p_status not in ('accepted','scheduled','in_progress','completed','declined') then raise exception 'Invalid service request status'; end if;
- update public.service_requests set status=p_status,provider_note=left(coalesce(p_provider_note,''),1000),updated_at=now()
+ update public.service_requests set status=p_status,provider_note=case when p_provider_note is null then provider_note else left(p_provider_note,1000) end,updated_at=now()
  where id=p_request_id and vendor_id=auth.uid() and status not in ('completed','declined','cancelled');
  if not found then raise exception 'Service request not found or no longer updateable'; end if;
 end $$;

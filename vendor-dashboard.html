@@ -734,10 +734,12 @@ const setItem=async(x,id,st,okMsg)=>{x.disabled=true;const{error}=await sb.rpc('
   a.p_account_name=RES.name;
   BUSY=true;x.disabled=true;x.textContent='Saving…';
   const{error}=await sb.rpc('vendor_update_profile',a);
-  if(!error){try{await sb.functions.invoke('resolve-account',{body:{save:true}})}catch{}}
   BUSY=false;x.disabled=false;x.textContent='Save changes';
   if(error){toast(error.message);return}
-  V=await loadVendor()||V;toast('Profile updated');draw();return}
+  const{data:bankSetup,error:bankError}=await sb.functions.invoke('resolve-account',{body:{save:true}});
+  V=await loadVendor()||V;
+  if(bankError||!bankSetup?.ok||!bankSetup?.subaccount_created){toast('Profile saved, but Paystack payout setup did not finish. Recheck your bank details and try again.');draw();return}
+  toast('Profile updated. Paystack payout account connected.');draw();return}
  if(x=g(e,'[data-apply]')){
   if(BUSY)return;
   const a={p_business_name:val('a_n'),p_category:val('a_c'),p_vendor_type:val('a_type')||'product',p_location:val('a_l'),p_description:val('a_d'),p_phone:val('a_p'),p_bank_name:val('a_b'),p_account_number:val('a_a'),p_account_name:val('a_m')};
@@ -752,8 +754,10 @@ const setItem=async(x,id,st,okMsg)=>{x.disabled=true;const{error}=await sb.rpc('
   BUSY=true;x.disabled=true;x.textContent='Submitting…';
   const{error}=await sb.rpc('apply_vendor',a);BUSY=false;
   if(error){toast(error.message);x.disabled=false;x.textContent='Submit application';return}
-  try{await sb.functions.invoke('resolve-account',{body:{save:true}})}catch{}
-  V=await loadVendor();toast('Application submitted');V?enter():boot();return}
+  const{data:bankSetup,error:bankError}=await sb.functions.invoke('resolve-account',{body:{save:true}});
+  V=await loadVendor();
+  if(bankError||!bankSetup?.ok||!bankSetup?.subaccount_created){toast('Application saved, but Paystack payout setup is incomplete. Contact support before selling.');V?enter():boot();return}
+  toast('Application submitted. Paystack payout account connected.');V?enter():boot();return}
  if(x=g(e,'[data-saveprod]')){
   if(BUSY)return;
   const name=val('f_n'),price=Math.floor(Number(val('f_p'))),stock=Math.floor(Number(val('f_s')));

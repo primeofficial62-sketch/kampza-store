@@ -1778,6 +1778,13 @@ function kz7TickDeals(){document.querySelectorAll('[data-deal-end]').forEach(el=
 setInterval(kz7TickDeals,30000);
 
 
+/* Demo catalogue showcase: keep the homepage populated while vendors are onboarding. */
+const kzDemoBaseHome=home;
+home=function(){
+ const base=kzDemoBaseHome();
+ const picks=DEMO_PRODUCTS.filter(p=>!p.demoService).slice(0,8);
+ return base+`<section class="kz-demo-showcase"><div class="sh"><span><h2>Explore KAMPZA Demo Products</h2><small>Sample listings across our marketplace categories</small></span><a data-go="cats">All categories →</a></div><div class="grid">${picks.map(p=>card(p)).join('')}</div></section>`;
+};
 /* Premium motion helpers: restrained, mobile-safe and reduced-motion aware. */
 const kzMotionReduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let kzMotionObserver=null;

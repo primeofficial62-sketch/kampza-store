@@ -1710,7 +1710,7 @@ accountView=function(){
  const vm={approved:['Vendor Dashboard','Your seller workspace is ready','Open dashboard'],pending:['Vendor Application','Your application is being reviewed','View status'],rejected:['Vendor Application','Review feedback and submit again','Review application'],suspended:['Vendor Dashboard','Your seller access is currently paused','Get support']}[VS]||['Start selling on KAMPZA','Open your own shop and reach more customers','Become a vendor'];
  const initials=(U.name||'K').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
  return `<div class="kz-account-shell">
- <div class="kz-account-heading"><div><span class="kz-eyebrow">MY KAMPZA</span><h1>Your account</h1><p>Everything you need, all in one place.</p></div><img src="/kampza-logo-2.png" alt="KAMPZA"></div>
+ <div class="kz-account-heading"><div><span class="kz-eyebrow">MY KAMPZA</span><h1>Your account</h1><p>Everything you need, all in one place.</p></div></div>
  <section class="kz-account-hero">
   <div class="kz-account-person"><span class="av">${U.avatar?`<img src="${esc(U.avatar)}" alt="">`:esc(initials||'K')}</span><span class="pm"><b>${esc(U.name||'KAMPZA Customer')}</b><small>${esc(U.email||'')}</small><span class="badge ${U.verified?'gr':'no'}">${U.verified?'✓ Verified account':'Email not verified'}</span></span><button class="pen" data-pg="info" aria-label="Edit profile">${ic('pen')}</button></div>
   <div class="kz-account-member"><span>Welcome back</span><b>Your KAMPZA journey continues here.</b></div>

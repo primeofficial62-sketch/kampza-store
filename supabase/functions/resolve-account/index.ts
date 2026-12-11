@@ -51,7 +51,7 @@ Deno.serve(async (req: Request) => {
 
     if (body?.save === true) {
       const lookup = await fetch(
-        base + "/rest/v1/vendors?user_id=eq." + encodeURIComponent(user.id) + "&select=id,bank_name,account_number",
+        base + "/rest/v1/vendors?user_id=eq." + encodeURIComponent(user.id) + "&select=id,bank_name,account_number,business_name,account_name,bank_code,paystack_subaccount_code",
         { headers: { apikey: service, Authorization: "Bearer " + service } },
       );
       if (!lookup.ok) return reply({ error: "vendor_lookup_failed" }, 500);
@@ -70,19 +70,41 @@ Deno.serve(async (req: Request) => {
       );
       const result = await check.json().catch(() => ({}));
       if (!check.ok || !result.status || !result.data?.account_name) return reply({ error: "not_found" }, 422);
+      let subaccountCode = vendor.paystack_subaccount_code || null;
+      let subaccountId: number | null = null;
+      if (!subaccountCode || vendor.bank_code !== bank.code) {
+        const created = await fetch("https://api.paystack.co/subaccount", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + secret(), "Content-Type": "application/json" },
+          body: JSON.stringify({
+            business_name: String(vendor.business_name || "KAMPZA Vendor").slice(0, 100),
+            settlement_bank: bank.code, account_number: account, percentage_charge: 0,
+            primary_contact_email: String(user.email || ""),
+            primary_contact_name: String(result.data.account_name || vendor.business_name || "Vendor").slice(0, 100),
+            primary_contact_phone: String(vendor.phone || "").slice(0, 30),
+            metadata: JSON.stringify({ kampza_vendor_user_id: user.id }),
+          }),
+        });
+        const createdData = await created.json().catch(() => ({}));
+        if (!created.ok || !createdData.status || !createdData.data?.subaccount_code) {
+          console.error("Paystack subaccount creation failed", createdData);
+          return reply({ error: createdData.message || "subaccount_creation_failed" }, 502);
+        }
+        subaccountCode = createdData.data.subaccount_code;
+        subaccountId = Number(createdData.data.id) || null;
+      }
       const update = await fetch(base + "/rest/v1/vendors?user_id=eq." + encodeURIComponent(user.id), {
         method: "PATCH",
-        headers: {
-          apikey: service, Authorization: "Bearer " + service,
-          "Content-Type": "application/json", Prefer: "return=minimal",
-        },
+        headers: { apikey: service, Authorization: "Bearer " + service, "Content-Type": "application/json", Prefer: "return=minimal" },
         body: JSON.stringify({
           bank_name: bank.name, bank_code: bank.code, account_name: result.data.account_name,
           payout_verified: true, payout_verified_at: new Date().toISOString(),
+          paystack_subaccount_code: subaccountCode, paystack_subaccount_id: subaccountId,
+          paystack_subaccount_created_at: new Date().toISOString(), paystack_subaccount_status: "active",
         }),
       });
       if (!update.ok) return reply({ error: "vendor_update_failed" }, 500);
-      return reply({ ok: true, account_name: result.data.account_name });
+      return reply({ ok: true, account_name: result.data.account_name, subaccount_created: true });
     }
 
     const bankName = String(body?.bank || "").trim();

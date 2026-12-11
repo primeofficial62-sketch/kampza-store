@@ -1,0 +1,17 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
+const env=(k:string)=>Deno.env.get(k)||"";const enc=(s:string)=>new TextEncoder().encode(s);
+async function sig(secret:string,raw:string){const key=await crypto.subtle.importKey("raw",enc(secret),{name:"HMAC",hash:"SHA-512"},false,["sign"]);const b=new Uint8Array(await crypto.subtle.sign("HMAC",key,enc(raw)));return [...b].map(x=>x.toString(16).padStart(2,"0")).join("");}
+async function request(path:string,method="GET",body?:unknown){return fetch(env("SUPABASE_URL")+"/rest/v1/"+path,{method,headers:{apikey:env("SUPABASE_SERVICE_ROLE_KEY"),Authorization:"Bearer "+env("SUPABASE_SERVICE_ROLE_KEY"),"Content-Type":"application/json",Prefer:"return=minimal"},body:body===undefined?undefined:JSON.stringify(body)});}
+Deno.serve(async(req:Request)=>{
+ if(req.method!=="POST")return json({error:"POST only"},405);const secret=env("PAYSTACK_SECRET_KEY");if(!secret||!env("SUPABASE_URL")||!env("SUPABASE_SERVICE_ROLE_KEY"))return json({error:"Webhook not configured"},503);
+ const raw=await req.text(),given=req.headers.get("x-paystack-signature")||"",expected=await sig(secret,raw);if(given.length!==expected.length)return json({error:"Invalid signature"},401);let diff=0;for(let i=0;i<expected.length;i++)diff|=expected.charCodeAt(i)^given.charCodeAt(i);if(diff!==0)return json({error:"Invalid signature"},401);
+ let event:any;try{event=JSON.parse(raw)}catch{return json({error:"Invalid JSON"},400)}if(event.event!=="charge.success")return json({received:true});
+ const tx=event.data||{},ref=String(tx.reference||"");if(!ref||tx.status!=="success"||tx.currency!=="NGN")return json({received:true});
+ const pr=await request("paystack_payments?reference=eq."+encodeURIComponent(ref)+"&select=id,order_id,buyer_id,amount,status");const payments=await pr.json().catch(()=>[]);if(!pr.ok||!Array.isArray(payments)||!payments.length)return json({error:"Payment reference not found"},404);
+ const p=payments[0];if(Math.round(Number(p.amount)*100)!==Number(tx.amount))return json({error:"Amount mismatch"},400);
+ const or=await request("orders?id=eq."+encodeURIComponent(p.order_id)+"&select=id,code,buyer_id,paid");const orders=await or.json().catch(()=>[]);if(!or.ok||!Array.isArray(orders)||!orders.length)return json({error:"Order not found"},404);const o=orders[0];
+ if(String(tx.metadata?.order_code||"")!==String(o.code)||String(tx.metadata?.buyer_id||"")!==String(o.buyer_id))return json({error:"Metadata mismatch"},400);
+ if(!o.paid){const a=await request("orders?id=eq."+encodeURIComponent(o.id),"PATCH",{paid:true,payment_status:"success",payment_paid_at:new Date().toISOString(),updated_at:new Date().toISOString()});if(!a.ok)return json({error:"Order payment update failed"},500);const b=await request("order_items?order_id=eq."+encodeURIComponent(o.id),"PATCH",{pay_status:"paid"});if(!b.ok)return json({error:"Order item payment update failed"},500);}
+ await request("paystack_payments?reference=eq."+encodeURIComponent(ref),"PATCH",{status:"success",gateway_response:tx,paid_at:new Date().toISOString(),updated_at:new Date().toISOString()});return json({received:true});
+});

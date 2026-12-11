@@ -843,7 +843,7 @@ async function loadServer(){
    try{const{error:pushError}=await sb.functions.invoke('send-push',{body:{orderCode:x.id,event:T,message:M}});if(pushError)console.warn('KAMPZA order push failed:',pushError)}catch(pushErr){console.warn('KAMPZA order push failed:',pushErr)}
   }S.seen[x.id]=sg}
   store();badges();nav();
-  const sg=JSON.stringify([S.orders,S.wallet,S.quotes,ADDR]);
+  const sg=JSON.stringify([S.orders,S.wallet,S.quotes,S.serviceRequests,ADDR]);
   if(sg!==LASTSIG){LASTSIG=sg;if(!['checkout','quotes','info','security','delete','pay','chat','chats'].includes(pg)&&!document.activeElement?.matches?.('input,textarea,select'))view()}
  }catch(err){console.error(err)}}
 async function loadReviews(id){

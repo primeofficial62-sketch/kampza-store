@@ -13,6 +13,9 @@ Create one function per file (folder name → file renamed to `index.ts`):
 | `notify` | notify.ts | `supabase functions deploy notify` |
 | `kampza-ai` | kampza-ai.ts | `supabase functions deploy kampza-ai` |
 | `paystack-verify` | paystack-verify.ts | `supabase functions deploy paystack-verify` |
+| `paystack-checkout` | `supabase/functions/paystack-checkout/index.ts` | `supabase functions deploy paystack-checkout` |
+| `resolve-account` | `supabase/functions/resolve-account/index.ts` | `supabase functions deploy resolve-account` |
+| `paystack-webhook` | `supabase/functions/paystack-webhook/index.ts` | `supabase functions deploy paystack-webhook --no-verify-jwt` |
 | `paystack-webhook` | paystack-webhook.ts | `supabase functions deploy paystack-webhook --no-verify-jwt` |
 
 Secrets:

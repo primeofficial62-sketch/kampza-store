@@ -789,11 +789,11 @@ const DEMO_PRODUCTS=[{"id":"demo-kz-001","name":"Bluetooth Earbuds","emoji":"�
 async function loadCatalog(){
  P=DEMO_PRODUCTS.slice();
  if(sb)try{
-  const[a,c,pm,bs,vs]=await Promise.all([sb.from('products').select('id,name,emoji,price,old_price,category,description,brand,specs,vendor_id,images,stock,created_at').eq('active',true).order('created_at',{ascending:false}),sb.from('settings').select('delivery_fee,service_fee').maybeSingle(),sb.rpc('active_promos'),sb.rpc('homepage_best_sellers'),sb.from('vendors').select('user_id,business_name,category,location,store_image_url').eq('status','approved').limit(12)]);
+  const[a,c,pm,bs,vs,ads]=await Promise.all([sb.from('products').select('id,name,emoji,price,old_price,category,description,brand,specs,vendor_id,images,stock,created_at').eq('active',true).order('created_at',{ascending:false}),sb.from('settings').select('delivery_fee,service_fee').maybeSingle(),sb.rpc('active_promos'),sb.rpc('homepage_best_sellers'),sb.from('vendors').select('user_id,business_name,category,location,store_image_url').eq('status','approved').limit(12),sb.from('advertising_campaigns').select('id,title,headline,description,image_url,destination_url,campaign_type,starts_at,ends_at,display_order').eq('active',true).lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString()).order('display_order',{ascending:true}).limit(8)]);
   if(a.error)throw a.error;
   P=a.data.map(r=>mapP(r,null)).concat(DEMO_PRODUCTS);
   {const ids=P.filter(p=>!p.demo).map(p=>p.id);const{data:ratings}=await sb.from('product_ratings').select('product_id,avg,n').in('product_id',ids);const rt=Object.fromEntries((ratings||[]).map(x=>[x.product_id,x]));P.forEach(p=>{if(!p.demo){p.r=Number(rt[p.id]?.avg)||0;p.rn=rt[p.id]?.n||0}})}
-  KX.promos(P,pm.data);setPromos(pm.data);if(c.data){FEE=Number(c.data.delivery_fee)||0;SERVICE_FEE=Number(c.data.service_fee??100)}
+  KX.promos(P,pm.data);setPromos(pm.data);ADS=Array.isArray(ads.data)?ads.data:[];if(c.data){FEE=Number(c.data.delivery_fee)||0;SERVICE_FEE=Number(c.data.service_fee??100)}
   try{const r=await sb.rpc('approved_vendor_ids');AV=Array.isArray(r.data)?r.data:[]}catch{}
   FLASH=P.filter(x=>x.o>x.p).sort((x,y)=>y.o/y.p-x.o/x.p).slice(0,6).map(x=>x.id);BEST=Array.isArray(bs.data)?bs.data.map(x=>x.product_id):[];VSPOT=Array.isArray(vs.data)?vs.data:[];
   for(const id of Object.keys(S.cart))if(!byId(id)||mine(byId(id)) )delete S.cart[id];store();nav();
@@ -881,11 +881,14 @@ const cartTotal=()=>Object.entries(S.cart).reduce((a,[id,n])=>a+(byId(id)?.p||0)
 /* ================= VIEWS ================= */
 const slide=s=>`<section class="sl" style="--hero-image:url('${s[4]}')"><span class="t">${s[0]}</span><h2>${s[1]}</h2><span class="em" aria-hidden="true">${s[2]}</span><button class="btn" data-list="all">Shop Now →</button></section>`;
 /* ---- promo slides (controlled from the admin panel) ---- */
-let PROMO=[];
+let PROMO=[],ADS=[],AD_SESSION='';
 const setPromos=d=>{PROMO=(d||[]).filter(r=>r.base_price>0&&r.promo_price<r.base_price).map(r=>({pid:r.product_id,price:r.promo_price,old:r.base_price,pct:Math.round((1-r.promo_price/r.base_price)*100),end:Date.parse(r.ends_at),hl:r.headline}))};
 const promoSlide=m=>{const p=byId(m.pid);if(!p)return'';const d=Math.ceil((m.end-Date.now())/864e5);if(d<=0)return'';
  return `<section class="sl pr-sl" style="--a:var(--o);background:#252525"><span class="t">🔥 ${m.pct}% OFF · ${d<=1?'Ends today':d+' days left'}</span><h2>${esc(m.hl||p.n)}</h2><div class="pp"><b>${fmt(m.price)}</b><s>${fmt(m.old)}</s></div><span class="em" aria-hidden="true">${p.img?`<img src="${esc(p.img)}" data-e="${esc(p.e)}" alt="">`:esc(p.e)}</span><button class="btn" data-open="${p.id}">Buy now →</button></section>`};
-const heroSlides=()=>[...PROMO.map(promoSlide).filter(Boolean),...SLIDES.map(slide)];
+const safeAdUrl=value=>{try{const u=new URL(String(value||''),location.origin);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}};
+const advertSlide=ad=>{const image=safeAdUrl(ad.image_url),url=safeAdUrl(ad.destination_url);return `<section class="sl ad-sl" data-ad-id="${esc(ad.id)}" style="--hero-image:url('${esc(image)}')"><span class="t">${ad.campaign_type==='sponsored'?'SPONSORED':'KAMPZA FEATURE'}</span><h2>${esc(ad.headline||ad.title)}</h2><span class="em" aria-hidden="true"></span><button class="btn" data-ad-click="${esc(ad.id)}" data-url="${esc(url)}">${esc(ad.destination_url?'Explore now':'Discover')}</button></section>`};
+const heroSlides=()=>[...PROMO.map(promoSlide).filter(Boolean),...ADS.map(advertSlide),...SLIDES.map(slide)];
+async function recordAdEvent(id,type){if(!sb||!id)return;try{if(!AD_SESSION){AD_SESSION=sessionStorage.getItem('kz_ad_session')||crypto.randomUUID();sessionStorage.setItem('kz_ad_session',AD_SESSION)}await sb.from('advertising_events').insert({campaign_id:id,event_type:type,session_key:AD_SESSION})}catch(e){console.warn('Ad metric could not be recorded',e)}}
  function card(p,showAdd=true){
  const d=p.o&&p.o>p.p?Math.round((1-p.p/p.o)*100):0,out=p.st===0;
  return `<article class="card" data-open="${p.id}">${d?`<span class="disc">-${d}%</span>`:''}<button class="hb ${S.wish.includes(p.id)?'on':''}" data-w="${p.id}" aria-label="Wishlist ${esc(p.n)}" aria-pressed="${S.wish.includes(p.id)}">${heart}</button><div class="pimg">${p.img?`<img src="${esc(p.img)}" data-e="${esc(p.e)}" alt="${esc(p.n)}" loading="lazy" decoding="async" fetchpriority="low">`:esc(p.e)}</div><h3>${esc(p.n)}</h3>${p.demo?'<small class="demo-tag">DEMO · NOT FOR SALE</small>':''}<div class="meta">${vbadge(p.v)}${p.r?`<span class="rt">${p.r} <i>★</i></span>`:''}</div><div class="foot"><div class="pr">${fmt(p.p)}${d?`<span class="old">${fmt(p.o)}</span>`:''}</div>${showAdd?(p.demoService?`<button class="btn" data-open="${p.id}">View service</button>`:mine(p)?'<button class="btn" disabled>Your listing</button>':isServiceListing(p)?`<button class="btn" data-open="${p.id}">View service</button>`:`<button class="btn" data-add="${p.id}" ${out?'disabled':''}>${out?'Out of stock':cartI+'Add to Cart'}</button>`):''}</div></article>`}
@@ -1129,7 +1132,7 @@ document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.d
 
 document.addEventListener('click',async e=>{
  const g=s=>e.target.closest(s);let x;
- if(x=g('[data-push-enable]')){await enableKampzaPush();return}
+ if(x=g('[data-push-enable]')){await enableKampzaPush();return}\n if(x=g('[data-ad-click]')){const id=x.dataset.adClick,url=safeAdUrl(x.dataset.url);recordAdEvent(id,'click');if(url)location.assign(url);return}
  if(x=g('[data-w]')){const k=x.dataset.w,on=!S.wish.includes(k);S.wish=on?[...S.wish,k]:S.wish.filter(i=>i!==k);store();
   document.querySelectorAll(`[data-w="${k}"]`).forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   toast(on?'Saved to wishlist':'Removed from wishlist');if(tab==='wish'&&!q.trim()&&!sub)view();return}

@@ -1,10 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
-const env=(k:string)=>Deno.env.get(k)||"";const enc=(s:string)=>new TextEncoder().encode(s);
+const env=(k:string)=>Deno.env.get(k)||"";const paystackSecret=()=>{const key=env("PAYSTACK_TEST_KEY");return key.startsWith("sk_test_")?key:"";};const enc=(s:string)=>new TextEncoder().encode(s);
 async function sig(secret:string,raw:string){const key=await crypto.subtle.importKey("raw",enc(secret),{name:"HMAC",hash:"SHA-512"},false,["sign"]);const b=new Uint8Array(await crypto.subtle.sign("HMAC",key,enc(raw)));return [...b].map(x=>x.toString(16).padStart(2,"0")).join("");}
 async function request(path:string,method="GET",body?:unknown){return fetch(env("SUPABASE_URL")+"/rest/v1/"+path,{method,headers:{apikey:env("SUPABASE_SERVICE_ROLE_KEY"),Authorization:"Bearer "+env("SUPABASE_SERVICE_ROLE_KEY"),"Content-Type":"application/json",Prefer:"return=minimal"},body:body===undefined?undefined:JSON.stringify(body)});}
 Deno.serve(async(req:Request)=>{
- if(req.method!=="POST")return json({error:"POST only"},405);const secret=env("PAYSTACK_SECRET_KEY");if(!secret||!env("SUPABASE_URL")||!env("SUPABASE_SERVICE_ROLE_KEY"))return json({error:"Webhook not configured"},503);
+ if(req.method!=="POST")return json({error:"POST only"},405);const secret=paystackSecret();if(!secret||!env("SUPABASE_URL")||!env("SUPABASE_SERVICE_ROLE_KEY"))return json({error:"Webhook not configured"},503);
  const raw=await req.text(),given=req.headers.get("x-paystack-signature")||"",expected=await sig(secret,raw);if(given.length!==expected.length)return json({error:"Invalid signature"},401);let diff=0;for(let i=0;i<expected.length;i++)diff|=expected.charCodeAt(i)^given.charCodeAt(i);if(diff!==0)return json({error:"Invalid signature"},401);
  let event:any;try{event=JSON.parse(raw)}catch{return json({error:"Invalid JSON"},400)}if(event.event!=="charge.success")return json({received:true});
  const tx=event.data||{},ref=String(tx.reference||"");if(!ref||tx.status!=="success"||tx.currency!=="NGN")return json({received:true});

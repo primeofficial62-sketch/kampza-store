@@ -154,15 +154,29 @@ let UID=null,UPHONE='',V=null,tab='home',CHAT_ID=null,CHAT_CHANNEL=null,CHAT_SEE
 
 /* ---------- Nigerian banks + automatic account-name verification (same service as signup: resolve-account) ---------- */
 const FALLBACK_BANKS=['9 Payment Service Bank (9PSB)','Access Bank','Citibank Nigeria','Ecobank Nigeria','Fidelity Bank','First Bank of Nigeria','First City Monument Bank (FCMB)','Globus Bank','Guaranty Trust Bank (GTBank)','Heritage Bank','Jaiz Bank','Keystone Bank','Kuda Microfinance Bank','Lotus Bank','Moniepoint MFB','OPay','PalmPay','Parallex Bank','Polaris Bank','Premium Trust Bank','Providus Bank','Stanbic IBTC Bank','Standard Chartered Bank','Sterling Bank','SunTrust Bank','Taj Bank','Titan Trust Bank','Union Bank of Nigeria','United Bank for Africa (UBA)','Unity Bank','VFD Microfinance Bank','Wema Bank','Zenith Bank'];
-let BANKS=FALLBACK_BANKS.slice(),BANKS_OK=false,RES={key:'',name:'',ok:false},VID=0;
+let BANKS=FALLBACK_BANKS.slice(),BANKS_OK=false,BANKS_LOADING=null,RES={key:'',name:'',ok:false},VID=0;
 const bankOpts=cur=>{const l=BANKS.includes(cur)||!cur?BANKS:[cur,...BANKS];return `<option value="">Select your bank</option>`+l.map(b=>`<option value="${esc(b)}" ${b===cur?'selected':''}>${esc(b)}</option>`).join('')};
+/* Load the same complete Paystack bank catalogue used by signup. The first
+   request can finish before the application form exists, so always populate
+   selects after the form has been rendered too. */
 async function loadBanks(){
- if(BANKS_OK)return;
- try{
-  const{data}=await sb.functions.invoke('resolve-account',{body:{banks:true}});
-  if(Array.isArray(data?.banks)&&data.banks.length){BANKS=data.banks;BANKS_OK=true}
- }catch{}
- ['a_b','p_b'].forEach(id=>{const s=$('#'+id);if(s)s.innerHTML=bankOpts(s.value)})}
+ if(!BANKS_OK&&!BANKS_LOADING){
+  BANKS_LOADING=(async()=>{
+   try{
+    const{data,error}=await sb.functions.invoke('resolve-account',{body:{banks:true}});
+    if(!error&&Array.isArray(data?.banks)&&data.banks.length>=20){BANKS=data.banks;BANKS_OK=true}
+   }catch(e){console.warn('KAMPZA bank list unavailable; using fallback list',e)}
+   finally{BANKS_LOADING=null}
+  })();
+ }
+ if(BANKS_LOADING)await BANKS_LOADING;
+ ['a_b','p_b'].forEach(id=>{
+  const s=$('#'+id);if(!s)return;
+  const selected=s.value;
+  s.innerHTML=bankOpts(selected);
+  if(selected)s.value=selected;
+ });
+}
 const bst=(p,m,c='',retry=false)=>{const e=$('#'+p+'_s');if(!e)return;e.className='bst '+c;e.innerHTML=`<span>${esc(m)}</span>${retry?`<button class="btn ghost sm" data-bretry="${p}">Verify again</button>`:''}`};
 async function errCode(error,data){if(data&&data.error)return data.error;try{return(await error.context.json()).error||'provider'}catch{return'provider'}}
 async function bverify(p){
@@ -247,6 +261,8 @@ function applyForm(p={}){
 <div class="bst" id="a_s">Choose your bank and enter your 10-digit account number</div>
 <label class="chk"><input type="checkbox" id="a_t"><span>I agree to the KAMPZA vendor terms and the commission on each sale.</span></label>
 <button class="btn full" data-apply>Submit application</button>`;scrollTo(0,0);
+ /* Ensure the complete bank list is applied to this newly-created form. */
+ loadBanks();
  if(p.bank_name&&/^\d{10}$/.test(p.account_number||''))bverify('a')}
 
 /* ---------- data ---------- */

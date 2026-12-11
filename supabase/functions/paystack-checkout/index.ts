@@ -2,10 +2,11 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 const env=(k:string)=>Deno.env.get(k)||"";
+const paystackSecret=()=>{const key=env("PAYSTACK_TEST_KEY");return key.startsWith("sk_test_")?key:"";};
 const headers=()=>({apikey:env("SUPABASE_SERVICE_ROLE_KEY"),Authorization:"Bearer "+env("SUPABASE_SERVICE_ROLE_KEY"),"Content-Type":"application/json"});
 async function rest(path:string,init:RequestInit={}){return fetch(env("SUPABASE_URL")+"/rest/v1/"+path,{...init,headers:{...headers(),...(init.headers||{})}})}
 async function user(req:Request){const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");if(!token)return null;const r=await fetch(env("SUPABASE_URL")+"/auth/v1/user",{headers:{apikey:env("SUPABASE_ANON_KEY"),Authorization:"Bearer "+token}});return r.ok?await r.json():null}
-async function verify(reference:string){const r=await fetch("https://api.paystack.co/transaction/verify/"+encodeURIComponent(reference),{headers:{Authorization:"Bearer "+env("PAYSTACK_SECRET_KEY")}});const j=await r.json().catch(()=>({}));if(!r.ok||!j.status||!j.data)throw new Error("Paystack could not verify this payment.");return j.data}
+async function verify(reference:string){const r=await fetch("https://api.paystack.co/transaction/verify/"+encodeURIComponent(reference),{headers:{Authorization:"Bearer "+paystackSecret()}});const j=await r.json().catch(()=>({}));if(!r.ok||!j.status||!j.data)throw new Error("Paystack could not verify this payment.");return j.data}
 async function markPaid(reference:string,tx:any){
  const p=await rest("paystack_payments?reference=eq."+encodeURIComponent(reference)+"&select=id,order_id,buyer_id,amount,status");const ps=await p.json().catch(()=>[]);if(!p.ok||!Array.isArray(ps)||!ps.length)throw new Error("Payment reference was not found.");
  const payment=ps[0];const o=await rest("orders?id=eq."+encodeURIComponent(payment.order_id)+"&select=id,code,buyer_id,total,paid");const os=await o.json().catch(()=>[]);if(!o.ok||!Array.isArray(os)||!os.length)throw new Error("Order was not found.");const order=os[0];
@@ -16,7 +17,7 @@ async function markPaid(reference:string,tx:any){
 }
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});if(req.method!=="POST")return reply({error:"POST only"},405);
- if(!env("SUPABASE_URL")||!env("SUPABASE_SERVICE_ROLE_KEY")||!env("SUPABASE_ANON_KEY")||!env("PAYSTACK_SECRET_KEY"))return reply({error:"Paystack checkout is not configured on the server."},503);
+ if(!env("SUPABASE_URL")||!env("SUPABASE_SERVICE_ROLE_KEY")||!env("SUPABASE_ANON_KEY")||!paystackSecret())return reply({error:"Paystack checkout is not configured on the server."},503);
  const u=await user(req);if(!u?.id)return reply({error:"Sign in required."},401);let body:any;try{body=await req.json()}catch{return reply({error:"Invalid request."},400)}
  try{
   if(body.action==="verify"){const ref=String(body.reference||"").trim();if(!ref||ref.length>120)return reply({error:"Invalid payment reference."},400);const own=await rest("paystack_payments?reference=eq."+encodeURIComponent(ref)+"&buyer_id=eq."+encodeURIComponent(u.id)+"&select=reference");const rows=await own.json().catch(()=>[]);if(!own.ok||!Array.isArray(rows)||!rows.length)return reply({error:"Payment does not belong to this account."},403);return reply(await markPaid(ref,await verify(ref)));}
@@ -38,7 +39,7 @@ Deno.serve(async(req:Request)=>{
   const op=await rest("orders?id=eq."+encodeURIComponent(order.id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({paystack_reference:reference,payment_status:"pending",updated_at:new Date().toISOString()})});if(!op.ok)return reply({error:"Could not attach payment reference."},500);
   const site=env("SITE_URL")||"https://kampza-store.pages.dev";
   const payload={email:String(u.email||""),amount,currency:"NGN",reference,callback_url:site.replace(/\/$/,"")+"/store.html?paystack=return",metadata:{order_id:order.id,order_code:order.code,buyer_id:u.id,kampza_service_fee:Number(order.service_fee||0),split_vendor_count:subaccounts.length},split:{name:"KAMPZA "+order.code,type:"flat",currency:"NGN",bearer_type:"account",subaccounts}};
-  const init=await fetch("https://api.paystack.co/transaction/initialize",{method:"POST",headers:{Authorization:"Bearer "+env("PAYSTACK_SECRET_KEY"),"Content-Type":"application/json"},body:JSON.stringify(payload)});const result=await init.json().catch(()=>({}));
+  const init=await fetch("https://api.paystack.co/transaction/initialize",{method:"POST",headers:{Authorization:"Bearer "+paystackSecret(),"Content-Type":"application/json"},body:JSON.stringify(payload)});const result=await init.json().catch(()=>({}));
   if(!init.ok||!result.status||!result.data?.authorization_url){await rest("paystack_payments?reference=eq."+encodeURIComponent(reference),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"failed",gateway_response:result})});return reply({error:result.message||"Paystack could not initialize payment."},502);}
   const savedUrl=await rest("paystack_payments?reference=eq."+encodeURIComponent(reference),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({authorization_url:result.data.authorization_url,updated_at:new Date().toISOString()})});if(!savedUrl.ok)return reply({error:"Paystack started checkout but KAMPZA could not save the checkout session. Contact support before retrying."},500);
   return reply({ok:true,authorization_url:result.data.authorization_url,reference,amount:order.total});

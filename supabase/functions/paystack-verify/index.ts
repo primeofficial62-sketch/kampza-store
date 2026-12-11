@@ -18,7 +18,7 @@ Deno.serve(async (req: Request) => {
   const base = Deno.env.get("SUPABASE_URL") || "";
   const anon = Deno.env.get("SUPABASE_ANON_KEY") || "";
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-  const paystackSecret = Deno.env.get("PAYSTACK_SECRET_KEY") || "";
+  const paystackSecret = Deno.env.get("PAYSTACK_TEST_KEY") || "";
   if (!base || !anon || !service || !paystackSecret) {
     return reply({ ok: false, error: "payment_verification_not_configured" }, 503);
   }

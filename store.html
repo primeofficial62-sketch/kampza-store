@@ -1355,7 +1355,7 @@ async function boot(){
   name:md.full_name||md.name||(u.email||'').split('@')[0],
   phone:u.phone||md.phone||'',avatar:md.avatar_url||md.picture||'',meta:md};
  loadState();try{const nv=jget('kz_nav_'+U.id,null);if(nv){tab=nv.tab||'home';sub=nv.sub||null;pg=(nv.pg==='pay'||nv.pg==='chat'||nv.pg==='notif')?null:(nv.pg||null);prod=nv.prod||null;TC=nv.tc||null;q=nv.q||''}}catch{}
-try{const pv=JSON.parse(sessionStorage.getItem('kz_last_nav_'+U.id)||'null');if(pv){tab=pv.tab||tab;sub=pv.sub??sub;pg=pv.pg??pg;prod=pv.prod??prod;TC=pv.tc??TC;q=pv.q??q}if(q)$('#q').value=q;const sy=sessionStorage.getItem('kz_scroll_'+U.id);if(sy!==null)STORE_RESTORE_SCROLL=Number(sy)||0}catch{}try{if(new URLSearchParams(location.search).get('msgs')){tab='account';pg='chats';prod=null;sub=null}}catch{}history.replaceState({root:1},'');showPage();draw();await Promise.all([loadCatalog(),loadServer(),loadVendor()]);live();msgWatch()}
+try{const pv=JSON.parse(sessionStorage.getItem('kz_last_nav_'+U.id)||'null');if(pv){tab=pv.tab||tab;sub=pv.sub??sub;pg=(pv.pg==='pay'||pv.pg==='chat'||pv.pg==='notif')?null:(pv.pg??pg);prod=pv.prod??prod;TC=pv.tc??TC;q=pv.q??q}if(q)$('#q').value=q;const sy=sessionStorage.getItem('kz_scroll_'+U.id);if(sy!==null)STORE_RESTORE_SCROLL=Number(sy)||0}catch{}try{if(new URLSearchParams(location.search).get('msgs')){tab='account';pg='chats';prod=null;sub=null}}catch{}history.replaceState({root:1},'');showPage();draw();await Promise.all([loadCatalog(),loadServer(),loadVendor()]);live();msgWatch()}
  live();msgWatch();welcome()
 /* Only an explicit in-app Log Out redirects away. Token/network events never force a logout screen. */
 sb?.auth.onAuthStateChange((ev,ses)=>{if(ses?.access_token)TOKEN=ses.access_token;

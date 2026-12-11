@@ -14,6 +14,7 @@ html,body{max-width:100%;overflow-x:clip}
 body{font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--c);background:var(--bg);padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:25}
 body.menu{overflow:hidden}
+body.vendor-application header,body.vendor-application .dr{display:none!important}body.vendor-application{padding-top:env(safe-area-inset-top,0px)}
 h1,h2,h3{font-family:Sora,sans-serif}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 img{max-width:100%;display:block}
@@ -215,6 +216,7 @@ async function boot(){
  if(!v){applyForm();return}
  enter()}
 function enter(){
+ document.body.classList.remove('vendor-application','menu');
  $('#hn').textContent=V.business_name;$('#hs').textContent=cap(V.status)+' vendor';
  if(V.status==='pending'){gate('Application under review','Thanks for applying, '+V.business_name+'. An admin is reviewing your application. Your dashboard unlocks automatically once it is approved.','wait');return}
  if(V.status==='rejected'){const reason=V.rejection_reason?`<div class="warn bad" style="text-align:left"><b>Reason from KAMPZA</b><p style="margin-top:5px">${esc(V.rejection_reason)}</p></div>`:'<div class="warn" style="text-align:left">No specific reason was added. You can still update your details and resubmit.</div>';gate('Application not approved',`Your application for ${V.business_name} was not approved. Review the feedback below, correct the details, and submit it again.`, 'bad',`${reason}<button class="btn" data-reapply>Update &amp; reapply</button> <a class="btn ghost" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Hello KAMPZA support, I need help with my vendor application.')}">Contact support</a> `);return}
@@ -222,11 +224,13 @@ function enter(){
  document.body.classList.remove('chk');$('#mb').hidden=false;$('#rb').hidden=false;$('#hb').hidden=true;draw();refresh();
  if(!window._poll)window._poll=setInterval(()=>{if(!document.hidden&&!EDIT&&V?.status==='approved')refresh()},60000)}
 function gate(t,m,kind,extra=''){
+ document.body.classList.remove('vendor-application','menu');
  document.body.classList.remove('chk');$('#mb').hidden=true;$('#hb').hidden=false;$('#hn').textContent=V?V.business_name:'Vendor dashboard';
  $('#app').innerHTML=`<div class="soon"><b>${kind==='bad'?'⛔':kind==='wait'?'⏳':'ℹ️'}</b><h2 style="color:var(--c)">${esc(t)}</h2><p style="margin:8px 0 16px">${esc(m)}</p>${extra}${kind==='wait'?`<button class="btn ghost" data-check>Check status</button> `:''}<a class="btn ghost" href="${STORE_URL}">Back to store</a></div>`;scrollTo(0,0)}
 
 /* ---------- vendor application ---------- */
 function applyForm(p={}){
+ document.body.classList.add('vendor-application');document.body.classList.remove('menu');
  document.body.classList.remove('chk');$('#mb').hidden=true;$('#hb').hidden=false;$('#hn').textContent='Become a vendor';$('#hs').textContent='Apply to sell on KAMPZA';
  RES={key:'',name:'',ok:false};
  $('#app').innerHTML=`<div class="top"><h1>Vendor application</h1></div>

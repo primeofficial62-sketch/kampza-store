@@ -54,20 +54,21 @@ th,td{border-bottom-color:#eee}
 <script>
 const groups=[
 {group:'OVERVIEW',items:[['dashboard','▦','Dashboard']]},
-{group:'MARKETPLACE',items:[['orders','▤','Orders'],['order_items','▧','Order items'],['products','◇','Products'],['vendors','♙','Vendors'],['delivery_operations','⌖','Delivery Operations'],['quotes','◷','Quote requests'],['reviews','☆','Product reviews'],['product_ratings','✧','Ratings']]},
+{group:'MARKETPLACE',items:[['orders','▤','Orders'],['order_items','▧','Order items'],['products','◇','Products'],['vendors','♙','Vendors'],['service_requests','🧰','Service requests'],['delivery_operations','⌖','Delivery Operations'],['quotes','◷','Quote requests'],['reviews','☆','Product reviews'],['product_ratings','✧','Ratings']]},
 {group:'CUSTOMERS',items:[['customers','♧','Customers'],['addresses','⌖','Addresses'],['deletion_requests','⊘','Deletion requests']]},
 {group:'SUPPORT',items:[['conversations','☷','Conversations'],['messages','✉','Messages']]},
 {group:'FINANCE',items:[['payouts','⇧','Payouts'],['wallets','◈','Wallet balances'],['wallet_tx','⇄','Wallet transactions']]},
 {group:'GROWTH & MERCHANDISING',items:[['promotions','◇','Promotions'],['settings','⚙','Store settings']]},
 {group:'SYSTEM MONITORING',items:[['push_subscriptions','⌁','Push devices'],['order_events','⌁','Order timeline'],['admin_audit_log','◉','Audit history'],['staff','♜','Staff & permissions'],['system_health','✓','System health']]}
 ];
-const tableMap={orders:'orders',order_items:'order_items',products:'products',vendors:'vendors',quotes:'quotes',reviews:'reviews',product_ratings:'product_ratings',addresses:'addresses',conversations:'conversations',messages:'messages',payouts:'payouts',wallets:'wallets',wallet_tx:'wallet_tx',promotions:'promotions',settings:'settings',admin_audit_log:'admin_audit_log',order_events:'order_events',push_subscriptions:'push_subscriptions'};
+const tableMap={orders:'orders',order_items:'order_items',products:'products',vendors:'vendors',service_requests:'service_requests',quotes:'quotes',reviews:'reviews',product_ratings:'product_ratings',addresses:'addresses',conversations:'conversations',messages:'messages',payouts:'payouts',wallets:'wallets',wallet_tx:'wallet_tx',promotions:'promotions',settings:'settings',admin_audit_log:'admin_audit_log',order_events:'order_events',push_subscriptions:'push_subscriptions'};
 const presets={
 orders:'id,code,buyer_id,phone,address,delivery_address,subtotal,delivery_fee,total,paid,status,pay_method,created_at,updated_at',
 order_items:'id,order_id,buyer_id,vendor_id,product_id,name,price,qty,variant,payout,status,pay_status,payment_receipt,created_at',
 products:'id,name,brand,description,price,old_price,stock,active,category,vendor_id,specs,images,created_at',
 vendors:'id,user_id,business_name,vendor_type,category,location,phone,status,rejection_reason,payout_verified,bank_name,account_number,account_name,wallet_setup_status,wallet_pin_set_at,wallet_activated_at,created_at',
 quotes:'id,user_id,item,qty,budget,status,reply_price,reply_note,created_at',
+service_requests:'id,customer_id,vendor_id,product_id,service_name,customer_phone,location,details,preferred_at,budget,status,provider_note,created_at,updated_at',
 reviews:'id,product_id,user_id,rating,comment,created_at',
 product_ratings:'product_id,avg,n,updated_at',
 addresses:'id,user_id,label,campus,hostel,address,phone,is_default,created_at',

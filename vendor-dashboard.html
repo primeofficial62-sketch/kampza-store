@@ -455,6 +455,18 @@ function payV(){
 /* profile */
 function profV(){
  return `<div class="top"><h1>Store profile</h1></div>
+<div class="box" style="margin-bottom:14px">
+ <b>Store profile image</b>
+ <p class="muted" style="font-size:12px;margin:4px 0 10px">Add your store logo or a clear business photo. This appears on your KAMPZA seller spotlight.</p>
+ <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+  <div id="store-image-preview" style="width:88px;height:88px;border-radius:16px;background:var(--g);border:1px solid var(--b);overflow:hidden;display:grid;place-items:center;font-size:30px">${V.store_image_url?`<img src="${esc(V.store_image_url)}" alt="Store profile image" style="width:100%;height:100%;object-fit:cover">`:'🏪'}</div>
+  <div style="flex:1;min-width:150px">
+   <input id="store-image-file" type="file" accept="image/png,image/jpeg,image/webp" style="width:100%">
+   <small class="muted" style="display:block;margin-top:5px">JPG, PNG or WebP · maximum 5 MB</small>
+   ${V.store_image_url?'<button class="btn ghost sm" type="button" data-remove-store-image style="margin-top:8px">Remove image</button>':''}
+  </div>
+ </div>
+</div>
 <div class="fld"><label for="p_n">Business / store name</label><input id="p_n" maxlength="60" value="${esc(V.business_name)}"></div>
 <div class="fld"><label for="p_c">Category</label><select id="p_c">${[...new Set([V.category,...CATS])].map(c=>`<option ${V.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
 <div class="fld"><label for="p_l">Location</label><input id="p_l" maxlength="120" value="${esc(V.location||'')}"></div>
@@ -480,6 +492,27 @@ function helpV(){
 <div class="box faq"><details><summary>How do I hide a product?</summary><p>Open Products and tap Hide. You can show it again any time without losing its details.</p></details></div>
 <div class="box faq"><details><summary>How do I get verified?</summary><p>Choose your bank and enter your account number in Store profile. Your account name is checked automatically.</p></details></div>`}
 
+/* Store profile image: stored in the vendor's own Backblaze B2 folder. */
+async function uploadStoreImage(file){
+ if(!file)return;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('Choose a JPG, PNG or WebP image.');return}
+ if(file.size>5*1024*1024){toast('Store image must be under 5 MB.');return}
+ const input=$('#store-image-file');if(input)input.disabled=true;
+ toast('Uploading store image…');
+ try{
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session?.access_token)throw new Error('Please sign in again.');
+  const prep=await fetch('/api/b2-upload',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({purpose:'store-profile',contentType:file.type,size:file.size})});
+  const j=await prep.json();if(!prep.ok||!j.uploadUrl||!j.fileKey)throw new Error(j.error||'Could not prepare upload.');
+  const put=await fetch(j.uploadUrl,{method:'PUT',headers:{'Content-Type':file.type},body:file});
+  if(!put.ok)throw new Error('Image upload failed ('+put.status+').');
+  const imageUrl='/api/b2-public?key='+encodeURIComponent(j.fileKey);
+  const{error}=await sb.rpc('vendor_update_store_image',{p_image_url:imageUrl});
+  if(error)throw error;
+  V=await loadVendor()||V;toast('Store profile image updated.');view();
+ }catch(err){toast('Could not update image: '+(err.message||'Please try again.'))}
+ finally{const el=$('#store-image-file');if(el)el.disabled=false}
+}
 /* ---------- actions ---------- */
 const g=(e,s)=>e.target.closest(s);
 async function upload(files){
@@ -501,6 +534,7 @@ async function upload(files){
  const el=$('#imgs');if(el)el.innerHTML=imgHtml()}
 document.addEventListener('change',e=>{
  if(e.target.id==='file'){upload(e.target.files);e.target.value=''}
+ if(e.target.id==='store-image-file'){uploadStoreImage(e.target.files?.[0]);e.target.value=''}
  if(e.target.id==='p_b')bverify('p')});
 document.addEventListener('input',e=>{
  if(e.target.id==='pq'){PQ=e.target.value;fillP()}
@@ -518,6 +552,12 @@ document.addEventListener('click',async e=>{
   if(g(e,'[data-chat-back]')){closeVendorChat();return}
   if(g(e,'[data-chat-send]')){await sendVendorChat();return}
   if(g(e,'[data-chat-refresh]')){await loadChats();return}
+ if(g(e,'[data-remove-store-image]')){
+  const b=e.target.closest('[data-remove-store-image]');if(b)b.disabled=true;
+  const{error}=await sb.rpc('vendor_update_store_image',{p_image_url:null});
+  if(error){toast(error.message||'Could not remove image.');if(b)b.disabled=false;return}
+  V=await loadVendor()||V;toast('Store profile image removed.');view();return
+ }
  if(g(e,'[data-logout]')){closeMenu();await sb.auth.signOut();location.replace(AUTH_URL);return}
  if(x=g(e,'[data-t]')){if(tab==='messages'&&CHAT_CHANNEL){try{sb.removeChannel(CHAT_CHANNEL)}catch{}CHAT_CHANNEL=null;CHAT_ID=null}tab=x.dataset.t;EDIT=null;closeMenu();draw();return}
  if(x=g(e,'[data-of]')){OF=x.dataset.of;view();return}

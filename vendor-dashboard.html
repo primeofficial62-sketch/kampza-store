@@ -22,7 +22,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .wrap{width:100%;max-width:900px;margin:0 auto;padding:0 var(--pad)}
 header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:20;padding:8px 0;border-bottom:1px solid var(--b)}
 .hrow{display:flex;align-items:center;gap:10px}
-.hrow .ttl{flex:1;min-width:0}.brandmark{width:34px;height:34px;object-fit:contain;flex:none}
+.hrow{justify-content:center;text-align:center}.hrow .ttl{flex:1;min-width:0;text-align:center}.hrow #mb{position:absolute;left:var(--pad)}
 .hrow b{font:700 17px Sora;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hrow small{color:var(--m);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ib{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--g);position:relative;flex:none}
@@ -118,7 +118,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 #vchatbody img{display:block;max-width:220px;max-height:220px;object-fit:contain;border-radius:10px;margin:6px 0}
 #vchatroom .cbar{display:flex;gap:8px;margin-top:10px}
 #vchatinput{min-width:0;flex:1}
-</style>
+.tabs.order-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible;width:100%}.tabs.order-tabs button{width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2;padding:10px 6px;border-radius:12px;font-size:12px}.vendor-overview-heading{margin:22px 0 18px;text-align:center;padding:18px 12px 20px;border:1px solid var(--b);border-radius:18px;background:linear-gradient(180deg,#fff7f1,#fff)}.vendor-overview-heading small{color:var(--o);font-weight:800;letter-spacing:1.8px;font-size:10px}.vendor-overview-heading h1{font-size:25px;line-height:1.2;margin:7px 0 5px;overflow-wrap:anywhere}.vendor-overview-heading p{font-size:12px;color:var(--m)}@media(min-width:560px){.tabs.order-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs.order-tabs button{font-size:13px}}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192-1.png">
@@ -128,7 +128,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <body class="chk">
 <header><div class="wrap hrow">
  <button class="ib" id="mb" aria-label="Open menu" hidden></button>
- <img class="brandmark" src="/kampza-logo-2.png" alt="KAMPZA">
+ 
  <div class="ttl"><b id="hn">Vendor dashboard</b><small id="hs">KAMPZA</small></div>
 </div></header>
 <main class="wrap" id="app"><div style="padding-top:16px"><div class="sk"></div><div class="sk"></div></div></main>
@@ -147,7 +147,7 @@ const STEPS=['processing','packed','shipped','delivered'];
 const CATS=['All / Multiple categories','Electronics','Fashion','Home & Living','Beauty','Appliances','Groceries','Sports & Outdoors','Books & Stationery','Food & Snacks','Services','Other'];
 const IC={chat:'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z',menu:'M4 6h16M4 12h16M4 18h16',close:'M6 6l12 12M18 6L6 18',home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',orders:'M9 4h6v3H9zM7 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M8 12h8M8 16h5',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',wallet:'M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14.5h2',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 17h.01',store:'M4 9l1-5h14l1 5M4 9v11h16V9M4 9a3 3 0 0 0 5.3 1.9A3 3 0 0 0 12 12a3 3 0 0 0 2.7-1.1A3 3 0 0 0 20 9M10 20v-5h4v5',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',plus:'M12 5v14M5 12h14'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
-const PAGES={home:['Overview','home'],messages:['Messages','chat'],products:['Products','box'],orders:['Orders','orders'],analytics:['Analytics','chart'],reviews:['Reviews','star'],payouts:['Payouts','wallet'],profile:['Store profile','user'],help:['Help & support','help']};
+const PAGES={home:['Overview','home'],products:['Products','box'],orders:['Orders','orders'],analytics:['Analytics','chart'],reviews:['Reviews','star'],payouts:['Payouts','wallet'],profile:['Store profile','user'],help:['Help & support','help']};
 let UID=null,UPHONE='',V=null,tab='home',CHAT_ID=null,CHAT_CHANNEL=null,CHAT_SEEN=new Set(),BAL={earned:0,paid:0,pending:0,available:0},PR=[],ITEMS=[],ORD={},PAY=[],REV=[],EDIT=null,OF='open',OQ='',PF='all',PQ='',AR=7,BUSY=false,REFRESHING=false,IMGS=[];
 
 /* ---------- Nigerian banks + automatic account-name verification (same service as signup: resolve-account) ---------- */
@@ -310,7 +310,7 @@ async function refresh(){
   const ids=[...new Set(ITEMS.map(x=>x.order_id))];
   ORD={};if(ids.length){const{data}=await sb.from('orders').select('id,code,pay_method,paid,phone,address,delivery_address,created_at,status').in('id',ids);if(data)ORD=Object.fromEntries(data.map(o=>[o.id,o]))}
   if(PR.length){const{data}=await sb.from('reviews').select('*').in('product_id',PR.map(x=>x.id)).order('created_at',{ascending:false}).limit(100);if(data)REV=data}
-  side();if(tab!=='messages'&&!EDIT&&!document.activeElement?.matches('input,textarea,select'))view()
+  side();if(!EDIT&&!document.activeElement?.matches('input,textarea,select'))view()
  }catch(e){console.error(e);toast('Could not refresh. Check your connection.')}
  finally{REFRESHING=false;if(refreshButton)refreshButton.disabled=false;}}
 
@@ -324,12 +324,12 @@ const pname=id=>PR.find(p=>p.id===id)?.name||'Product';
 
 /* ---------- views ---------- */
 function draw(){side();$('#hn').textContent=PAGES[tab][0];$('#hs').textContent=V.business_name;view();scrollTo(0,0)}
-function view(){const f={home:homeV,messages:messagesV,products:EDIT?formV:prodV,orders:ordV,analytics:anaV,reviews:revV,payouts:payV,profile:profV,help:helpV}[tab];$('#app').innerHTML=f();if(tab==='products'&&!EDIT)fillP();if(tab==='orders')fillO();if(tab==='profile')initProf();if(tab==='messages')loadChats()}
+function view(){const f={home:homeV,products:EDIT?formV:prodV,orders:ordV,analytics:anaV,reviews:revV,payouts:payV,profile:profV,help:helpV}[tab];$('#app').innerHTML=f();if(tab==='products'&&!EDIT)fillP();if(tab==='orders')fillO();if(tab==='profile')initProf()}
 const empty=(i,m)=>`<div class="soon"><b>${i}</b>${m}</div>`;
 const money=i=>i.price*i.qty;
 function homeV(){
  const low=PR.filter(p=>p.active&&p.stock<=3),days=series(7),mx=Math.max(1,...days.map(d=>d.v)),wk=days.reduce((a,d)=>a+d.v,0);
- return `<div class="top"><h1>Hi, ${esc(V.business_name)}</h1></div>
+ return `<div class="vendor-overview-heading"><small>STORE OVERVIEW</small><h1>${esc(V.business_name)}</h1><p>Your KAMPZA business at a glance</p></div>
 <div class="stats"><div class="stat hl"><small>Available to withdraw</small><b>${fmt(BAL.available)}</b></div><div class="stat"><small>Total earned</small><b>${fmt(BAL.earned)}</b></div><div class="stat"><small>Open items</small><b>${openItems().length}</b></div><div class="stat"><small>Products</small><b>${PR.length}</b></div></div>
 <div class="qa"><button data-new>${ic('plus')}Add product</button><button data-t="orders">${ic('orders')}View orders</button><button data-t="payouts">${ic('wallet')}Withdraw</button></div>
 ${!V.payout_verified?`<div class="warn">Your bank details are not verified yet, so payouts are on hold. Contact KAMPZA support to get verified.</div>`:''}
@@ -343,14 +343,14 @@ function prodV(){
 function fillP(){
  const q=PQ.toLowerCase();
  const l=PR.filter(p=>(!q||(p.name+' '+(p.category||'')+' '+(p.brand||'')).toLowerCase().includes(q))&&({all:1,live:p.active,hidden:!p.active,low:p.stock>0&&p.stock<=3,out:p.stock===0}[PF]));
- $('#plist').innerHTML=l.length?l.map(p=>`<div class="box"><div class="prow"><div class="pth">${p.images?.[0]?`<img src="${esc(p.images[0])}" alt="">`:esc(p.emoji||'🛍️')}</div><div class="pmid"><b>${esc(p.name)}</b><span>${fmt(p.price)}${p.old_price&&p.old_price>p.price?` <small style="text-decoration:line-through">${fmt(p.old_price)}</small>`:''}</span><small>${esc(p.category||'General')} · ${p.stock} in stock</small></div><span class="st ${p.active?'ok':'no'}">${p.active?'Live':'Hidden'}</span></div><div class="acts"><button class="btn ghost sm" data-edit="${p.id}">Edit</button><button class="btn ghost sm" data-tog="${p.id}">${p.active?'Hide':'Show'}</button><button class="btn ghost sm" data-stk="${p.id}">Set stock</button><button class="btn ghost sm" data-dup="${p.id}">Duplicate</button><button class="btn ghost sm" style="color:#b42318" data-del="${p.id}">Delete</button></div></div>`).join(''):empty('🛍️',PR.length?'No products match.':'No products yet. Add your first one.')}
+ $('#plist').innerHTML=l.length?l.map(p=>`<div class="box"><div class="prow"><div class="pth">${p.images?.[0]?`<img src="${esc(p.images[0])}" alt="">`:esc(p.emoji||'🛍️')}</div><div class="pmid"><b>${esc(p.name)}</b><span>${fmt(p.price)}</span><small>${esc(p.category||'General')} · ${p.stock} in stock</small></div><span class="st ${p.active?'ok':'no'}">${p.active?'Live':'Hidden'}</span></div><div class="acts"><button class="btn ghost sm" data-edit="${p.id}">Edit</button><button class="btn ghost sm" data-tog="${p.id}">${p.active?'Hide':'Show'}</button><button class="btn ghost sm" data-stk="${p.id}">Set stock</button><button class="btn ghost sm" data-dup="${p.id}">Duplicate</button><button class="btn ghost sm" style="color:#b42318" data-del="${p.id}">Delete</button></div></div>`).join(''):empty('🛍️',PR.length?'No products match.':'No products yet. Add your first one.')}
 function formV(){
  const p=EDIT==='new'?{}:PR.find(x=>x.id===EDIT)||{};
  const spec=Object.entries(p.specs||{}).filter(([k])=>k!=='__variants').map(([k,v])=>k+': '+v).join('\n'),variantText=Object.entries(p.specs?.__variants||{}).map(([k,vals])=>k+': '+(Array.isArray(vals)?vals.join(', '):'')).join('\n');
  return `<div class="top"><h1>${EDIT==='new'?'Add product':'Edit product'}</h1><button class="btn ghost sm" data-cancelform>Cancel</button></div>
 <div class="fld"><label>Photos (up to 5)</label><div class="imgs" id="imgs">${imgHtml()}</div><input type="file" id="file" accept="image/*" multiple></div>
 <div class="fld"><label for="f_n">Name</label><input id="f_n" maxlength="100" value="${esc(p.name||'')}"></div>
-<div class="two"><div class="fld"><label for="f_p">Price (₦)</label><input id="f_p" type="number" inputmode="numeric" min="1" value="${p.price||''}"></div><div class="fld"><label for="f_o">Old price (optional)</label><input id="f_o" type="number" inputmode="numeric" min="0" value="${p.old_price||''}"></div></div>
+<div class="fld"><label for="f_p">Price (₦)</label><input id="f_p" type="number" inputmode="numeric" min="1" value="${p.price||''}"></div>
 <div class="two"><div class="fld"><label for="f_s">Stock</label><input id="f_s" type="number" inputmode="numeric" min="0" value="${p.stock??''}"></div><div class="fld"><label for="f_e">Emoji</label><input id="f_e" maxlength="4" value="${esc(p.emoji||'')}" placeholder="🛍️"></div></div>
 <div class="fld"><label for="f_c">Category</label><select id="f_c">${CATS.map(c=>`<option ${p.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
 <div class="fld"><label for="f_b">Brand (optional)</label><input id="f_b" maxlength="60" value="${esc(p.brand||'')}"></div>
@@ -369,12 +369,12 @@ ${i.status!=='cancelled'?`<div class="steps">${STEPS.map((x,k)=>`<i class="${k<=
 ${lv&&(o.delivery_address||o.address)?`<small>Deliver to: ${esc(o.delivery_address||o.address)}${o.phone?' · '+esc(o.phone):''}</small>`:''}
 ${sub&&i.payment_receipt?`<button class="btn alt sm" data-receipt="${esc(i.payment_receipt)}">View payment receipt</button>`:sub?`<small class="mut">No receipt image was attached. Confirm only after checking your bank.</small>`:'' }
 ${lv&&bl&&proc?`<div class="warn" style="margin:2px 0">${sub?'💰 The buyer says they have paid. Check your bank, then tap <b>Accept</b> to confirm the payment.':'Waiting for the buyer to pay. Tap <b>Accept</b> only after the money is in your account.'}</div>`:''}
-${lv?`<div class="acts">${proc?`<button class="btn sm" data-accept="${i.id}|${i.order_id}">✓ Accept</button><button class="btn danger sm" data-reject="${i.id}">✕ Reject</button>`:`${nx?`<button class="btn sm" data-step="${i.id}|${nx}">${nextLabel[nx]}</button>`:''}<button class="btn danger sm" data-cancelit="${i.id}">Cancel</button>`}${o.phone?`<a class="btn ghost sm" href="tel:${esc(o.phone)}">📞 Call buyer</a>`:''}<button class="btn ghost sm" data-t="messages">💬 Messages</button></div>`:''}
+${lv?`<div class="acts">${proc?`<button class="btn sm" data-accept="${i.id}|${i.order_id}">✓ Accept</button><button class="btn danger sm" data-reject="${i.id}">✕ Reject</button>`:`${nx?`<button class="btn sm" data-step="${i.id}|${nx}">${nextLabel[nx]}</button>`:''}<button class="btn danger sm" data-cancelit="${i.id}">Cancel</button>`}${o.phone?`<a class="btn ghost sm" href="tel:${esc(o.phone)}">📞 Call buyer</a>`:''}</div>`:''}
 ${i.status==='delivered'?`<small>Your payout: ${o.pay_method==='cod'?'after COD is settled · ':''}${fmt(i.payout)}</small>`:''}</div>`}
 function ordV(){
  const c=s=>ITEMS.filter(i=>i.status===s).length;
  const T=[['open','Open ('+openItems().length+')'],['processing','New ('+c('processing')+')'],['packed','Packed ('+c('packed')+')'],['shipped','Shipped ('+c('shipped')+')'],['delivered','Delivered'],['cancelled','Cancelled'],['all','All']];
- return `<div class="top"><h1>Orders</h1></div><div class="fld" style="margin-bottom:10px"><input id="oq" type="search" placeholder="Search order code or product" value="${esc(OQ)}"></div><div class="tabs">${T.map(([k,t])=>`<button data-of="${k}" class="${OF===k?'on':''}">${t}</button>`).join('')}</div><div id="olist"></div>`}
+ return `<div class="top"><h1>Orders</h1></div><div class="fld" style="margin-bottom:10px"><input id="oq" type="search" placeholder="Search order code or product" value="${esc(OQ)}"></div><div class="tabs order-tabs">${T.map(([k,t])=>`<button data-of="${k}" class="${OF===k?'on':''}">${t}</button>`).join('')}</div><div id="olist"></div>`}
 function fillO(){
  const q=OQ.toLowerCase();
  const l=ITEMS.filter(i=>(OF==='all'||(OF==='open'?live(i):i.status===OF))&&(!q||(i.name+' '+(ORD[i.order_id]?.code||'')).toLowerCase().includes(q)));
@@ -675,13 +675,12 @@ const setItem=async(x,id,st,okMsg)=>{x.disabled=true;const{error}=await sb.rpc('
   V=await loadVendor();toast('Application submitted');V?enter():boot();return}
  if(x=g(e,'[data-saveprod]')){
   if(BUSY)return;
-  const name=val('f_n'),price=Math.floor(Number(val('f_p'))),old=Math.floor(Number(val('f_o')))||null,stock=Math.floor(Number(val('f_s')));
+  const name=val('f_n'),price=Math.floor(Number(val('f_p'))),stock=Math.floor(Number(val('f_s')));
   if(name.length<2){toast('Enter a product name');return}
   if(!(price>0)){toast('Enter a valid price');return}
   if(!(stock>=0)){toast('Enter the stock quantity');return}
-  if(old&&old<=price){toast('Old price must be higher than the price');return}
   const specs={};val('f_sp').split('\n').forEach(l=>{const i=l.indexOf(':');if(i>0){const k=l.slice(0,i).trim(),v=l.slice(i+1).trim();if(k&&v)specs[k]=v}});
-  const variants={};val('f_var').split('\n').forEach(l=>{const i=l.indexOf(':');if(i>0){const k=l.slice(0,i).trim(),vals=l.slice(i+1).split(',').map(z=>z.trim()).filter(Boolean).slice(0,30);if(k&&vals.length)variants[k]=vals}});if(Object.keys(variants).length)specs.__variants=variants;const row={name,price,old_price:old,stock,emoji:val('f_e')||null,category:val('f_c'),brand:val('f_b')||null,description:val('f_d')||null,specs,images:IMGS,active:$('#f_a').checked};
+  const variants={};val('f_var').split('\n').forEach(l=>{const i=l.indexOf(':');if(i>0){const k=l.slice(0,i).trim(),vals=l.slice(i+1).split(',').map(z=>z.trim()).filter(Boolean).slice(0,30);if(k&&vals.length)variants[k]=vals}});if(Object.keys(variants).length)specs.__variants=variants;const row={name,price,old_price:null,stock,emoji:val('f_e')||null,category:val('f_c'),brand:val('f_b')||null,description:val('f_d')||null,specs,images:IMGS,active:$('#f_a').checked};
   BUSY=true;x.disabled=true;x.textContent='Saving…';
   const q=EDIT==='new'?sb.from('products').insert({...row,vendor_id:UID}):sb.from('products').update(row).eq('id',EDIT).eq('vendor_id',UID);
   const{error}=await q;BUSY=false;

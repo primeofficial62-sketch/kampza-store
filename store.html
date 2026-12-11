@@ -1193,7 +1193,7 @@ document.addEventListener('click',async e=>{
    GEO=null;try{sessionStorage.removeItem('kz_gps')}catch{}
    S.cart={};S.cartVariants={};CKEY=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();U.phone=ph;store();
    /* the "order placed" email is sent by the server (database trigger -> order-mail function) */
-   notif('Order placed ✅',`Your order ${data.code} has been placed.\n\n${nl}\n\nDelivery: ${fmt(FEE)}\nDelivery Partner tip: ${fmt(tip)}\nTotal: ${fmt(Number(data.total||0)+tip)}\n\nDeliver to: ${ad}\n\n`+(pay==='transfer'?'Pay the vendor by bank transfer, then tap “I have paid”. Your order moves forward once the vendor confirms your payment.':'You will pay when your order is delivered.'),data.code);
+   notif('Order placed ✅',`Your order ${data.code} has been placed.\n\n${nl}\n\nDelivery: ${fmt(FEE)}\nKAMPZA service fee: ${fmt(SERVICE_FEE)}\nDelivery Partner tip: ${fmt(tip)}\nTotal: ${fmt(Number(data.total||0)+tip)}\n\nDeliver to: ${ad}\n\n`+(pay==='transfer'?'Pay the vendor by bank transfer, then tap “I have paid”. Your order moves forward once the vendor confirms your payment.':'You will pay when your order is delivered.'),data.code);
    await Promise.all([loadServer(),loadCatalog()]);if(pay==='transfer')KX.payCode=data.code;tab='account';pg=pay==='transfer'?'pay':'orders';draw();toast('Order placed. A confirmation email is on its way');
   }catch(err){toast(err.message||'Could not place your order');x.disabled=false;x.textContent='Place order · '+fmt(t)}
   PLACING=false;return}

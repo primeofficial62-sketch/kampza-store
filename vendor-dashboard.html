@@ -197,6 +197,9 @@ async function bverify(p){
     const code=body&&body.error;
     if(code==='not_found'){done('Account not found. Check the bank and account number.','bad');return}
     if(code==='bank_unsupported'){done('We cannot verify this bank. Please choose another bank.','bad');return}
+    if(code==='paystack_secret_not_configured'){done('Bank verification is not configured on the KAMPZA server. The Paystack secret must be added to Supabase Edge Function secrets.','bad');return}
+    if(code==='supabase_function_secrets_missing'){done('Bank verification server configuration is incomplete. Please contact KAMPZA support.','bad');return}
+    if(code==='provider_unavailable'||code==='bank_provider_unavailable'){done('Paystack could not complete the bank lookup. Please try again shortly.','bad',true);return}
     if(status===429||code==='rate_limited'){done('Too many checks. Wait a minute and try again.','bad',true);return}
     throw error;
    }

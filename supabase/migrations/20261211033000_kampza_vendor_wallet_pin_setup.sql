@@ -26,7 +26,7 @@ create table if not exists public.vendor_wallet_security (
 );
 
 alter table public.vendor_wallet_security enable row level security;
-revoke all on table public.vendor_wallet_security from anon, authenticated, public;
+revoke all on table public.vendor_wallet_security from anon, authenticated, public, service_role;
 
 create or replace function public.vendor_wallet_set_pin(p_pin text, p_confirm_pin text)
 returns text

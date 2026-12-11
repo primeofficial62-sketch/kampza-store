@@ -1713,8 +1713,8 @@ accountView=function(){
   <button data-go="wish"><strong>${S.wish.length}</strong><span>Wishlist</span><small>Saved products</small></button>
   <button data-pg="quotes"><strong>${S.quotes.length}</strong><span>My quotes</span><small>Requests</small></button>
  </div>
- <section class="kz-wallet-strip"><span class="kz-wallet-icon">₦</span><span><small>Available wallet balance</small><b>${fmt(Number(S.wallet?.bal||0))}</b><small>Refunds and wallet credits</small></span></section>
- <button type="button" class="kz-wallet-open" data-pg="wallet">Open KAMPZA Wallet <span aria-hidden="true">→</span></button>
+${VS==='approved'?'':`<section class="kz-wallet-strip"><span class="kz-wallet-icon">₦</span><span><small>Available wallet balance</small><b>${fmt(Number(S.wallet?.bal||0))}</b><small>Refunds and wallet credits</small></span></section>
+ <button type="button" class="kz-wallet-open" data-pg="wallet">Open KAMPZA Wallet <span aria-hidden="true">→</span></button>`}
  <div class="kz-account-opportunities"><a class="vend kz-vendor-card" href="vendor-dashboard.html"><span><b>${vm[0]}</b><small>${vm[1]}</small></span><span class="vgo kz-opportunity-button">${vm[2]} →</span></a>
  <a class="vend kz-vendor-card" href="/delivery-apply.html"><span><b>Become a Delivery Partner</b><small>Deliver orders, track trips and earn on KAMPZA</small></span><span class="vgo kz-opportunity-button">Apply now →</span></a></div>
  <div class="kz-account-section"><div class="kz-section-head"><span class="kz-eyebrow">SHOPPING</span><h2>Your activity</h2></div><div class="box kz-account-list">

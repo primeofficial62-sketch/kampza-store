@@ -485,6 +485,9 @@ nav .on::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-2px;w
 @media(prefers-reduced-motion:reduce){#kz-app-intro{animation:kzIntroOut .4s ease 2.4s forwards}#kz-app-intro .kz-brandmark img{animation:kzLogoBloom 1.2s ease 0s both}#kz-app-intro .kz-ring circle{animation:kzRingDraw 1.8s ease 0s both}#kz-app-intro .kz-brandname{animation:kzNameIn .5s ease .8s both}}
 
 
+/* Instant navigation: remove the white launch overlay and page fade. */
+#kz-app-intro{display:none!important;opacity:0!important;visibility:hidden!important}
+#app.kz-page-enter{animation:none!important}
 /* KAMPZA customer experience refresh — account, profile and customer pages */
 .kz-account-shell{max-width:820px;margin:0 auto;padding:4px 0 28px}
 .kz-account-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 18px}
@@ -676,22 +679,6 @@ document.addEventListener('change',async e=>{
 </script>
 </head>
 <body>
-<div id="kz-app-intro" aria-hidden="true"><div class="kz-brandmark"><svg class="kz-ring" viewBox="0 0 180 180"><circle cx="90" cy="90" r="88"/></svg><img src="kampza-logo-2.png" alt=""></div><div class="kz-brandname">KAMPZA <span>STORE</span></div></div>
-<script>
-/* Safety release for the app splash: it must never cover the storefront indefinitely. */
-(function(){
-  function releaseKampzaIntro(){
-    var splash=document.getElementById('kz-app-intro');
-    if(!splash)return;
-    splash.style.setProperty('opacity','0','important');
-    splash.style.setProperty('visibility','hidden','important');
-    splash.style.setProperty('display','none','important');
-  }
-  window.setTimeout(releaseKampzaIntro,2600);
-  window.addEventListener('pageshow',function(){window.setTimeout(releaseKampzaIntro,2600)});
-})();
-</script>
-
 <header><div class="wrap">
  <div class="hrow">
   <button class="logo" data-go="home" aria-label="KAMPZA home"><img src="kampza-logo-2.png" alt="KAMPZA" onerror="this.style.display='none'"></button>

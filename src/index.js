@@ -159,7 +159,9 @@ async function adminLogout(request){
   return json({ok:true},200,{"set-cookie":"kampza_admin=; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=0"});
 }
 async function adminApi(request,env){
-  if(request.method==="POST" && new URL(request.url).pathname==="/api/admin/logout")return adminLogout(request);
+  const requestPath=new URL(request.url).pathname;
+  if(request.method==="POST" && requestPath==="/api/admin/logout")return adminLogout(request);
+  if(request.method==="GET" && requestPath==="/api/admin/session")return await validAdmin(request,env)?json({ok:true,authenticated:true}):fail("Admin session expired. Sign in again.",401);
   if(!await validAdmin(request,env))return fail("Admin session expired. Sign in again.",401);
   const missing=[];if(!env.SUPABASE_URL)missing.push("SUPABASE_URL");if(!env.SUPABASE_SERVICE_ROLE_KEY)missing.push("SUPABASE_SERVICE_ROLE_KEY");if(missing.length)return fail("Admin database connection is not configured. Missing Cloudflare Worker setting(s): "+missing.join(", ")+". Add them under Workers & Pages → kampza-store → Settings → Variables and Secrets, then redeploy.",503);
   const url=new URL(request.url),path=url.pathname.replace("/api/admin/","");

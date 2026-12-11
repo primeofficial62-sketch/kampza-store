@@ -1132,7 +1132,8 @@ document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.d
 
 document.addEventListener('click',async e=>{
  const g=s=>e.target.closest(s);let x;
- if(x=g('[data-push-enable]')){await enableKampzaPush();return}\n if(x=g('[data-ad-click]')){const id=x.dataset.adClick,url=safeAdUrl(x.dataset.url);recordAdEvent(id,'click');if(url)location.assign(url);return}
+ if(x=g('[data-push-enable]')){await enableKampzaPush();return}
+ if(x=g('[data-ad-click]')){const id=x.dataset.adClick,url=safeAdUrl(x.dataset.url);recordAdEvent(id,'click');if(url)location.assign(url);return}\n if(x=g('[data-ad-click]')){const id=x.dataset.adClick,url=safeAdUrl(x.dataset.url);recordAdEvent(id,'click');if(url)location.assign(url);return}
  if(x=g('[data-w]')){const k=x.dataset.w,on=!S.wish.includes(k);S.wish=on?[...S.wish,k]:S.wish.filter(i=>i!==k);store();
   document.querySelectorAll(`[data-w="${k}"]`).forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   toast(on?'Saved to wishlist':'Removed from wishlist');if(tab==='wish'&&!q.trim()&&!sub)view();return}
@@ -1237,6 +1238,7 @@ function goTo(i){
  const track=$('#track');if(!track)return;
  const slides=Array.from(track.children);N=slides.length;if(!N)return;
  idx=((i%N)+N)%N;
+ const activeAd=slides[idx]?.dataset?.adId;if(activeAd)recordAdEvent(activeAd,'impression');
  slides.forEach((s,j)=>{let o=((j-idx)%N+N)%N;if(o>N/2)o-=N;s.style.transform='translate3d('+o*100+'%,0,0)';s.style.opacity=Math.abs(o)>1?0:1;s.setAttribute('aria-hidden',o!==0);s.inert=o!==0});
 }
 function start(){

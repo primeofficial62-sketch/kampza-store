@@ -768,9 +768,8 @@ const setItem=async(x,id,st,okMsg)=>{x.disabled=true;const{error}=await sb.rpc('
   if(error){toast(error.message);x.disabled=false;x.textContent='Save product';return}
   toast('Product saved');EDIT=null;await refresh();draw();return}
 });
+addEventListener('pagehide',()=>{try{if(UID&&DASH_UNLOCKED)captureDashProgress()}catch{}});
 boot();
 </script>
 </body>
 </html>
-
-<script>addEventListener('pagehide',()=>{try{if(UID&&DASH_UNLOCKED)captureDashProgress()}catch{}});</script>

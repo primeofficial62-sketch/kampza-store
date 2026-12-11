@@ -22,9 +22,9 @@ supabase secrets set ANTHROPIC_API_KEY=... WHATSAPP=2349059538257 SUPPORT_EMAIL=
 supabase secrets set PAYSTACK_SECRET_KEY=sk_live_...
 ```
 Resend only sends to arbitrary users once your sending domain is verified.
-Paystack dashboard → Webhook URL: `https://fcgvmxkxwgymgqcbtzjd.supabase.co/functions/v1/paystack-webhook`
+Paystack dashboard → Settings → API Keys & Webhooks → Webhook URL: `https://goclxohjewrafjndtngw.supabase.co/functions/v1/paystack-webhook`. This webhook is required to confirm paid marketplace orders even if the customer closes the checkout tab.
 
-## 3. Front end
+The Paystack checkout uses dynamic flat splits: each approved vendor receives the full value of their order items; the main KAMPZA Paystack account receives the remainder, including the configured ₦100 service fee and delivery amounts. KAMPZA bears Paystack transaction fees. Vendor bank details must be resolved and their Paystack subaccount created before they can receive split settlements.\n\n## 3. Front end
 1. In `store.html`, set `PAYSTACK_KEY` to your **public** key (`pk_...`).
 2. Add this line right before `</body>`: `<script src="kampza-cloud.js"></script>`
 3. Upload `kampza-cloud.js`, `deals.json` (fallback catalog) and `admin.html` next to `store.html`.

@@ -950,7 +950,7 @@ ${rel.length?`<div class="sh"><h2>More in ${esc(p.c)}</h2></div><div class="grid
 /* ---- account ---- */
 function accountView(){
  const row=(p,i,t,s)=>`<button class="li" data-pg="${p}"><span class="ic">${ic(i)}</span><span><b>${t}</b><small>${s}</small></span><span class="cv">›</span></button>`;
- const vm={approved:['Vendor Dashboard','Manage your products, orders and payouts','Open'],pending:['Vendor Application','Under review. We will notify you once approved','View'],rejected:['Vendor Application','Not approved. Tap to see details or reapply','View'],suspended:['Vendor Dashboard','Your vendor account is suspended','View']}[VS]||['Become a Vendor','Start selling on KAMPZA','Register Now'];
+ const vm={approved:['Vendor Dashboard','Manage your products, orders and payouts','Open'],pending:['Vendor Application','Under review. We will notify you once approved','View'],rejected:['Vendor Application','Not approved. Tap to see details or reapply','View'],suspended:['Vendor Dashboard','Your vendor account is suspended','View']}[VS]||['Become a KAMPZA Partner','Sell products, serve customers or offer food on KAMPZA','Get Started'];
  return `<div class="top"><h1>Account</h1></div>
 <div class="prof"><span class="av">${U.avatar?`<img src="${esc(U.avatar)}" alt="">`:esc((U.name[0]||'?').toUpperCase())}</span><span class="pm"><b>${esc(U.name)}</b><small>${esc(U.email)}</small><span class="badge ${U.verified?'gr':'no'}">${U.verified?'✓ Verified Student':'Email not verified'}</span></span><button class="pen" data-pg="info" aria-label="Edit profile">${ic('pen')}</button></div>
 <a class="vend" href="vendor-dashboard.html"><span><b>${vm[0]}</b><small>${vm[1]}</small></span><span class="vgo">${vm[2]}</span></a>

@@ -178,22 +178,39 @@ async function loadBanks(){
  });
 }
 const bst=(p,m,c='',retry=false)=>{const e=$('#'+p+'_s');if(!e)return;e.className='bst '+c;e.innerHTML=`<span>${esc(m)}</span>${retry?`<button class="btn ghost sm" data-bretry="${p}">Verify again</button>`:''}`};
-async function errCode(error,data){if(data&&data.error)return data.error;try{return(await error.context.json()).error||'provider'}catch{return'provider'}}
+const VERIFY_STATE={a:{seq:0,timer:null},p:{seq:0,timer:null}};
 async function bverify(p){
- const bank=val(p+'_b'),acc=val(p+'_a'),m=$('#'+p+'_m'),id=++VID;
- RES={key:'',name:'',ok:false};if(m)m.value='';
- if(!bank||!/^\d{10}$/.test(acc)){bst(p,acc.length===10&&!bank?'Choose your bank':'Choose your bank and enter your 10-digit account number');return}
- bst(p,'Verifying account…');
- try{
-  const{data,error}=await sb.functions.invoke('resolve-account',{body:{bank,account:acc}});
-  if(id!==VID)return;
-  if(data&&data.account_name){RES={key:bank+'|'+acc,name:data.account_name,ok:true};if(m)m.value=data.account_name;bst(p,'✓ Account verified','ok');return}
-  const code=await errCode(error,data);if(id!==VID)return;
-  if(code==='not_found')bst(p,'Account not found. Check the bank and account number.','bad');
-  else if(code==='bank_unsupported')bst(p,'We cannot verify this bank. Please choose another bank.','bad');
-  else if(code==='bad_request')bst(p,'Enter a valid 10-digit account number.','bad');
-  else bst(p,'Could not verify right now. Please try again.','bad',true)
- }catch{if(id===VID)bst(p,'Could not verify right now. Please try again.','bad',true)}}
+ const state=VERIFY_STATE[p]||(VERIFY_STATE[p]={seq:0,timer:null});
+ clearTimeout(state.timer);
+ const id=++state.seq,bank=val(p+'_b'),acc=val(p+'_a').replace(/\D/g,'').slice(0,10),m=$('#'+p+'_m');
+ if(m)m.value='';
+ if(!bank||acc.length!==10){bst(p,acc.length===10&&!bank?'Choose your bank':'Choose your bank and enter your 10-digit account number');return}
+ RES={key:'',name:'',ok:false};bst(p,'Verifying account…','wait');
+ state.timer=setTimeout(async()=>{
+  const done=(message,cls,retry=false)=>{if(id===state.seq)bst(p,message,cls,retry)};
+  try{
+   const{data,error}=await sb.functions.invoke('resolve-account',{body:{bank:bank,account:acc}});
+   if(id!==state.seq)return;
+   if(error){
+    const status=error.context&&error.context.status;let body=null;
+    try{body=await error.context.json()}catch{}
+    const code=body&&body.error;
+    if(code==='not_found'){done('Account not found. Check the bank and account number.','bad');return}
+    if(code==='bank_unsupported'){done('We cannot verify this bank. Please choose another bank.','bad');return}
+    if(status===429||code==='rate_limited'){done('Too many checks. Wait a minute and try again.','bad',true);return}
+    throw error;
+   }
+   const name=data&&data.account_name;
+   if(!name)throw new Error('The bank service returned no account name');
+   RES={key:bank+'|'+acc,name,ok:true};
+   if(m)m.value=name;
+   done('✓ Account verified: '+name,'ok');
+  }catch(error){
+   console.error('Vendor account verification failed:',error);
+   done('Account name check is temporarily unavailable. Please try again.','bad',true);
+  }
+ },450);
+}
 const sameAcc=(bank,acc)=>RES.ok&&RES.key===bank+'|'+acc;
 function initProf(){
  if(V.payout_verified&&V.account_name&&V.bank_name&&V.account_number){RES={key:V.bank_name+'|'+V.account_number,name:V.account_name,ok:true};bst('p','✓ Account verified','ok')}
@@ -261,7 +278,14 @@ function applyForm(p={}){
 <div class="bst" id="a_s">Choose your bank and enter your 10-digit account number</div>
 <label class="chk"><input type="checkbox" id="a_t"><span>I agree to the KAMPZA vendor terms and the commission on each sale.</span></label>
 <button class="btn full" data-apply>Submit application</button>`;scrollTo(0,0);
- /* Ensure the complete bank list is applied to this newly-created form. */
+ /* Match signup: attach verification directly to the live form controls. */
+ const bankInput=$('#a_b'),accountInput=$('#a_a');
+ if(bankInput)bankInput.addEventListener('change',()=>bverify('a'));
+ if(accountInput)accountInput.addEventListener('input',()=>{
+  const digits=accountInput.value.replace(/\D/g,'').slice(0,10);
+  if(digits!==accountInput.value)accountInput.value=digits;
+  bverify('a');
+ });
  loadBanks();
  if(p.bank_name&&/^\d{10}$/.test(p.account_number||''))bverify('a')}
 
@@ -474,13 +498,13 @@ async function upload(files){
  const el=$('#imgs');if(el)el.innerHTML=imgHtml()}
 document.addEventListener('change',e=>{
  if(e.target.id==='file'){upload(e.target.files);e.target.value=''}
- if(e.target.id==='a_b'||e.target.id==='p_b')bverify(e.target.id[0])});
+ if(e.target.id==='p_b')bverify('p')});
 document.addEventListener('input',e=>{
  if(e.target.id==='pq'){PQ=e.target.value;fillP()}
  if(e.target.id==='oq'){OQ=e.target.value;fillO()}
- if(e.target.id==='a_a'||e.target.id==='p_a'){
+ if(e.target.id==='p_a'){
   const d=e.target.value.replace(/\D/g,'').slice(0,10);if(d!==e.target.value)e.target.value=d;
-  bverify(e.target.id[0])}});
+  bverify('p')}});
 const val=id=>($('#'+id)?.value||'').trim();
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='vchatinput'){e.preventDefault();sendVendorChat()}});
 document.addEventListener('click',async e=>{
